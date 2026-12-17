@@ -1,0 +1,575 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Umfüllversuch Pyramide</title>
+<meta name="claude:search" content="Interaktiver Umfüllversuch zum Pyramidenvolumen in 3D zum Drehen: Eine Pyramide wird in einen Quader mit gleicher Grundfläche und Höhe umgefüllt. Man schätzt zuerst die Füllhöhe, füllt um, liest die Höhe ab, probiert neue Pyramiden aus und leitet daraus die Volumenformel der Pyramide ab. Ähnelt dem Prisma-Pyramide-Umschütten aus dem Mathematikunterricht, Klasse 9.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+:root {
+  /* Layout: Titelzeile, darunter Versuchsbild links und Steuerung rechts; auf dem Handy untereinander */
+  --bg: #f4f6f2;
+  --surface: #ffffff;
+  --ink: #1b2a21;
+  --muted: #56665c;
+  --line: #d5dcd3;
+  --green: #1d7a49;
+  --green-soft: #dcefe2;
+  --red: #c32a33;
+  --red-soft: #fbe3e4;
+  --sand: #e3ab3a;
+  --sand-edge: #b57f12;
+  --font: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121a15; --surface: #1b261f; --ink: #e8f0ea; --muted: #a3b3a8; --line: #33433a;
+    --green: #52c283; --green-soft: #1f3a2b; --red: #ff6b73; --red-soft: #432225;
+    --sand: #e8b648; --sand-edge: #f2cd7a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121a15; --surface: #1b261f; --ink: #e8f0ea; --muted: #a3b3a8; --line: #33433a;
+  --green: #52c283; --green-soft: #1f3a2b; --red: #ff6b73; --red-soft: #432225;
+  --sand: #e8b648; --sand-edge: #f2cd7a;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 16px; line-height: 1.5;
+  padding-block: 20px 40px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 1020px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+h1 { font-size: clamp(1.5rem, 4vw, 2rem); line-height: 1.15; margin: 0; font-weight: 800; text-wrap: balance; }
+.lead { margin: 6px 0 0; color: var(--muted); max-width: 62ch; }
+.lead b { color: var(--ink); }
+.grid { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+.stage { flex: 1 1 520px; min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px; }
+.panel { flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; min-width: 0; }
+.card h2 { font-size: 1rem; margin: 0 0 8px; font-weight: 800; }
+svg { display: block; width: 100%; height: auto; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 2px 2px; }
+.chip { background: var(--green-soft); color: var(--ink); border-radius: 999px; padding: 3px 12px; font-weight: 700; font-size: .9rem; }
+label { font-weight: 700; display: block; margin-bottom: 6px; }
+.row { display: flex; align-items: center; gap: 12px; }
+input[type=range] { flex: 1; min-width: 0; accent-color: var(--red); height: 28px; }
+.val { min-width: 4.5em; text-align: right; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--red); }
+.btns { display: flex; flex-wrap: wrap; gap: 8px; }
+button {
+  font: inherit; font-weight: 800; cursor: pointer; border-radius: 10px; padding: 10px 16px; min-height: 44px;
+  border: 2px solid var(--green); background: var(--surface); color: var(--green);
+}
+button.primary { background: var(--green); color: #fff; }
+:root[data-theme="dark"] button.primary { color: #0e1a13; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) button.primary { color: #0e1a13; } }
+button:disabled { opacity: .4; cursor: not-allowed; }
+button:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+.status { min-height: 3.2em; margin: 0; font-weight: 600; }
+.status b { color: var(--red); }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: .92rem; }
+th, td { text-align: left; padding: 6px 6px; border-bottom: 1px solid var(--line); }
+th { font-weight: 800; color: var(--muted); font-size: .8rem; letter-spacing: .03em; text-transform: uppercase; }
+.table-scroll { overflow-x: auto; }
+.empty { color: var(--muted); margin: 0; }
+ol.tasks { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 6px; }
+.calc { background: var(--green-soft); border-radius: 10px; padding: 10px 12px; margin-top: 10px; font-weight: 700; }
+.calc p { margin: 0 0 4px; }
+.note { color: var(--muted); font-size: .9rem; margin: 8px 0 0; }
+svg text { font-family: var(--font); }
+.viewbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.seg { display: inline-flex; }
+.seg button { border-radius: 0; min-height: 40px; padding: 6px 14px; }
+.seg button:first-child { border-radius: 10px 0 0 10px; }
+.seg button:last-child { border-radius: 0 10px 10px 0; border-left-width: 0; }
+.seg button[aria-pressed="true"] { background: var(--green); color: #fff; }
+:root[data-theme="dark"] .seg button[aria-pressed="true"] { color: #0e1a13; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .seg button[aria-pressed="true"] { color: #0e1a13; } }
+button.small { min-height: 40px; padding: 6px 12px; font-size: .9rem; border-width: 1.5px; }
+.gl { width: 100%; aspect-ratio: 620 / 400; border-radius: 10px; background: var(--bg); cursor: grab; touch-action: pan-y; overflow: hidden; }
+.gl:active { cursor: grabbing; }
+.gl canvas { display: block; width: 100%; height: 100%; }
+</style></head><body>
+
+
+<div class="wrap">
+  <header>
+    <h1>Umfüllversuch: Pyramide und Quader</h1>
+    <p class="lead">Der Karton für die Pralinenbox steht. Jetzt muss Herr Bullinger wissen, wie viel Füllung hineinpasst. <b>Wie viel weniger passt in die Pyramide als in einen Quader mit gleicher Grundfläche und gleicher Höhe?</b> Probiere es aus.</p>
+  </header>
+
+  <div class="grid">
+    <section class="stage" aria-label="Versuchsaufbau">
+      <div class="viewbar">
+        <div class="seg" role="group" aria-label="Ansicht" hidden>
+          <button id="v3d" type="button" aria-pressed="true">3D-Ansicht</button>
+          <button id="v2d" type="button" aria-pressed="false">Seitenansicht</button>
+        </div>
+        <button id="resetView" type="button" class="small">Ansicht zurücksetzen</button>
+      </div>
+      <div id="gl" class="gl" tabindex="0" role="group" aria-label="3D-Ansicht von Pyramide und Quader. Mit der Maus ziehen oder mit den Pfeiltasten drehen."></div>
+      <p class="note" id="glHint">Ziehe mit Maus oder Finger auf dem Bild, um die Körper zu drehen.</p>
+      <svg id="svg" viewBox="0 0 620 350" role="img" aria-labelledby="svgtitle" hidden>
+        <title id="svgtitle">Eine Pyramide mit der Spitze nach unten und ein Quader mit gleicher Grundfläche und Höhe. Die Füllung der Pyramide wird in den Quader umgefüllt.</title>
+      </svg>
+      <div class="chips" id="chips"></div>
+    </section>
+
+    <div class="panel">
+      <div class="card">
+        <h2>1 · Deine Vermutung</h2>
+        <label for="pred">Wie hoch steht die Füllung im Quader nach dem <u>ersten</u> Umfüllen?</label>
+        <div class="row">
+          <input id="pred" type="range" min="0" max="12" step="0.5" value="6">
+          <output class="val" id="predOut" for="pred">6 cm</output>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>2 · Versuch</h2>
+        <div class="btns">
+          <button id="pour" class="primary" type="button">Umfüllen</button>
+          <button id="refill" type="button">Pyramide wieder füllen</button>
+          <button id="fresh" type="button">Neue Pyramide</button>
+        </div>
+        <p class="status" id="status" aria-live="polite"></p>
+        <div id="calcBox" hidden>
+          <button id="calcBtn" type="button">Rechnung anzeigen</button>
+          <div class="calc" id="calc" hidden></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="card" aria-label="Meine Messungen">
+    <h2>Meine Messungen</h2>
+    <div class="table-scroll" id="tableBox"></div>
+  </section>
+
+  <section class="card" aria-label="Aufträge">
+    <h2>Aufträge</h2>
+    <ol class="tasks">
+      <li>Stelle deine Vermutung ein, fülle um und lies die Füllhöhe ab.</li>
+      <li>Fülle noch zweimal um, bis der Quader voll ist. <b>Heft:</b> „Die Pyramide passt ___-mal in den Quader.“</li>
+      <li>Wähle zwei <b>neue Pyramiden</b>. Rechne im Kopf oder mit dem Taschenrechner: Volumen des Quaders (a · a · h) und Volumen der Pyramide.</li>
+      <li><b>Heft:</b> Schreibe eine <b>Formel</b> für das Volumen der Pyramide mit a und h auf.</li>
+      <li>Klicke auf „Rechnung anzeigen“ und prüfe deine Formel.</li>
+    </ol>
+    <p class="note">Beide Körper haben immer dieselbe Grundfläche und dieselbe Höhe h. Die Höhe ist die senkrechte Körperhöhe, nicht die Höhe eines Seitendreiecks.</p>
+  </section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function () {
+  "use strict";
+  var LIST = [[10,12],[6,9],[8,6],[4,12],[6,12],[8,9],[10,6],[4,9]];
+  var NS = "http://www.w3.org/2000/svg";
+  var DURATION = 2600;
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var S = { a: 10, h: 12, n: 0, p: 0, pouring: false, pyrFull: true, pred: 6, predSet: false, rows: [], recorded: false, calcShown: false };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var svg = $("svg"), predEl = $("pred"), predOut = $("predOut"), pourBtn = $("pour"), refillBtn = $("refill"),
+      freshBtn = $("fresh"), statusEl = $("status"), calcBox = $("calcBox"), calcBtn = $("calcBtn"),
+      calc = $("calc"), chips = $("chips"), tableBox = $("tableBox");
+
+  function fmt(x) {
+    return (Math.round(x * 10) / 10).toLocaleString("de-DE", { maximumFractionDigits: 1 });
+  }
+  function el(name, attrs, text) {
+    var e = document.createElementNS(NS, name);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  /* ---------- 3D-Ansicht ---------- */
+  var GL = null, view3d = false;
+
+  function cssColor(name, fallback) {
+    var v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    return v || fallback;
+  }
+  function makeText(T, text, color, px, weight, height) {
+    var c = document.createElement("canvas"); c.width = 320; c.height = 96;
+    var g = c.getContext("2d");
+    g.font = weight + " " + px + "px Nunito, system-ui, sans-serif";
+    g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = color;
+    g.fillText(text, 160, 48);
+    var sp = new T.Sprite(new T.SpriteMaterial({ map: new T.CanvasTexture(c), transparent: true, depthTest: false }));
+    sp.scale.set(height * 320 / 96, height, 1);
+    sp.renderOrder = 10;
+    return sp;
+  }
+  function disposeTree(o) {
+    o.traverse(function (n) {
+      if (n.geometry) n.geometry.dispose();
+      if (n.material) {
+        if (n.material.map) n.material.map.dispose();
+        n.material.dispose();
+      }
+    });
+  }
+  function fitCamera() {
+    var t = Math.tan(17.5 * Math.PI / 180);
+    var dW = ((2 * S.a + 5) / 2) * 1.2 / (t * GL.camera.aspect);
+    var dH = (S.h * 0.6 + 3.4) * 1.12 / t;
+    GL.camera.position.set(0, 0, Math.max(dW, dH));
+    GL.camera.lookAt(0, 0, 0);
+    GL.camera.updateProjectionMatrix();
+    GL.dirty = true;
+  }
+  function resizeGL() {
+    if (!GL) return;
+    var host = $("gl"), w = host.clientWidth;
+    if (!w) return;
+    var h = Math.round(w * 400 / 620);
+    GL.renderer.setSize(w, h, false);
+    GL.camera.aspect = w / h;
+    fitCamera();
+  }
+  function applyRot() {
+    GL.pivot.rotation.set(GL.rx, GL.ry, 0);
+    GL.dirty = true;
+  }
+  function buildGL() {
+    var G = GL, T = G.T, a = S.a, h = S.h;
+    if (G.content) { G.pivot.remove(G.content); disposeTree(G.content); }
+    var C = new T.Group(); C.position.y = -h / 2; G.pivot.add(C); G.content = C;
+    var green = cssColor("--green", "#1d7a49"), sand = cssColor("--sand", "#e3ab3a"), muted = cssColor("--muted", "#56665c"),
+        red = cssColor("--red", "#c32a33"), ink = cssColor("--ink", "#1b2a21"), line = cssColor("--line", "#d5dcd3");
+
+    var size = 2 * a + 12;
+    var grid = new T.GridHelper(size, size, line, line);
+    grid.position.y = -0.02;
+    grid.material.transparent = true; grid.material.opacity = 0.7;
+    C.add(grid);
+
+    var px = -(a / 2 + 2.5), qx = a / 2 + 2.5;
+    var R = a / Math.SQRT2;
+    function cone(open) {
+      var g = new T.ConeGeometry(R, h, 4, 1, open);
+      g.rotateY(Math.PI / 4); g.rotateX(Math.PI); g.translate(0, h / 2, 0);
+      return g;
+    }
+    function glassMat(op) {
+      return new T.MeshStandardMaterial({ color: green, transparent: true, opacity: op, side: T.DoubleSide, depthWrite: false, roughness: 0.4, metalness: 0 });
+    }
+    var sandMat = function () { return new T.MeshStandardMaterial({ color: sand, roughness: 0.95, metalness: 0, side: T.DoubleSide }); };
+
+    // Pyramide: Spitze unten, Füllung ist eine ähnliche, kleinere Pyramide mit gleicher Spitze
+    var P = new T.Group(); P.position.x = px; C.add(P);
+    var gGlass = cone(true);
+    var glass = new T.Mesh(gGlass, glassMat(0.2)); glass.renderOrder = 2; P.add(glass);
+    P.add(new T.LineSegments(new T.EdgesGeometry(gGlass), new T.LineBasicMaterial({ color: green })));
+    var sandP = new T.Mesh(cone(false), sandMat()); sandP.renderOrder = 1; P.add(sandP);
+
+    // Quader
+    var Q = new T.Group(); Q.position.x = qx; C.add(Q);
+    var gBox = new T.BoxGeometry(a, h, a); gBox.translate(0, h / 2, 0);
+    var qGlass = new T.Mesh(gBox, glassMat(0.12)); qGlass.renderOrder = 2; Q.add(qGlass);
+    Q.add(new T.LineSegments(new T.EdgesGeometry(gBox), new T.LineBasicMaterial({ color: green })));
+    var gs = new T.BoxGeometry(a * 0.992, 1, a * 0.992); gs.translate(0, 0.5, 0);
+    var sandQ = new T.Mesh(gs, sandMat()); sandQ.renderOrder = 1; Q.add(sandQ);
+
+    // Vermutung als rote Markierung im Quader
+    var pred = new T.Group();
+    var half = a / 2 + 0.06;
+    var loop = new T.LineLoop(new T.BufferGeometry().setFromPoints([
+      new T.Vector3(-half, 0, -half), new T.Vector3(half, 0, -half), new T.Vector3(half, 0, half), new T.Vector3(-half, 0, half)
+    ]), new T.LineDashedMaterial({ color: red, dashSize: 0.7, gapSize: 0.45 }));
+    loop.computeLineDistances();
+    pred.add(loop);
+    var pg = new T.PlaneGeometry(a, a); pg.rotateX(-Math.PI / 2);
+    pred.add(new T.Mesh(pg, new T.MeshBasicMaterial({ color: red, transparent: true, opacity: 0.2, side: T.DoubleSide, depthWrite: false })));
+    Q.add(pred);
+
+    // Skala (cm) an der vorderen rechten Kante des Quaders
+    var rx0 = a / 2 + 0.9, rz0 = a / 2 + 0.9;
+    var every = h > 9 ? 2 : 1;
+    var pts = [rx0, 0, rz0, rx0, h, rz0];
+    for (var c = 0; c <= h; c++) {
+      var big = c % every === 0;
+      pts.push(rx0, c, rz0, rx0 + (big ? 0.7 : 0.4), c, rz0);
+    }
+    var rg = new T.BufferGeometry();
+    rg.setAttribute("position", new T.Float32BufferAttribute(pts, 3));
+    Q.add(new T.LineSegments(rg, new T.LineBasicMaterial({ color: muted })));
+    for (var k = 0; k <= h; k += every) {
+      var lab = makeText(T, String(k), muted, 54, 700, 0.95);
+      lab.position.set(rx0 + 1.6, k, rz0); Q.add(lab);
+    }
+    var cm = makeText(T, "cm", muted, 54, 700, 0.95); cm.position.set(rx0 + 1.6, h + 1, rz0); Q.add(cm);
+
+    // Beschriftung
+    var l1 = makeText(T, "Pyramide", ink, 56, 800, 1.7); l1.position.set(px, h + 2.4, 0); C.add(l1);
+    var l2 = makeText(T, "Quader", ink, 56, 800, 1.7); l2.position.set(qx, h + 2.4, 0); C.add(l2);
+
+    G.sandP = sandP; G.sandQ = sandQ; G.pred = pred;
+  }
+  function syncGL() {
+    if (!GL) return;
+    var key = S.a + "x" + S.h + "v" + GL.themeVer;
+    if (GL.key !== key) { buildGL(); fitCamera(); GL.key = key; }
+    var f = pyrFrac(), z = quaderLevel();
+    GL.sandP.visible = f > 0.002;
+    GL.sandP.scale.setScalar(Math.max(f, 0.0001));
+    GL.sandQ.visible = z > 0.002;
+    GL.sandQ.scale.y = Math.max(z, 0.0001);
+    GL.pred.visible = S.predSet || (!S.pouring && S.n === 0);
+    GL.pred.position.y = S.pred;
+    GL.dirty = true;
+  }
+  function initGL() {
+    var T = window.THREE;
+    if (!T) return false;
+    try {
+      var host = $("gl");
+      var renderer = new T.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.outputEncoding = T.sRGBEncoding;
+      host.appendChild(renderer.domElement);
+      var scene = new T.Scene();
+      scene.add(new T.AmbientLight(0xffffff, 0.7));
+      var sun = new T.DirectionalLight(0xffffff, 0.45); sun.position.set(-12, 26, 30); scene.add(sun);
+      var camera = new T.PerspectiveCamera(35, 620 / 400, 0.1, 400);
+      var pivot = new T.Group(); scene.add(pivot);
+      GL = { T: T, renderer: renderer, scene: scene, camera: camera, pivot: pivot, content: null, key: "", themeVer: 0, rx: 0.38, ry: 0.4, dirty: true, sandP: null, sandQ: null, pred: null };
+      applyRot();
+
+      var drag = null;
+      host.addEventListener("pointerdown", function (e) { drag = { x: e.clientX, y: e.clientY }; try { host.setPointerCapture(e.pointerId); } catch (x) {} });
+      host.addEventListener("pointermove", function (e) {
+        if (!drag) return;
+        GL.ry += (e.clientX - drag.x) * 0.01;
+        GL.rx = Math.max(-0.15, Math.min(1.3, GL.rx + (e.clientY - drag.y) * 0.01));
+        drag.x = e.clientX; drag.y = e.clientY;
+        applyRot();
+      });
+      var end = function () { drag = null; };
+      host.addEventListener("pointerup", end);
+      host.addEventListener("pointercancel", end);
+      host.addEventListener("keydown", function (e) {
+        var d = 0.12, used = true;
+        if (e.key === "ArrowLeft") GL.ry -= d;
+        else if (e.key === "ArrowRight") GL.ry += d;
+        else if (e.key === "ArrowUp") GL.rx = Math.max(-0.15, GL.rx - d);
+        else if (e.key === "ArrowDown") GL.rx = Math.min(1.3, GL.rx + d);
+        else used = false;
+        if (used) { e.preventDefault(); applyRot(); }
+      });
+
+      if (window.ResizeObserver) new ResizeObserver(resizeGL).observe(host);
+      window.addEventListener("resize", resizeGL);
+      var theme = function () { GL.themeVer++; syncGL(); };
+      if (window.matchMedia) {
+        var mq = window.matchMedia("(prefers-color-scheme: dark)");
+        if (mq.addEventListener) mq.addEventListener("change", theme);
+      }
+      new MutationObserver(theme).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
+      (function loop() {
+        if (GL.dirty && view3d) { GL.renderer.render(GL.scene, GL.camera); GL.dirty = false; }
+        requestAnimationFrame(loop);
+      })();
+      return true;
+    } catch (err) {
+      GL = null;
+      return false;
+    }
+  }
+  function setView(want3d) {
+    view3d = !!(want3d && GL);
+    $("gl").hidden = !view3d; $("glHint").hidden = !view3d; $("resetView").hidden = !view3d;
+    svg.hidden = view3d;
+    $("v3d").setAttribute("aria-pressed", String(view3d));
+    $("v2d").setAttribute("aria-pressed", String(!view3d));
+    if (view3d) { resizeGL(); syncGL(); GL.dirty = true; }
+  }
+
+  function pyrFrac() {
+    if (S.pouring) return Math.cbrt(Math.max(0, 1 - S.p));
+    return S.pyrFull ? 1 : 0;
+  }
+  function quaderLevel() {
+    return (S.n + (S.pouring ? S.p : 0)) * S.h / 3;
+  }
+
+  function draw() {
+    var a = S.a, h = S.h;
+    var s = Math.min(230 / h, 150 / a);
+    var y0 = 310, top = y0 - h * s;
+    var cx1 = 160, cx2 = 450;
+    var f = pyrFrac(), z = quaderLevel();
+    svg.querySelectorAll("*:not(title)").forEach(function (n) { n.remove(); });
+
+    // Boden
+    svg.appendChild(el("line", { x1: 30, y1: y0, x2: 590, y2: y0, stroke: "var(--line)", "stroke-width": 2 }));
+
+    // Pyramide (Spitze unten)
+    var pw = a * s;
+    var pyrOutline = [cx1 - pw / 2, top, cx1 + pw / 2, top, cx1, y0].join(" ");
+    var lw = pw * f, ly = y0 - f * h * s;
+    if (f > 0.0005) {
+      svg.appendChild(el("polygon", { points: [cx1 - lw / 2, ly, cx1 + lw / 2, ly, cx1, y0].join(" "), fill: "var(--sand)" }));
+    }
+    svg.appendChild(el("polygon", { points: pyrOutline, fill: "none", stroke: "var(--green)", "stroke-width": 3, "stroke-linejoin": "round" }));
+    svg.appendChild(el("text", { x: cx1, y: 40, "text-anchor": "middle", "font-size": 18, "font-weight": 800, fill: "var(--ink)" }, "Pyramide"));
+    svg.appendChild(el("text", { x: cx1, y: 60, "text-anchor": "middle", "font-size": 13, fill: "var(--muted)" }, "Ansicht von der Seite"));
+
+    // Quader
+    var qw = a * s, qx = cx2 - qw / 2;
+    if (z > 0.0005) {
+      svg.appendChild(el("rect", { x: qx, y: y0 - z * s, width: qw, height: z * s, fill: "var(--sand)" }));
+    }
+    svg.appendChild(el("rect", { x: qx, y: top, width: qw, height: h * s, fill: "none", stroke: "var(--green)", "stroke-width": 3, "stroke-linejoin": "round" }));
+    svg.appendChild(el("text", { x: cx2, y: 40, "text-anchor": "middle", "font-size": 18, "font-weight": 800, fill: "var(--ink)" }, "Quader"));
+    svg.appendChild(el("text", { x: cx2, y: 60, "text-anchor": "middle", "font-size": 13, fill: "var(--muted)" }, "Ansicht von der Seite"));
+
+    // Skala rechts vom Quader, 1 cm Abstand
+    var sx = qx + qw + 8;
+    var every = s >= 15 ? 1 : 2;
+    svg.appendChild(el("line", { x1: sx, y1: y0, x2: sx, y2: top, stroke: "var(--muted)", "stroke-width": 1.5 }));
+    for (var c = 0; c <= h; c++) {
+      var yy = y0 - c * s;
+      var big = c % every === 0;
+      svg.appendChild(el("line", { x1: sx, y1: yy, x2: sx + (big ? 8 : 5), y2: yy, stroke: "var(--muted)", "stroke-width": 1.5 }));
+      if (big) svg.appendChild(el("text", { x: sx + 12, y: yy + 4, "font-size": 12, fill: "var(--muted)" }, String(c)));
+    }
+    svg.appendChild(el("text", { x: sx + 12, y: top - 10, "font-size": 12, fill: "var(--muted)" }, "cm"));
+
+    // Vermutung
+    if (S.predSet || !S.pouring && S.n === 0) {
+      var py = y0 - S.pred * s;
+      svg.appendChild(el("line", { x1: qx - 10, y1: py, x2: qx + qw, y2: py, stroke: "var(--red)", "stroke-width": 2.5, "stroke-dasharray": "6 5" }));
+      svg.appendChild(el("text", { x: qx - 14, y: py + 4, "text-anchor": "end", "font-size": 13, "font-weight": 800, fill: "var(--red)" }, "Vermutung"));
+    }
+
+    // Pfeil
+    var ax = (cx1 + pw / 2 + qx) / 2;
+    var arrowY = top + 20;
+    if (qx - (cx1 + pw / 2) > 70) {
+      svg.appendChild(el("path", { d: "M" + (ax - 28) + " " + arrowY + " L" + (ax + 24) + " " + arrowY, stroke: S.pouring ? "var(--red)" : "var(--muted)", "stroke-width": 3, "stroke-linecap": "round" }));
+      svg.appendChild(el("path", { d: "M" + (ax + 14) + " " + (arrowY - 8) + " L" + (ax + 26) + " " + arrowY + " L" + (ax + 14) + " " + (arrowY + 8), fill: "none", stroke: S.pouring ? "var(--red)" : "var(--muted)", "stroke-width": 3, "stroke-linecap": "round", "stroke-linejoin": "round" }));
+    }
+
+    syncGL();
+
+    chips.innerHTML = "";
+    [["Grundkante a = " + a + " cm"], ["Körperhöhe h = " + h + " cm"], ["gleiche Grundfläche und Höhe bei beiden Körpern"]].forEach(function (t) {
+      var d = document.createElement("span"); d.className = "chip"; d.textContent = t[0]; chips.appendChild(d);
+    });
+  }
+
+  function renderTable() {
+    if (!S.rows.length) {
+      tableBox.innerHTML = '<p class="empty">Noch keine Messung. Nach dem ersten Umfüllen erscheint hier eine Zeile.</p>';
+      return;
+    }
+    var html = "<table><thead><tr><th>Pyramide</th><th>Vermutung</th><th>Füllhöhe nach 1 Umfüllen</th><th>Höhe des Quaders</th></tr></thead><tbody>";
+    S.rows.forEach(function (r) {
+      html += "<tr><td>a = " + r.a + " cm, h = " + r.h + " cm</td><td>" + fmt(r.pred) + " cm</td><td><b>" + fmt(r.meas) + " cm</b></td><td>" + r.h + " cm</td></tr>";
+    });
+    tableBox.innerHTML = html + "</tbody></table>";
+  }
+
+  function setStatus() {
+    var m;
+    if (S.pouring) m = "Es wird umgefüllt …";
+    else if (S.n === 0) m = "Stelle deine Vermutung ein und klicke auf <b>Umfüllen</b>.";
+    else if (S.n === 1) m = "Gemessen: Die Füllung steht <b>" + fmt(S.h / 3) + " cm</b> hoch. Deine Vermutung war " + fmt(S.pred) + " cm. Klicke auf „Pyramide wieder füllen“ und fülle noch einmal um.";
+    else if (S.n === 2) m = "Nach zwei Füllungen: <b>" + fmt(2 * S.h / 3) + " cm</b>. Was erwartest du bei der nächsten?";
+    else m = "Der Quader ist <b>voll</b>: Es waren <b>3 Füllungen</b> nötig. Was heißt das für das Volumen der Pyramide?";
+    statusEl.innerHTML = m;
+  }
+
+  function update() {
+    predOut.textContent = fmt(S.pred) + " cm";
+    predEl.value = String(S.pred);
+    predEl.disabled = S.n > 0 || S.pouring;
+    pourBtn.disabled = S.pouring || !S.pyrFull || S.n >= 3;
+    refillBtn.disabled = S.pouring || S.pyrFull || S.n >= 3;
+    freshBtn.disabled = S.pouring;
+    calcBox.hidden = S.n < 3;
+    calc.hidden = !S.calcShown || S.n < 3;
+    calcBtn.textContent = S.calcShown ? "Rechnung verbergen" : "Rechnung anzeigen";
+    if (S.n >= 3) {
+      var vq = S.a * S.a * S.h;
+      calc.innerHTML = "<p>Quader: V = G · h = a · a · h = " + S.a + " · " + S.a + " · " + S.h + " = <b>" + vq + " cm³</b></p>" +
+        "<p>Die Pyramide passt dreimal hinein: " + vq + " cm³ : 3 = <b>" + fmt(vq / 3) + " cm³</b> = " + fmt(vq / 3) + " ml</p>" +
+        "<p style=\"font-size:1.2em\"><b>Formel: V = ⅓ · G · h = ⅓ · a² · h</b></p>" +
+        "<p>Mit deinen Zahlen: ⅓ · " + S.a + "² · " + S.h + " = " + fmt(vq / 3) + " cm³</p>" +
+        "<p>Achtung: h ist die Körperhöhe, nicht die Seitenhöhe h<sub>a</sub>.</p>";
+    }
+    draw();
+    setStatus();
+  }
+
+  function pour() {
+    if (S.pouring || !S.pyrFull || S.n >= 3) return;
+    S.predSet = true;
+    S.pouring = true; S.p = 0; S.pyrFull = true;
+    function done() {
+      S.pouring = false; S.p = 0; S.n += 1; S.pyrFull = false;
+      if (S.n === 1 && !S.recorded) {
+        S.recorded = true;
+        S.rows.push({ a: S.a, h: S.h, pred: S.pred, meas: S.h / 3 });
+        if (S.rows.length > 8) S.rows.shift();
+        renderTable();
+      }
+      update();
+    }
+    if (reduce) { done(); return; }
+    var t0 = null;
+    function step(ts) {
+      if (t0 === null) t0 = ts;
+      S.p = Math.min(1, (ts - t0) / DURATION);
+      if (S.p >= 1) { done(); return; }
+      draw(); setStatus();
+      requestAnimationFrame(step);
+    }
+    update();
+    requestAnimationFrame(step);
+  }
+
+  function fresh() {
+    if (S.pouring) return;
+    var next;
+    do { next = LIST[Math.floor(Math.random() * LIST.length)]; } while (next[0] === S.a && next[1] === S.h);
+    S.a = next[0]; S.h = next[1];
+    S.n = 0; S.p = 0; S.pyrFull = true; S.recorded = false; S.predSet = false; S.calcShown = false;
+    S.pred = Math.round(S.h / 2 * 2) / 2;
+    predEl.max = String(S.h);
+    update();
+  }
+
+  predEl.addEventListener("input", function () {
+    S.pred = parseFloat(predEl.value);
+    S.predSet = true;
+    predOut.textContent = fmt(S.pred) + " cm";
+    draw();
+  });
+  pourBtn.addEventListener("click", pour);
+  refillBtn.addEventListener("click", function () { if (!S.pouring && S.n < 3) { S.pyrFull = true; update(); } });
+  freshBtn.addEventListener("click", fresh);
+  calcBtn.addEventListener("click", function () { S.calcShown = !S.calcShown; update(); });
+
+  $("v3d").addEventListener("click", function () { setView(true); });
+  $("v2d").addEventListener("click", function () { setView(false); });
+  $("resetView").addEventListener("click", function () { if (GL) { GL.rx = 0.38; GL.ry = 0.4; applyRot(); } });
+
+  predEl.max = String(S.h);
+  renderTable();
+  var glOk = initGL();
+  if (!glOk) $("v3d").hidden = true;
+  update();
+  setView(glOk);
+})();
+</script>
+
+</body></html>
