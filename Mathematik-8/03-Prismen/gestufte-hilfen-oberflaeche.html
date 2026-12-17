@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gestufte Hilfen – Oberfläche des Dreiecksprismas</title>
+<meta name="claude:search" content="Gestufte Hilfen für ein Mathematik-Arbeitsblatt der Klasse 8 zur Oberfläche eines Dreiecksprismas. Zu jeder der drei Aufgaben lassen sich nacheinander bis zu drei Tipps aufdecken. Ruhiges Design in Blau mit Karten pro Aufgabe, ähnlich einer Tippkarten-Sammlung.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* Helle Werte als Grundlage (funktioniert auch in Browsern ohne light-dark()) */
+:root{color-scheme:light dark;--bg:#ffffff;--ink:#1f2933;--soft:#5b6673;--blue:#2b6cb0;--band:#2b6cb0;--card:#f4f7fb;--line:#c5ccd3;--tip:#fff5eb;--orange:#b8530f;--green:#2f855a}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1a2a;--ink:#e8eef6;--soft:#a9b6c6;--blue:#6cb0f0;--band:#163a63;--card:#16243a;--line:#2c3d57;--tip:#3a2614;--orange:#f2a468;--green:#6ccb98}}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f1a2a;--ink:#e8eef6;--soft:#a9b6c6;--blue:#6cb0f0;--band:#163a63;--card:#16243a;--line:#2c3d57;--tip:#3a2614;--orange:#f2a468;--green:#6ccb98}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Nunito,Calibri,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--band);color:#fff;padding:28px 16px 24px}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px}
+header .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center}
+.kick{font-weight:600;opacity:.85;font-size:15px;margin:0}
+h1{font-size:clamp(28px,5vw,42px);line-height:1.08;margin:4px 0 8px;font-weight:800}
+header p{margin:0;max-width:58ch;opacity:.95}
+header svg{width:150px;height:auto}
+main{padding:24px 0 48px}
+.task{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin:0 0 20px}
+.head{display:flex;gap:12px;align-items:center;margin-bottom:6px}
+.num{flex:none;width:40px;height:40px;border-radius:9px;background:#2b6cb0;color:#fff;font-weight:800;font-size:20px;display:grid;place-items:center}
+h2{font-size:22px;margin:0;line-height:1.2}
+.task>p.ask{margin:4px 0 14px;color:var(--soft)}
+.tip{background:var(--tip);border-left:5px solid var(--orange);border-radius:8px;padding:12px 16px;margin:10px 0}
+.tip[hidden]{display:none}
+.tip b.t{color:var(--orange)}
+.tip p{margin:6px 0}
+button{font:inherit;font-weight:800;font-size:16px;min-height:44px;padding:8px 18px;border-radius:10px;border:2px solid var(--orange);background:transparent;color:var(--orange);cursor:pointer}
+button:hover{background:var(--orange);color:var(--bg)}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button[hidden]{display:none}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px}
+.done{color:var(--soft);font-size:15px}
+.reset{border-color:var(--line);color:var(--soft)}
+.reset:hover{background:var(--line);color:var(--ink)}
+.calc{font-variant-numeric:tabular-nums;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:8px 0}
+.calc div{margin:2px 0}
+.calc .res{color:var(--green);font-weight:800}
+sub{font-size:.7em}
+svg text{font-family:Nunito,sans-serif}
+@media(max-width:560px){header .wrap{grid-template-columns:1fr}header svg{width:120px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div>
+      <p class="kick">Mathematik · Klasse 8 · Prismen</p>
+      <h1>Gestufte Hilfen: Oberfläche des Dreiecksprismas</h1>
+      <p>Versuche es zuerst allein. Wenn du nicht weiterkommst, decke immer nur den nächsten Tipp auf.</p>
+    </div>
+    <svg viewBox="-24 0 184 130" role="img" aria-label="Skizze eines Dreiecksprismas">
+      <g fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round">
+        <path d="M20 110 L80 110 L20 65 Z" fill="rgba(255,255,255,.18)"/>
+        <path d="M80 110 L140 80 L80 35 L20 65"/>
+        <path d="M20 110 L80 80" stroke-dasharray="6 5" opacity=".7"/>
+        <path d="M80 80 L140 80 M80 80 L80 35" stroke-dasharray="6 5" opacity=".7"/>
+      </g>
+      <text x="44" y="125" fill="#fff" font-size="13" font-weight="700">4 cm</text>
+      <text x="-22" y="92" fill="#fff" font-size="13" font-weight="700">3 cm</text>
+      <text x="112" y="104" fill="#fff" font-size="13" font-weight="700">10 cm</text>
+    </svg>
+  </div>
+</header>
+
+<main class="wrap">
+  <p>Das Prisma hat als Grundfläche ein <b>rechtwinkliges Dreieck</b> mit den Seiten <b>3&nbsp;cm</b>, <b>4&nbsp;cm</b> und <b>5&nbsp;cm</b>. Die Körperhöhe beträgt <b>10&nbsp;cm</b>.</p>
+
+  <section class="task" aria-labelledby="t1">
+    <div class="head"><span class="num">1</span><h2 id="t1">Aus welchen Flächen besteht die Oberfläche?</h2></div>
+    <p class="ask">Zähle alle Flächen des Prismas und beschreibe, welche Form sie haben.</p>
+    <div class="tip" hidden><b class="t">Tipp 1</b><p>Stell dir vor, du schneidest das Prisma an den Kanten auf und klappst es zu einem Netz auf. Wie viele Teile liegen dann vor dir?</p></div>
+    <div class="tip" hidden><b class="t">Tipp 2</b><p>Es sind <b>2 Dreiecke</b> (Grund- und Deckfläche, gleich groß) und <b>3 Rechtecke</b>. Die Rechtecke bilden zusammen die <b>Mantelfläche</b>.</p></div>
+    <div class="tip" hidden><b class="t">Tipp 3</b><p>Daraus ergibt sich die Formel:</p><div class="calc"><div>O = 2 · G + M</div></div></div>
+    <div class="row"><button type="button" class="next">Tipp 1 zeigen</button><button type="button" class="reset" hidden>Tipps verbergen</button><span class="done" hidden>Alle Tipps aufgedeckt.</span></div>
+  </section>
+
+  <section class="task" aria-labelledby="t2">
+    <div class="head"><span class="num">2</span><h2 id="t2">Berechne die Grundfläche G.</h2></div>
+    <p class="ask">Die Grundfläche ist das rechtwinklige Dreieck mit den Seiten 3&nbsp;cm, 4&nbsp;cm und 5&nbsp;cm.</p>
+    <div class="tip" hidden><b class="t">Tipp 1</b><p>Für den Flächeninhalt eines Dreiecks brauchst du eine Grundseite und die Höhe, die <b>senkrecht</b> darauf steht.</p></div>
+    <div class="tip" hidden><b class="t">Tipp 2</b><p>Im rechtwinkligen Dreieck stehen die beiden kurzen Seiten (Katheten, 3&nbsp;cm und 4&nbsp;cm) senkrecht aufeinander. Die eine ist Grundseite, die andere die Höhe. Die 5&nbsp;cm brauchst du hier nicht.</p></div>
+    <div class="tip" hidden><b class="t">Tipp 3</b><div class="calc"><div>G = g · h<sub>g</sub> : 2</div><div>G = 4&nbsp;cm · 3&nbsp;cm : 2</div><div class="res">G = 6&nbsp;cm²</div></div></div>
+    <div class="row"><button type="button" class="next">Tipp 1 zeigen</button><button type="button" class="reset" hidden>Tipps verbergen</button><span class="done" hidden>Alle Tipps aufgedeckt.</span></div>
+  </section>
+
+  <section class="task" aria-labelledby="t3">
+    <div class="head"><span class="num">3</span><h2 id="t3">Berechne die Mantelfläche M und die Oberfläche O.</h2></div>
+    <p class="ask">Die Körperhöhe beträgt 10&nbsp;cm.</p>
+    <div class="tip" hidden><b class="t">Tipp 1</b><p>Jedes der drei Rechtecke hat als eine Seite die <b>Körperhöhe 10&nbsp;cm</b>. Die andere Seite ist jeweils eine Seite des Dreiecks.</p></div>
+    <div class="tip" hidden><b class="t">Tipp 2</b><p>Klappst du die drei Rechtecke nebeneinander, entsteht ein großes Rechteck. Seine Länge ist der <b>Umfang u</b> des Dreiecks:</p><div class="calc"><div>u = 3&nbsp;cm + 4&nbsp;cm + 5&nbsp;cm = 12&nbsp;cm</div><div>M = u · h<sub>K</sub></div></div></div>
+    <div class="tip" hidden><b class="t">Tipp 3</b><div class="calc"><div>M = 12&nbsp;cm · 10&nbsp;cm = 120&nbsp;cm²</div><div>O = 2 · G + M</div><div>O = 2 · 6&nbsp;cm² + 120&nbsp;cm²</div><div class="res">O = 132&nbsp;cm²</div></div></div>
+    <div class="row"><button type="button" class="next">Tipp 1 zeigen</button><button type="button" class="reset" hidden>Tipps verbergen</button><span class="done" hidden>Alle Tipps aufgedeckt.</span></div>
+  </section>
+</main>
+
+<script>
+document.querySelectorAll('.task').forEach(function (task) {
+  var tips = task.querySelectorAll('.tip');
+  var next = task.querySelector('.next');
+  var reset = task.querySelector('.reset');
+  var done = task.querySelector('.done');
+  var shown = 0;
+  function update() {
+    tips.forEach(function (t, i) { t.hidden = i >= shown; });
+    next.hidden = shown >= tips.length;
+    next.textContent = 'Tipp ' + (shown + 1) + ' zeigen';
+    reset.hidden = shown === 0;
+    done.hidden = shown < tips.length;
+  }
+  next.addEventListener('click', function () {
+    if (shown < tips.length) { shown++; update(); tips[shown - 1].scrollIntoView({block: 'nearest', behavior: 'smooth'}); }
+    if (shown >= tips.length) reset.focus();
+  });
+  reset.addEventListener('click', function () { shown = 0; update(); next.focus(); });
+  update();
+});
+</script>
+</body>
+</html>
