@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hilfen zum Regalfach-Problem</title>
+<meta name="claude:search" content="Gestufte Hilfen zu einem Mathe-Arbeitsblatt für Klasse 9: Eine Pyramidenbox mit 500 ml und 10 cm Grundkante soll in ein 14 cm hohes Regalfach passen. Man wählt Ansatz, Durchführung, Ergebnis (Antwortsatz) oder Kontrolle und deckt die Hilfen nacheinander auf. Schlichte Seite, blau und orange, auch auf dem Handy gut lesbar.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+:root{
+  /* Layout: eine schmale Spalte, oben Wahl A/D/K, darunter die Hilfen, die nacheinander aufgehen */
+  --bg:#F7F9FC; --card:#FFFFFF; --ink:#1F2933; --muted:#5F6B77; --line:#D5DCE4;
+  --blue:#2B6CB0; --blue-t:#EBF4FF; --orange:#B8530F; --orange-t:#FFF5EB; --green:#2F855A; --green-t:#EDF7F1;
+  --gr:var(--green); --gr-t:var(--green-t); --font:'Nunito','Carlito',system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#141A21; --card:#1D252E; --ink:#E8EDF2; --muted:#A3AFBB; --line:#35414E;
+    --blue:#6CB0F0; --blue-t:#1A2A3B; --orange:#F2A468; --orange-t:#33261A; --green:#6CCB98; --green-t:#1A2E24; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#141A21; --card:#1D252E; --ink:#E8EDF2; --muted:#A3AFBB; --line:#35414E;
+  --blue:#6CB0F0; --blue-t:#1A2A3B; --orange:#F2A468; --orange-t:#33261A; --green:#6CCB98; --green-t:#1A2E24; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+main{max-width:640px;margin:0 auto}
+.kicker{color:var(--blue);font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin:0}
+h1{font-size:26px;line-height:1.2;margin:4px 0 8px;text-wrap:balance}
+.lead{color:var(--muted);margin:0 0 18px}
+.pick{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px}
+.pick button{font:inherit;font-weight:800;text-align:center;padding:12px 6px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;min-height:64px}
+.pick button small{display:block;font-weight:600;font-size:13px;color:var(--muted)}
+.pick button .big{display:block;font-size:22px;color:var(--blue)}
+.pick button[aria-pressed="true"]{border-color:var(--blue);background:var(--blue-t)}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+section[hidden]{display:none}
+.q{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--blue);border-radius:6px;padding:12px 14px;margin:0 0 14px;font-weight:600}
+.tip{background:var(--orange-t);border:1px solid var(--line);border-left:6px solid var(--orange);border-radius:6px;padding:12px 14px;margin:0 0 12px}
+.tip b.t{display:block;color:var(--orange);font-size:13px;letter-spacing:.04em;text-transform:uppercase;margin-bottom:2px}
+.tip p{margin:4px 0}
+.next{font:inherit;font-weight:800;width:100%;padding:13px;border-radius:10px;border:2px dashed var(--orange);background:transparent;color:var(--orange);cursor:pointer}
+.next[hidden]{display:none}
+.done{color:var(--muted);font-size:15px;margin:10px 0 0}
+.ex{background:var(--green-t);border-left:4px solid var(--green);padding:8px 12px;margin:8px 0;border-radius:4px}
+.f{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.1;margin:0 2px;font-size:.9em}
+.f span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}
+.f span:last-child{padding:0 3px}
+.eq{font-weight:700;white-space:nowrap}
+
+.top{background:var(--blue-t);border-left:6px solid var(--blue);border-radius:8px;padding:14px 16px;margin:0 0 18px}
+.top h2{font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--blue);margin:0 0 10px;display:flex;align-items:center;gap:10px}
+.pb{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:8px;background:var(--blue);color:var(--card);font-size:20px;font-weight:800;letter-spacing:0}
+.top p{margin:0 0 10px;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+.chip{background:var(--card);border:2px solid var(--blue);border-radius:999px;padding:4px 12px;font-weight:800;font-size:15px}
+.chip.o{border-color:var(--orange)} .chip.g{border-color:var(--green)}
+.ask{font-weight:800;font-size:19px;margin:0}
+.pic{margin:12px 0 0;text-align:center}
+.pic img{max-width:100%;max-height:220px;border-radius:8px}
+.pic:not(.has) {display:none}
+section#s-a,section#s-e{--c:var(--blue);--ct:var(--blue-t)} section#s-d{--c:var(--green);--ct:var(--green-t)} section#s-k{--c:var(--orange);--ct:var(--orange-t)}
+.tip{background:var(--ct);border-left-color:var(--c)} .tip b.t{color:var(--c)} .next{border-color:var(--c);color:var(--c)}
+.q{border-left-color:var(--c)}
+.pick button[data-s="a"] .big{color:var(--blue)} .pick button[data-s="d"] .big{color:var(--green)} .pick button[data-s="k"] .big{color:var(--orange)}
+.pick button[data-s="a"][aria-pressed="true"]{border-color:var(--blue);background:var(--blue-t)}
+.pick button[data-s="d"][aria-pressed="true"]{border-color:var(--green);background:var(--green-t)}
+.pick button[data-s="k"][aria-pressed="true"]{border-color:var(--orange);background:var(--orange-t)}
+.pick button[data-s="e"] .big{color:var(--blue)}
+.pick button[data-s="e"][aria-pressed="true"]{border-color:var(--blue);background:var(--blue-t)}
+.sent{background:var(--card);border:2px dashed var(--c);border-radius:8px;padding:10px 14px;margin:8px 0;font-weight:700;line-height:1.7}
+@media(max-width:520px){.pick{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head><body>
+<main>
+  <p class="kicker">Mathematik · Klasse 9 · Pyramide</p>
+  <h1>Hilfen zum Regalfach-Problem</h1>
+  <div class="top">
+    <h2><span class="pb">P</span>Problem: Deine Aufgabe</h2>
+    <p>Herr Bullinger sagt zu Pia, dass die neue Pyramidenbox ins Regal soll.</p>
+    <div class="chips"><span class="chip o">Regalfach: 14 cm hoch</span><span class="chip g">Füllmenge: 500 ml</span><span class="chip">Grundkante: 10 cm</span></div>
+    <p class="ask">Passt die Box ins Regalfach?</p>
+    <div class="pic" id="pic"><img id="picimg" src="bild.png" alt="Herr Bullinger und Pia"></div>
+  </div>
+  <p class="lead">Wähle den Schritt, bei dem du Hilfe brauchst. Hole dir immer nur <b>eine</b> Hilfe auf einmal.</p>
+
+  <div class="pick" role="group" aria-label="Schritt wählen">
+    <button type="button" data-s="a" aria-pressed="true"><span class="big">A</span>Ansatz<small>Wie gehe ich vor?</small></button>
+    <button type="button" data-s="d" aria-pressed="false"><span class="big">D</span>Durchführung<small>Rechnen</small></button>
+    <button type="button" data-s="e" aria-pressed="false"><span class="big">E</span>Ergebnis<small>Antwortsatz</small></button>
+    <button type="button" data-s="k" aria-pressed="false"><span class="big">K</span>Kontrolle<small>Kann das stimmen?</small></button>
+  </div>
+
+  <section id="s-a" data-tips>
+    <div class="q">Gesucht ist die Höhe der Box. Wie kommst du darauf?</div>
+    <div class="tip" data-tip><b class="t">Hilfe 1</b><p>Schreibe auf, was du weißt. Welche Größe der Pyramide kennst du noch nicht?</p></div>
+    <div class="tip" data-tip><b class="t">Hilfe 2</b><p>Du kennst die Formel für das Volumen der Pyramide: <span class="eq">V = <span class="f"><span>1</span><span>3</span></span> · a · a · h</span>. Setze ein, was du schon hast. Welche Zahl fehlt noch?</p></div>
+    <div class="tip" data-tip><b class="t">Hilfe 3</b><p>Setze V = 500 und a = 10 ein. Es bleibt eine Gleichung mit h übrig:</p><p class="eq"><span class="f"><span>1</span><span>3</span></span> · 10 · 10 · h = 500</p><p>Wie bei der Tomatensuppendose: Stelle nach der Höhe um.</p></div>
+    <button type="button" class="next"></button>
+  </section>
+
+  <section id="s-d" data-tips hidden>
+    <div class="q">Wie bekommst du h heraus?</div>
+    <div class="tip" data-tip><b class="t">Hilfe 1</b><p>Vor der Höhe steht ein Drittel. Mit welcher Rechnung wird aus „ein Drittel von etwas“ wieder „etwas“?</p></div>
+    <div class="tip" data-tip><b class="t">Hilfe 2</b><p>Rechne zuerst 10 · 10 aus. Multipliziere dann beide Seiten der Gleichung mit 3. Teile zuletzt durch die Zahl, die bei h steht.</p></div>
+    <div class="tip" data-tip><b class="t">Hilfe 3</b><p>Ein Beispiel mit anderen Zahlen: Eine Pyramide hat V = 300 cm³ und a = 6 cm.</p>
+      <div class="ex"><p class="eq"><span class="f"><span>1</span><span>3</span></span> · 6 · 6 · h = 300</p><p class="eq">12 · h = 300</p><p class="eq">h = 300 : 12 = 25 cm</p></div>
+      <p>Rechne ebenso mit deinen Zahlen.</p></div>
+    <button type="button" class="next"></button>
+  </section>
+
+  <section id="s-e" data-tips hidden>
+    <div class="q">Wie schreibst du den Antwortsatz?</div>
+    <div class="tip" data-tip><b class="t">Hilfe 1</b><p>Ein Antwortsatz beantwortet die Frage der Aufgabe. Wie lautet die Frage? Deine Antwort braucht ein klares <b>Ja</b> oder <b>Nein</b> und eine Begründung mit Zahlen.</p></div>
+    <div class="tip" data-tip><b class="t">Hilfe 2: Satzstarter</b><p>Schreibe mit diesen Bausteinen:</p><div class="sent">Die Box ist … cm hoch.<br>Das Regalfach ist … cm hoch.<br>Deshalb passt die Box … / Deshalb passt die Box nicht, weil …</div><p>Entscheide selbst, welcher Schluss stimmt.</p></div>
+    <div class="tip" data-tip><b class="t">Hilfe 3: Beispiel</b><p>Ein Beispiel mit anderen Zahlen und einer anderen Frage: Passt die Dose ins Fach?</p><div class="ex"><p>Die Dose ist 12 cm hoch. Das Fach ist 15 cm hoch. Deshalb passt die Dose ins Fach.</p></div><p>Schreibe deinen Satz ebenso, mit deinen Zahlen.</p></div>
+    <button type="button" class="next"></button>
+  </section>
+
+  <section id="s-k" data-tips hidden>
+    <div class="q">Stimmt deine Höhe?</div>
+    <div class="tip" data-tip><b class="t">Hilfe 1: Kann das stimmen?</b><p>Ein Quader mit 10 cm × 10 cm Grundfläche und 500 ml wäre 5 cm hoch. Die Pyramide fasst nur ein Drittel eines Quaders mit gleicher Höhe. Muss ihre Höhe dann größer oder kleiner als 5 cm sein? In welcher Einheit gibst du eine Höhe an?</p></div>
+    <div class="tip" data-tip><b class="t">Hilfe 2: Probe</b><p>Setze deine Höhe in die Formel ein:</p><p class="eq"><span class="f"><span>1</span><span>3</span></span> · 10 · 10 · h = ?</p><p>Kommt 500 heraus? Achte auf die Einheit: 1 cm³ = 1 ml.</p></div>
+    <button type="button" class="next"></button>
+  </section>
+</main>
+<script>
+(function(){
+  var im=document.getElementById('picimg'),pc=document.getElementById('pic');
+  im.addEventListener('load',function(){pc.classList.add('has');});
+  if(im.complete&&im.naturalWidth)pc.classList.add('has');
+  var secs = document.querySelectorAll('[data-tips]');
+  var btns = document.querySelectorAll('.pick button');
+  function setup(sec){
+    var tips = sec.querySelectorAll('[data-tip]'), next = sec.querySelector('.next'), shown = 0;
+    function render(){
+      tips.forEach(function(t,i){ t.hidden = i >= shown; });
+      if (shown < tips.length){ next.hidden = false; next.textContent = 'Hilfe ' + (shown+1) + ' anzeigen'; }
+      else { next.hidden = true; }
+    }
+    next.addEventListener('click', function(){ shown++; render(); });
+    render();
+  }
+  secs.forEach(setup);
+  function show(id){
+    secs.forEach(function(s){ s.hidden = s.id !== 's-' + id; });
+    btns.forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.s === id)); });
+  }
+  btns.forEach(function(b){ b.addEventListener('click', function(){ show(b.dataset.s); }); });
+})();
+</script>
+
+</body></html>
