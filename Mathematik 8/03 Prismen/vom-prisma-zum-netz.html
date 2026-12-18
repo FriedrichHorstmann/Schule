@@ -68,7 +68,12 @@ input[type=range]{flex:1;min-width:160px;accent-color:var(--orange);height:32px}
 .tq img{width:120px;height:90px;object-fit:contain;background:#fff;border-radius:14px;box-shadow:0 2px 8px #0001}
 .merke{background:var(--gtint);border-left:8px solid var(--green);border-radius:16px;padding:16px 18px}
 .merke h2{color:var(--green)}
-.merke ul{margin:8px 0;padding-left:20px}.merke li{margin:5px 0}
+.merke ul{margin:8px 0;padding-left:20px}.merke li{margin:8px 0;line-height:2}
+select.gap{font:inherit;font-weight:800;font-size:16px;color:var(--ink);background:var(--card);border:2px solid var(--orange);border-radius:10px;padding:3px 8px;min-height:38px;max-width:100%;cursor:pointer}
+select.gap:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+select.gap.ok{border-color:var(--green);background:var(--gtint);color:var(--green)}
+select.gap.no{border-color:var(--red);background:#fff5f5;color:var(--red)}
+select.gap:disabled{opacity:1;cursor:default}
 .bridge{background:var(--otint);border-left:8px solid var(--orange);border-radius:16px;padding:14px 18px;margin-top:14px}
 .nets{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:14px}
 .nets figure{margin:0;background:light-dark(#f7fafd,#132034);border-radius:14px;padding:6px;text-align:center;font-size:14px;font-weight:800}
@@ -382,19 +387,30 @@ function lv4() {
 // ---------- Merke ----------
 function merke() {
   S.done[4] = true; levels();
+  // Lückentext: [richtig, Ablenker …]
+  const L = (r, ...x) => `<select class="gap" data-r="${r}" aria-label="Lücke"><option value="">– wählen –</option>${shuffle([r, ...x]).map(o => `<option>${o}</option>`).join('')}</select>`;
   stage.innerHTML = `<div class="card">
-    <p class="lead"><b>Lies</b> den Merksatz genau durch.</p>
+    <p class="lead"><b>Lies</b> den Merksatz genau durch. <b>Wähle</b> in jeder Lücke den passenden Begriff aus. <b>Prüfe</b> dann deine Antworten.</p>
     <div class="merke"><h2>Merke: Das Netz eines Prismas</h2><ul>
-      <li>Man klappt ein Prisma an seinen Kanten flach auf. So entsteht ein <b>Netz</b>.</li>
-      <li>Im Netz liegen <b>alle Flächen</b> nebeneinander. Jede Fläche ist <b>genau einmal</b> da.</li>
-      <li>Das Netz hat immer <b>2 gleiche Flächen</b>: die <b>Grundfläche</b> und die <b>Deckfläche</b>.</li>
-      <li>Dazu kommen <b>Rechtecke</b>. Sie bilden die <b>Mantelfläche</b>. Es gibt <b>so viele Rechtecke, wie die Grundfläche Ecken hat</b>.</li>
-      <li>Ein Prisma kann <b>verschiedene Netze</b> haben.</li>
-      <li><b>Klebelaschen</b> gehören nicht zum Netz. Man braucht sie nur zum Kleben.</li></ul></div>
+      <li>Man klappt ein Prisma an seinen Kanten flach auf. So entsteht ein ${L('Netz', 'Schrägbild', 'Körper')}.</li>
+      <li>Im Netz liegen ${L('alle Flächen', 'nur die Rechtecke', 'nur die Grundflächen')} nebeneinander. Jede Fläche ist ${L('genau einmal', 'zweimal', 'manchmal gar nicht')} da.</li>
+      <li>Das Netz hat immer ${L('2 gleiche Flächen', '3 gleiche Flächen', '4 gleiche Flächen')}: die ${L('Grundfläche', 'Mantelfläche', 'Kante')} und die ${L('Deckfläche', 'Oberfläche', 'Ecke')}.</li>
+      <li>Dazu kommen ${L('Rechtecke', 'Dreiecke', 'Kreise')}. Sie bilden die ${L('Mantelfläche', 'Grundfläche', 'Deckfläche')}. Es gibt ${L('so viele Rechtecke, wie die Grundfläche Ecken hat', 'immer 4 Rechtecke', 'doppelt so viele Rechtecke, wie die Grundfläche Ecken hat')}.</li>
+      <li>Ein Prisma kann ${L('verschiedene Netze', 'nur ein einziges Netz')} haben.</li>
+      <li>${L('Klebelaschen', 'Rechtecke', 'Deckflächen')} gehören nicht zum Netz. Man braucht sie nur zum Kleben.</li></ul>
+      <div class="row"><button class="main" id="chk">Prüfen</button></div><div class="fb" id="fm"></div></div>
     <div class="nets">${PK.map(p => `<figure><svg class="v" data-n="${p.id}"></svg>${p.name}</figure>`).join('')}</div>
     <p class="legend">Du hast <b>${S.score} von ${MAX}</b> Sternen gesammelt. ${S.score >= 11 ? 'Stark! Du kannst Prismen im Kopf aufklappen.' : 'Spiel die Level noch einmal. So sammelst du mehr Sterne.'}</p>
     <div class="row"><button id="again">Nochmal spielen</button></div></div>`;
   document.querySelectorAll('[data-n]').forEach(svg => { const net = makeNet(pkById(svg.dataset.n), 'A'); render(svg, faces3D(net, 0), { colors: pkColors(net), scale: fitFlat(net, 400, 400), H: 400 }); });
+  document.getElementById('chk').onclick = () => {
+    const gaps = [...document.querySelectorAll('select.gap')]; let ok = 0;
+    gaps.forEach(g => { g.classList.remove('ok', 'no'); if (g.value === g.dataset.r) { ok++; g.classList.add('ok'); } else if (g.value) g.classList.add('no'); });
+    const f = document.getElementById('fm');
+    if (ok === gaps.length) { f.className = 'fb ok'; f.innerHTML = '<b>Alles richtig!</b> Du kennst jetzt die wichtigsten Begriffe zum Netz eines Prismas.'; gaps.forEach(g => g.disabled = true); document.getElementById('chk').disabled = true; }
+    else { const leer = gaps.filter(g => !g.value).length; f.className = 'fb no'; f.textContent = `${ok} von ${gaps.length} Lücken sind richtig.` + (leer ? ` ${leer} Lücken sind noch leer.` : '') + ' Ändere die rot markierten Lücken und prüfe noch einmal.'; }
+  };
+  document.querySelectorAll('select.gap').forEach(g => g.onchange = () => g.classList.remove('ok', 'no'));
   document.getElementById('again').onclick = () => { S.score = 0; S.done = [false, false, false, false, false]; showScore(); go(0); };
 }
 
