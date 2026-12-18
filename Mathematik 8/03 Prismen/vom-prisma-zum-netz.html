@@ -265,7 +265,7 @@ const stage = document.getElementById('stage');
 function go(i) { S.st = i; levels(); [lv1, lv2, lv3, lv4, merke][i](); document.getElementById('levels').scrollIntoView({ behavior: RED ? 'auto' : 'smooth' }); }
 function finish(i, next, label) { S.done[i] = true; levels(); return `${merkeBox(i)}<div class="row"><button class="main" id="nx">${label}</button></div>`; }
 const MERKE = {
-  0: ['Ein <b>Netz</b> ist das aufgeklappte Prisma.', 'Im Netz ist jede Fläche <b>genau einmal</b> da.', 'Beim Aufklappen bleiben die Flächen <b>gleich groß</b>.'],
+  0: ['Ein <b>Netz</b> ist das aufgeklappte Prisma.', 'Im Netz ist jede Fläche <b>genau einmal</b> da.', 'Beim Aufklappen bleiben die Flächen <b>gleich groß</b>.', 'Alle Flächen des Netzes zusammen bilden die <b>Oberfläche</b> des Prismas.'],
   1: ['Flächen, die im Netz <b>nebeneinander</b> liegen, berühren sich auch am Prisma.', 'Das Netz hat immer <b>2 gleiche Flächen</b>: die Grundfläche und die Deckfläche.'],
   2: ['Beim Falten treffen immer <b>zwei gleich lange Kanten</b> aufeinander.', 'Ein Prisma kann <b>verschiedene Netze</b> haben.', 'Die <b>Klebelaschen</b> gehören nicht zum Netz.'],
   3: ['Hat die Grundfläche <b>n Ecken</b>, dann hat das Netz <b>n Rechtecke</b>.', 'Das Netz hat dann <b>n + 2 Flächen</b>: n Rechtecke, die Grundfläche und die Deckfläche.'],
@@ -440,7 +440,8 @@ function merke() {
       <li>Das Netz hat immer ${L('2 gleiche Flächen', '3 gleiche Flächen', '4 gleiche Flächen')}: die ${L('Grundfläche', 'Mantelfläche', 'Kante')} und die ${L('Deckfläche', 'Oberfläche', 'Ecke')}.</li>
       <li>Dazu kommen ${L('Rechtecke', 'Dreiecke', 'Kreise')}. Sie bilden die ${L('Mantelfläche', 'Grundfläche', 'Deckfläche')}. Es gibt ${L('so viele Rechtecke, wie die Grundfläche Ecken hat', 'immer 4 Rechtecke', 'doppelt so viele Rechtecke, wie die Grundfläche Ecken hat')}.</li>
       <li>Ein Prisma kann ${L('verschiedene Netze', 'nur ein einziges Netz')} haben.</li>
-      <li>${L('Klebelaschen', 'Rechtecke', 'Deckflächen')} gehören nicht zum Netz. Man braucht sie nur zum Kleben.</li></ul>
+      <li>${L('Klebelaschen', 'Rechtecke', 'Deckflächen')} gehören nicht zum Netz. Man braucht sie nur zum Kleben.</li>
+      <li>Alle Flächen des Netzes zusammen bilden die ${L('Oberfläche', 'Mantelfläche', 'Grundfläche')} des Prismas.</li></ul>
       <div class="row"><button class="main" id="chk">Prüfen</button></div><div class="fb" id="fm"></div></div>
     <div class="nets">${PK.map(p => `<figure><svg class="v" data-n="${p.id}"></svg>${p.name}</figure>`).join('')}</div>
     <p class="legend">Du hast <b>${S.score} von ${MAX}</b> Sternen gesammelt. ${S.score >= 11 ? 'Stark! Du kannst Prismen im Kopf aufklappen.' : 'Spiel die Level noch einmal. So sammelst du mehr Sterne.'}</p>
