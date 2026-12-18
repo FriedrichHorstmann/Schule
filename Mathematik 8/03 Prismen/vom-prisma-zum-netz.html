@@ -77,6 +77,45 @@ select.gap:disabled{opacity:1;cursor:default}
 .bridge{background:var(--otint);border-left:8px solid var(--orange);border-radius:16px;padding:14px 18px;margin-top:14px}
 .nets{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:14px}
 .nets figure{margin:0;background:light-dark(#f7fafd,#132034);border-radius:14px;padding:6px;text-align:center;font-size:14px;font-weight:800}
+/* Level 1: Modell + Regler links, Auftrag/Auswahl/Fragen rechts (iPad quer) */
+.l1{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"lead" "chips" "view" "info" "quiz";gap:0 18px}
+.l1-lead{grid-area:lead}.l1-chips{grid-area:chips}.l1-view{grid-area:view}.l1-info{grid-area:info}.l1-quiz{grid-area:quiz}
+.l1-view .row{margin-top:8px}
+@media (min-width:900px){
+ .l1{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-areas:"view lead" "view chips" "view info" "view quiz";grid-template-rows:auto auto auto 1fr;align-items:start}
+ .l1-view{position:sticky;top:8px}
+ .l1 .lead{margin-top:0}
+ .l1-info{margin-top:0}
+ .l1-quiz .q{margin-top:10px}
+ .l1-chips .chip{padding:2px 10px 2px 3px;font-size:15px}.l1-chips .chip img{height:32px;width:44px}
+}
+/* iPad im Querformat: flacher Kopf, damit Modell und Bedienelemente ohne Scrollen sichtbar sind */
+@media (min-width:900px) and (orientation:landscape) and (max-height:900px){
+ header{padding:12px 0 0}
+ header .wrap{grid-template-columns:1fr}
+ header .wrap>div{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:28px;align-items:end}
+ header .kick{grid-column:1/-1}
+ header p{padding-bottom:4px;line-height:1.35}
+ #hero,.packrow{display:none}
+ .kick{font-size:14px}
+ h1{font-size:34px;margin:0 0 2px}
+ header p{font-size:15px;max-width:none}
+ .levels{margin:10px 0 4px}
+ .levels button{padding:5px 6px;min-height:40px}
+ .score{margin:4px 0 10px}
+ .card{padding:14px 18px}
+ h2{font-size:23px}
+ .l1-view svg.v{max-height:calc(100vh - 400px)}
+ .l1-view .legend{font-size:13px;line-height:1.35}
+ #s3,#s2a,#s2b{max-height:calc(100vh - 400px)}
+ /* Level 4: Frage links, aufklappendes Netz rechts daneben */
+ #s4q .q{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:18px;align-items:start}
+ #s4q .q>*{grid-column:1}
+ #s4q .q>#qx{grid-column:2;grid-row:1/span 3}
+ #s4q #qx .panel{margin-top:0}
+ #s4q #qx svg.v{max-height:calc(100vh - 330px)}
+ #s4q .tq{grid-template-columns:110px minmax(0,1fr)}#s4q .tq img{width:110px;height:84px}
+}
 @media(max-width:760px){.grid2{grid-template-columns:1fr}header .wrap{grid-template-columns:1fr}#hero{display:none}.levels{grid-template-columns:repeat(3,minmax(0,1fr))}.nets{grid-template-columns:repeat(3,minmax(0,1fr))}.tq{grid-template-columns:1fr}}
 </style>
 </head>
@@ -267,13 +306,17 @@ function unfoldDemo(el, pkid, H = 300) {
 function lv1() {
   let pk = PK[0], net = makeNet(pk, 'A'), t = 1; const v = { yaw: 0.8, pitch: 0.95 };
   stage.innerHTML = `<div class="card"><h2><span class="lv">1</span>Die Verpackung aufklappen</h2>
-    <p class="lead"><b>Wähle</b> eine Verpackung. <b>Schiebe</b> den Regler nach rechts. Dann klappt die Verpackung auf. <b>Drehe</b> sie mit dem Finger. <b>Beobachte</b>: Wohin bewegt sich jede Fläche?</p>
-    <div class="chips" id="ch"></div>
-    <div class="panel"><svg class="v" id="s1v"></svg>
+    <div class="l1">
+    <div class="l1-lead">
+      <p class="lead"><b>Wähle</b> eine Verpackung. <b>Schiebe</b> den Regler nach rechts. Dann klappt die Verpackung auf. <b>Drehe</b> sie mit dem Finger. <b>Beobachte</b>: Wohin bewegt sich jede Fläche?</p>
+    </div>
+    <div class="chips l1-chips" id="ch"></div>
+    <div class="l1-view"><div class="panel"><svg class="v" id="s1v"></svg>
       <p class="legend"><b>G</b> Grundfläche · <b>D</b> Deckfläche · <b>M₁, M₂ …</b> Mantelflächen (die Flächen an der Seite)</p></div>
-    <div class="row"><span>zu</span><input type="range" id="s1r" min="0" max="100" value="0" aria-label="Aufklappen"><span>auf</span><button class="alt" id="s1p">▶ Auf- und zuklappen</button></div>
-    <div class="info" id="s1i"></div>
-    <div id="s1q"></div></div>`;
+    <div class="row"><span>zu</span><input type="range" id="s1r" min="0" max="100" value="0" aria-label="Aufklappen"><span>auf</span><button class="alt" id="s1p">▶ Auf- und zuklappen</button></div></div>
+    <div class="info l1-info" id="s1i"></div>
+    <div class="l1-quiz" id="s1q"></div>
+    </div></div>`;
   const svg = document.getElementById('s1v'), r = document.getElementById('s1r');
   let sc = fitFlat(net);
   const draw = () => render(svg, faces3D(net, t), { ...v, labels: true, colors: pkColors(net), scale: sc });
