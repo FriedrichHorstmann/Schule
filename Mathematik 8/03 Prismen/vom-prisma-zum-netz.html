@@ -383,6 +383,7 @@ function lv4() {
 function merke() {
   S.done[4] = true; levels();
   stage.innerHTML = `<div class="card">
+    <p class="lead"><b>Lies</b> den Merksatz genau durch.</p>
     <div class="merke"><h2>Merke: Das Netz eines Prismas</h2><ul>
       <li>Man klappt ein Prisma an seinen Kanten flach auf. So entsteht ein <b>Netz</b>.</li>
       <li>Im Netz liegen <b>alle Flächen</b> nebeneinander. Jede Fläche ist <b>genau einmal</b> da.</li>
@@ -391,7 +392,6 @@ function merke() {
       <li>Ein Prisma kann <b>verschiedene Netze</b> haben.</li>
       <li><b>Klebelaschen</b> gehören nicht zum Netz. Man braucht sie nur zum Kleben.</li></ul></div>
     <div class="nets">${PK.map(p => `<figure><svg class="v" data-n="${p.id}"></svg>${p.name}</figure>`).join('')}</div>
-    <div class="bridge"><b>Und jetzt?</b> Beim Aufklappen bleiben alle Flächen gleich groß. Du kannst also jede Fläche im Netz <b>einzeln berechnen</b>. Dann <b>addierst</b> du alle Flächen. Das Ergebnis ist der <b>Oberflächeninhalt</b>. So viel Fläche muss die Druckerei bedrucken.</div>
     <p class="legend">Du hast <b>${S.score} von ${MAX}</b> Sternen gesammelt. ${S.score >= 11 ? 'Stark! Du kannst Prismen im Kopf aufklappen.' : 'Spiel die Level noch einmal. So sammelst du mehr Sterne.'}</p>
     <div class="row"><button id="again">Nochmal spielen</button></div></div>`;
   document.querySelectorAll('[data-n]').forEach(svg => { const net = makeNet(pkById(svg.dataset.n), 'A'); render(svg, faces3D(net, 0), { colors: pkColors(net), scale: fitFlat(net, 400, 400), H: 400 }); });
