@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Daten lesen und zusammenfassen</title>
+<meta name="claude:search" content="Lern-App für das iPad im Mathematikunterricht, Klasse 5 und 8. Lernende lesen Diagramme, erkennen täuschende Achsen und vergleichen Mittelwert und Median mit Ausreißern. Sie vermuten zuerst und verändern dann die Daten. Aussehen wie eine iOS-App, mit drei Stufen.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Daten lesen und zusammenfassen">
+<style>
+:root{color-scheme:light;--bg:#f2f2f7;--card:#fff;--ink:#111114;--ink2:#5f5f68;--line:#d9d9e0;--fill:#e9e9ef;--blue:#0067d6;--blueT:#e3effd;--or:#d65a00;--orT:#ffeddd;--ok:#1b7f3b;--okT:#e2f5e7;--bad:#c4231a;--badT:#fdeae8;--bar:rgba(242,242,247,.86);--fig:#dfe4f3;--figL:#46506e;--on:#fff;--sh:0 1px 2px rgba(0,0,0,.05),0 8px 28px rgba(20,20,50,.07);--h:226;--s:34%;--l0:66%;--l1:26%}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#000;--card:#1c1c1e;--ink:#f5f5f7;--ink2:#a9a9b2;--line:#3a3a3e;--fill:#2c2c30;--blue:#4da3ff;--blueT:#10294a;--or:#ff9f45;--orT:#43270c;--ok:#4cd471;--okT:#12331c;--bad:#ff7a70;--badT:#43191a;--bar:rgba(0,0,0,.8);--fig:#2d3550;--figL:#b4bfe0;--on:#08111d;--sh:none;--sel:#5b5b61;--l0:22%;--l1:22%}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#000;--card:#1c1c1e;--ink:#f5f5f7;--ink2:#a9a9b2;--line:#3a3a3e;--fill:#2c2c30;--blue:#4da3ff;--blueT:#10294a;--or:#ff9f45;--orT:#43270c;--ok:#4cd471;--okT:#12331c;--bad:#ff7a70;--badT:#43191a;--bar:rgba(0,0,0,.8);--fig:#2d3550;--figL:#b4bfe0;--on:#08111d;--sh:none;--sel:#5b5b61;--l0:22%;--l1:22%}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.42 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%;overflow-x:hidden}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button:focus-visible,input:focus-visible,svg:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+h1,h2,p{margin:0}
+#app{height:100%}
+.pad{padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}
+/* Start */
+.home{min-height:100%;padding-top:calc(40px + env(safe-area-inset-top,0px));padding-bottom:40px;max-width:1240px;margin:auto;display:flex;flex-direction:column}
+.home h1{font-size:40px;line-height:1.08;font-weight:700;letter-spacing:-.02em}
+.home>p{font-size:20px;color:var(--ink2);margin:8px 0 28px;max-width:36em}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;flex:1;max-height:600px}
+.lvl{background:var(--card);border-radius:26px;box-shadow:var(--sh);text-align:left;overflow:hidden;display:flex;flex-direction:column;transition:transform .2s}
+.lvl:active{transform:scale(.975)}
+.lvl svg{width:100%;flex:1;min-height:180px;background:var(--fig0,var(--blueT))}
+.lvl:nth-child(2) svg{--fig0:var(--orT)}.lvl:nth-child(3) svg{--fig0:var(--okT)}
+.lvl div{padding:18px 20px 20px;min-height:224px}.lvl .prog{min-height:0}
+.lvl b{display:block;font-size:22px;line-height:1.2;letter-spacing:-.01em}
+.lvl span{color:var(--ink2);display:block;margin-top:4px}
+.prog{height:6px;border-radius:3px;background:var(--fill);margin-top:14px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--ok);border-radius:3px}
+/* Aufgabe */
+.task{height:100%;display:flex;flex-direction:column}
+nav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding-top:calc(6px + env(safe-area-inset-top,0px));padding-bottom:6px;background:var(--bar);flex:none}
+nav button{min-height:44px;color:var(--blue);display:inline-flex;align-items:center;gap:4px;justify-self:start}
+nav .r{justify-self:end;display:flex;gap:18px}
+nav strong{font-weight:600}
+nav svg,.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.dots{display:flex;gap:6px;padding-top:4px;padding-bottom:12px;flex:none}
+.dots button{flex:1;height:28px;display:flex;align-items:center}
+.dots i{display:block;width:100%;height:5px;border-radius:3px;background:var(--fill)}
+.dots .d i{background:var(--ok)}.dots .c i{background:var(--blue)}
+.split{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(330px,1fr);gap:20px;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+.stage{background:var(--card);border-radius:26px;box-shadow:var(--sh);position:relative;overflow:hidden;min-height:0}
+.stage>svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;-webkit-user-select:none;user-select:none}
+.tip{position:absolute;left:18px;bottom:14px;color:var(--ink2);font-size:15px;pointer-events:none}
+.geo{position:absolute;right:14px;top:14px;min-height:44px;border-radius:22px;padding:0 16px;background:var(--fill);font-weight:500;font-size:16px}
+.geo[aria-pressed=true]{background:var(--blue);color:var(--on)}
+.panel{display:flex;flex-direction:column;gap:14px;min-height:0}
+.scroll{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:14px;-webkit-overflow-scrolling:touch}
+.panel h2{font-size:26px;line-height:1.15;font-weight:700;letter-spacing:-.015em;margin-bottom:6px}
+.list{background:var(--card);border-radius:18px;box-shadow:var(--sh);overflow:hidden;flex:none}
+.list button{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:10px 16px;text-align:left}
+.list button+button{border-top:1px solid var(--line)}
+.list button span{flex:1}
+.list .o{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center}
+.list .on .o{background:var(--blue);border-color:var(--blue);color:var(--on)}
+.o svg,.big svg{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}.list .o svg{width:15px;height:15px;stroke-width:3.4;opacity:0}.list .on .o svg{opacity:1}
+.seg{display:flex;background:var(--fill);border-radius:14px;padding:3px;flex:none}
+.seg button{flex:1;min-height:44px;border-radius:11px;font-weight:600}
+.seg .on{background:var(--sel,var(--card));box-shadow:0 1px 5px rgba(0,0,0,.16);color:var(--or)}
+.box{border-radius:18px;padding:14px 16px;flex:none}
+.box b{display:block}
+.good{background:var(--okT)}.good b{color:var(--ok)}
+.bad{background:var(--badT)}.bad b{color:var(--bad)}
+.hint{background:var(--orT)}.hint b{color:var(--or)}
+.go{min-height:52px;border-radius:26px;background:var(--blue);color:var(--on);font-weight:600;font-size:18px;flex:1;transition:transform .15s}
+.go:active{transform:scale(.97)}.go:disabled{background:var(--fill);color:var(--ink2);cursor:default}
+.go.next{background:var(--ok)}
+.sec{min-height:52px;border-radius:26px;padding:0 22px;background:var(--fill);color:var(--blue);font-weight:600}
+.sec:disabled{color:var(--ink2)}
+.row{display:flex;gap:10px;flex:none}
+.sl{background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:14px 18px 10px;flex:none}
+.sl div{display:flex;justify-content:space-between;color:var(--ink2);font-size:15px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:none;margin:0;display:block}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(var(--blue),var(--blue)) 0/var(--p,0%) 100% no-repeat,var(--fill)}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--fill)}
+input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:var(--blue)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-12px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3),0 4px 12px rgba(0,0,0,.16)}
+input[type=range]::-moz-range-thumb{width:30px;height:30px;border:0;border-radius:50%;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.35)}
+.satz{background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:18px;font-size:20px;line-height:2.25;flex:none}
+.gap{display:inline-block;min-width:104px;min-height:44px;line-height:1.3;padding:8px 14px;border-radius:12px;background:var(--fill);color:var(--ink2);font-weight:600;vertical-align:middle;text-align:center}
+.gap.f{background:var(--blueT);color:var(--blue)}.gap.x{background:var(--badT);color:var(--bad)}
+.chips{display:flex;flex-wrap:wrap;gap:10px;flex:none}
+.chips button{min-height:46px;padding:0 18px;border-radius:23px;background:var(--card);box-shadow:var(--sh);font-weight:600}
+.chips button:disabled{opacity:.35;box-shadow:none}
+.end{margin:auto;max-width:620px;text-align:center;padding:24px}
+.end .big{width:84px;height:84px;border-radius:50%;background:var(--ok);color:var(--on);display:grid;place-items:center;margin:0 auto 20px}
+.end .big svg{width:46px;height:46px;stroke-width:3}
+.end h1{font-size:34px;letter-spacing:-.02em;line-height:1.1}
+.end .satz{text-align:left;line-height:1.5;margin:24px 0;font-size:18px}
+.end ul{margin:10px 0 0;padding-left:20px}
+.dim{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;justify-content:center;z-index:9}
+.sheet{background:var(--bg);width:min(620px,100%);max-height:86%;overflow:auto;border-radius:26px 26px 0 0;padding:10px 22px calc(26px + env(safe-area-inset-bottom,0px));animation:up .32s cubic-bezier(.2,.9,.3,1)}
+.sheet .grab{width:38px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 6px}
+.sheet header{display:flex;justify-content:space-between;align-items:center;min-height:48px}
+.sheet header b{font-size:22px}.sheet header button{color:var(--blue);font-weight:600;min-height:44px;padding-left:20px}
+.sheet dl{margin:8px 0 0;background:var(--card);border-radius:18px;padding:4px 18px}
+.sheet dt{font-weight:600;padding-top:12px}.sheet dd{margin:0;padding-bottom:12px;color:var(--ink2)}.sheet dd+dt{border-top:1px solid var(--line)}
+@keyframes up{from{transform:translateY(100%)}}
+@media(max-width:900px){
+ .cards{grid-template-columns:1fr;max-height:none}.lvl{flex-direction:row;min-height:190px;align-items:center}.lvl svg{flex:0 0 42%;align-self:stretch;height:auto}.lvl div{flex:1;min-height:0}.lvl .prog{flex:none}
+ .split{grid-template-columns:1fr;grid-template-rows:minmax(0,1.12fr) minmax(0,1fr)}}
+@media(max-width:560px){body{font-size:16px}.pad{padding-left:16px;padding-right:16px}.home h1{font-size:32px}.lvl{min-height:140px}.lvl svg{min-height:140px;flex-basis:36%}.lvl b{font-size:19px}.task{height:auto;min-height:100%}.split{display:flex;flex-direction:column}.stage{height:44vh;flex:none}.scroll{overflow:visible}nav span.t{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* Zeichnung */
+svg text{font:600 19px -apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",sans-serif;fill:var(--ink);text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:var(--card);stroke-width:5px;stroke-linejoin:round}
+.lvl svg text{display:none}
+.bs{stroke:var(--blue);stroke-width:6;stroke-linecap:round}.ht{stroke:var(--or);stroke-width:5.5;stroke-linecap:round}
+.cd{stroke:var(--ink);stroke-width:4;stroke-linecap:round}
+.ed{stroke:var(--figL);stroke-width:2.6;stroke-linecap:round}.hid{stroke-dasharray:3 8;opacity:.65}
+.ra{fill:none;stroke:var(--or);stroke-width:2.6}
+.ext{stroke:var(--blue);stroke-width:2.6;stroke-dasharray:9 8}
+.hit{stroke:transparent;stroke-width:34;stroke-linecap:round;cursor:pointer}
+text.bl{fill:var(--blue)}text.or{fill:var(--or)}
+.old{stroke:var(--bad);stroke-width:7;stroke-dasharray:12 9}
+.kn{fill:var(--card);stroke:var(--or);stroke-width:4}
+/* Kern: Zusätze */
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.08;margin:0 .14em;font-size:.86em;font-weight:600}
+.fr i{font-style:normal;padding:1px .22em}.fr i:first-child{border-bottom:2px solid currentColor}
+.cards.n2{grid-template-columns:repeat(2,1fr)}.cards.n4{grid-template-columns:repeat(4,1fr)}
+.lvl:nth-child(4) svg{--fig0:var(--badT)}
+.q{font-weight:600}
+.board{position:absolute;inset:0;padding:18px;display:flex;flex-direction:column;gap:14px;touch-action:none}
+.zones{flex:1.7;min-height:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:12px}
+.zone{border-radius:18px;background:var(--bg);padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;border:2px solid transparent;overflow:hidden}
+.zone>b{font-size:16px;line-height:1.2;min-height:2.4em;display:grid;place-items:center}
+.zone.over,.board.sel .zone{border-color:var(--blue)}
+.in{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-content:flex-start;width:100%}
+.pile{flex:1;min-height:96px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-content:center;border-top:1px solid var(--line);padding-top:12px}
+.kc{background:var(--card);border-radius:14px;padding:8px 14px;min-height:54px;min-width:64px;font-size:18px;font-weight:600;line-height:1.25;box-shadow:0 0 0 1.5px var(--line),0 3px 10px rgba(20,20,50,.08);touch-action:none;display:inline-grid;place-items:center;max-width:100%}
+.kc .fr{font-size:1.12em}.kc small{font-weight:400;font-size:15px;color:var(--ink2);display:block}
+.kc.s{box-shadow:0 0 0 3px var(--blue)}.kc.w{background:var(--badT);box-shadow:0 0 0 2px var(--bad)}.kc.g{background:var(--okT);box-shadow:0 0 0 2px var(--ok)}
+.kc.mv{position:relative;z-index:5;pointer-events:none;box-shadow:0 12px 30px rgba(0,0,0,.25)}
+.wide .kc{width:100%;justify-items:start;text-align:left;font-size:16px;font-weight:500;padding:9px 12px;min-height:46px}
+.wide .in{flex-direction:column;flex-wrap:nowrap}.wide .pile{align-content:flex-start;overflow:auto}.wide .pile .kc{width:calc(50% - 6px)}.wide .zones{flex:1.5}
+.ord .zone{justify-content:center;padding:6px 4px}.ord .zones{flex:1;gap:8px;align-items:stretch}.ord .in{align-content:center;flex:1;align-items:center}.ord .zone>b{min-height:0;color:var(--ink2);font-size:14px;font-weight:500}
+.ord .kc{padding:8px 8px;min-width:56px}
+.num{background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:12px;flex:none}
+.num output{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;font-size:28px;font-weight:600;border-radius:12px;background:var(--bg);margin-bottom:10px}
+.num output i{font-style:normal;min-width:2.2em;text-align:center;color:var(--blue)}.num output i:empty::before{content:"?";color:var(--ink2)}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.keys button{min-height:46px;border-radius:12px;background:var(--fill);font-size:21px;font-weight:500}.keys button:active{background:var(--blueT)}
+.stp{background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:8px 12px 8px 18px;display:flex;align-items:center;gap:12px;flex:none}
+.stp span{flex:1}.stp b{min-width:2.4em;text-align:center;font-size:21px}
+.stp div{display:flex;background:var(--fill);border-radius:12px;overflow:hidden}.stp button{width:54px;min-height:46px;font-size:26px;line-height:1;font-weight:500}.stp button+button{border-left:1px solid var(--line)}.stp button:disabled{color:var(--ink2);opacity:.4}
+.sl p{display:flex;justify-content:space-between;font-weight:600}
+@media(max-width:900px){.cards.n2,.cards.n4{grid-template-columns:1fr}.cards.n4 .lvl{min-height:160px}.split.bd{grid-template-rows:minmax(0,1.75fr) minmax(0,1fr)}}
+@media(max-width:560px){.stage{height:56vh}.wide .pile .kc{width:100%}.kc{font-size:15px;padding:6px 9px;min-width:44px}}
+.nb{white-space:nowrap}.fin .pile,.leer .pile{flex:0 0 auto;min-height:0;border:0;padding:0}.kc>span{display:block}
+.bts{display:flex;gap:10px;flex-wrap:wrap}.bts button{flex:1;min-height:48px;padding:10px 14px;border-radius:14px;background:var(--blueT);color:var(--blue);font-weight:600;font-size:17px}.bts button:active{opacity:.6}
+/* Zeichnungen */
+.tl{fill:var(--card);stroke:var(--figL);stroke-width:2.4}.tf{fill:var(--blue);fill-opacity:.78;stroke:var(--figL);stroke-width:2.4}.tr{fill:var(--or);fill-opacity:.3;stroke:var(--figL);stroke-width:2.4}
+.ax{stroke:var(--ink);stroke-width:3;stroke-linecap:round}.gr{stroke:var(--line);stroke-width:1.5}
+text.sm{font-size:16px;font-weight:500}text.big{font-size:30px}text.mut{fill:var(--ink2)}text.gn{fill:var(--ok)}text.rd{fill:var(--bad)}text.l{text-anchor:start}text.r{text-anchor:end}text.nk{stroke:none}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="over"></div>
+<script>
+{
+'use strict';
+// titel: Daten lesen und zusammenfassen
+// suche: Lern-App für das iPad im Mathematikunterricht, Klasse 5 und 8. Lernende lesen Diagramme, erkennen täuschende Achsen und vergleichen Mittelwert und Median mit Ausreißern. Sie vermuten zuerst und verändern dann die Daten. Aussehen wie eine iOS-App, mit drei Stufen.
+/* Säulendiagramm mit Achse; o.a = Anfang der Achse, o.m = Ende, o.s = Schritt */
+const dia=(l,v,o={})=>{const a=o.a||0,m=o.m,x0=-185,W=405,y0=130,H=o.h||270,Y=q=>y0-(q-a)/(m-a)*H,w=W/l.length;let s='';for(let q=a;q<=m+1e-9;q+=o.s)s+=ln(x0,Y(q),x0+W,Y(q),'gr')+tx(x0-10,Y(q),de(q),'sm mut r');return s+l.map((t,i)=>{const h=(Math.max(v[i],a)-a)/(m-a)*H;return rc(x0+i*w+w*.18,y0-h,w*.64,h,(o.hi||[]).includes(i)?'tr':'tf')+(o.z?tx(x0+i*w+w/2,y0-h-(o.d?26:15),de(v[i]),'sm'):'')+tx(x0+i*w+w/2,y0+22,t,'sm nk')}).join('')+ln(x0,y0,x0+W+8,y0,'ax')+ln(x0,y0,x0,y0-H-10,'ax')+(o.yl?tx(x0-30,y0-H-30,o.yl,'sm l'):'')+(o.xl?tx(x0+W/2,y0+52,o.xl,'sm'):'')+(o.d?l.map((t,i)=>ci(x0+i*w+w/2,Y(Math.max(v[i],a)),12,'kn')+rc(x0+i*w,y0-H-14,w,H+44,'',`fill="transparent" data-d="${i}" style="cursor:ns-resize"`)).join(''):'')};
+const zieh=(m)=>(X,q,d)=>{X.v[+d]=clamp(Math.round((130-q[1])/270*m),0,m)};
+const torte=(x,y,r,t)=>{const g=t.reduce((a,b)=>a+b,0);let a=-Math.PI/2;return t.map((v,i)=>{const w=v/g*2*Math.PI,b=a+w,s=`<path d="M${x},${y}L${n1(x+r*Math.cos(a))},${n1(y+r*Math.sin(a))}A${r},${r} 0 ${w>Math.PI?1:0} 1 ${n1(x+r*Math.cos(b))},${n1(y+r*Math.sin(b))}Z" class="${['tf','tr','tl'][i]}"/>`;a=b;return s}).join('')};
+/* Punkte auf einem Zahlenstrahl mit Mittelwert und Median */
+const med=v=>{const s=[...v].sort((a,b)=>a-b),n=s.length;return n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2},mit=v=>v.reduce((a,b)=>a+b,0)/v.length;
+const punkte=(v,m,o={})=>{const X=q=>-225+q/m*450,y=40,c={};return ln(-240,y,240,y,'ax')+rng(m+1).filter(i=>i%(o.s||2)===0).map(i=>ln(X(i),y-6,X(i),y+6,'ed')+tx(X(i),y+26,i,'sm mut')).join('')+v.map((q,i)=>{c[q]=(c[q]||0)+1;return ci(X(q),y-c[q]*24+8,11,'',`fill="var(--${i===o.hi?'or':'blue'})" stroke="var(--card)" stroke-width="2"`)}).join('')+(o.k===0?'':ln(X(mit(v)),y-90,X(mit(v)),y+8,'ht')+tx(clamp(X(mit(v)),-140,140),y-150,`Mittelwert ${de(mit(v))}`,'or')+ln(X(med(v)),y+8,X(med(v)),y+75,'','stroke="var(--ok)" stroke-width="5"')+tx(clamp(X(med(v)),-160,150),y+98,`Median ${de(med(v))}`,'gn'))+(o.k===0?'':ln(X(mit(v)),y-90,clamp(X(mit(v)),-140,140),y-134,'','stroke="var(--or)" stroke-width="2"'))};
+
+const APP={key:'26-daten',title:'Daten lesen und zusammenfassen',sub:'Was sagt das Diagramm wirklich? Verändere die Daten und prüfe.',stages:[
+{t:'Diagramme lesen',s:'Klasse 5',d:'Lies ab, was an den Achsen steht, und zeichne eigene Säulen.',
+ thumb:()=>[60,140,90,40].map((h,i)=>rc(-180+i*95,110-h*1.5,70,h*1.5,i===1?'tr':'tf')).join('')+ln(-200,110,200,110,'ax'),
+ w:[['Säulendiagramm','Jede Säule gehört zu einem Wert. Ihre Höhe zeigt, wie oft er vorkommt.'],['Häufigkeit','So oft kommt ein Wert vor.'],['Achse','Die Linie mit den Zahlen oder Namen. Lies zuerst, was dort steht.'],['Kreisdiagramm','Zeigt Anteile. Der ganze Kreis sind alle zusammen.']],
+ e:['Unten stehen …, an der Seite steht …','Die höchste Säule bedeutet …','Aus dem Diagramm kann ich nicht ablesen, …'],
+ a:[
+ {t:'Was bedeutet die höchste Säule?',x:'Die Klasse 5b wurde nach der Zahl der Geschwister gefragt.',X:{},pic:(X,D)=>dia(['0','1','2','3'],[6,9,5,2],{m:10,s:2,hi:D.solved?[1]:[],yl:'Kinder',xl:'Zahl der Geschwister'}),q:'Welche Zahl von Geschwistern kommt am häufigsten vor?',o:[['9','9 ist die Zahl der Kinder. Gefragt ist, wie viele Geschwister sie haben.'],['3, das ist die größte Zahl','3 ist der größte Wert, kommt aber nur zweimal vor.'],['1']],r:2,good:'Die höchste Säule steht über der 1: 9 Kinder haben ein Geschwister.',cmp:'steht über',h:['Suche die höchste Säule. Lies dann ab, was unter ihr steht.']},
+ {t:'Zeichne das Diagramm',x:'Lieblingstiere: Hund 7, Katze 5, Fisch 2, Vogel 4. Ziehe die Säulen auf die richtige Höhe.',X:{v:[0,0,0,0]},drag:zieh(10),tip:'Punkte nach oben ziehen',pic:(X,D)=>dia(['Hund','Katze','Fisch','Vogel'],X.v,{m:10,s:2,d:!D.solved,z:D.solved,yl:'Kinder'}),ready:X=>X.v.some(v=>v),
+  check:X=>{const s=[7,5,2,4],n=['Hund','Katze','Fisch','Vogel'],i=X.v.findIndex((v,j)=>v!==s[j]);return i<0?true:`Bei ${n[i]} steht deine Säule auf ${X.v[i]}. Es sollen ${s[i]} sein.${s[i]%2?' Ungerade Zahlen liegen zwischen zwei Linien.':''}`},good:'7 und 5 liegen genau zwischen zwei Linien, weil die Achse in Zweierschritten geht.',cmp:'zwischen zwei Linien',h:['Wie viel ist ein Schritt an der Achse wert?']},
+ {t:'Wie viele Kinder sind es?',x:'Alle Kinder der Klasse haben einmal geantwortet.',X:{},pic:(X,D)=>dia(['0','1','2','3'],[6,9,5,2],{m:10,s:2,z:!!D.hint||D.solved,yl:'Kinder',xl:'Zahl der Geschwister'}),q:'Wie viele Kinder wurden gefragt?',num:{a:22,unit:'Kinder',err:v=>v===4?'4 ist die Zahl der Säulen. Jede Säule steht für mehrere Kinder.':v===6?'Du hast die Zahlen unten addiert, das sind Geschwister. Oder du hast nur die erste Säule gelesen.':v===25?'25 ist die Zahl der Geschwister zusammen. Gefragt sind die Kinder der Klasse.':v===9?'Das ist nur die höchste Säule.':'Addiere die Höhen aller Säulen.'},good:'6 + 9 + 5 + 2 = 22 Kinder.',cmp:'alle Säulen',h:['Über den Säulen stehen jetzt ihre Höhen.']},
+ {t:'Achte auf die Schritte',x:'Das Diagramm zeigt, wie viele Bücher ausgeliehen wurden.',X:{},pic:(X,D)=>dia(['Mo','Di','Mi','Do'],[40,70,100,60],{m:120,s:20,hi:[1],z:D.solved,yl:'Bücher'}),q:'Wie viele Bücher waren es am Dienstag?',num:{a:70,unit:'Bücher',err:v=>v===3.5||v===7?'Zähle nicht die Linien. Jeder Schritt an der Achse steht für 20 Bücher.':v===61||v===65?'Ein Schritt ist 20 wert. Die Mitte zwischen 60 und 80 ist gesucht.':v===60||v===80?'Die Säule endet genau zwischen 60 und 80.':'Lies die Zahlen direkt unter und über dem Ende der Säule.'},good:'Die Säule endet genau in der Mitte zwischen 60 und 80.',cmp:'in der Mitte',h:['Zwischen welchen beiden Zahlen endet die orange Säule?']},
+ {t:'Steht das im Diagramm?',x:'Das Diagramm zeigt nur, wie viele Kinder 0, 1, 2 oder 3 Geschwister haben: 6, 9, 5 und 2 Kinder.',wide:1,zones:['kann ich ablesen','kann ich nicht ablesen'],cards:[{t:'6 Kinder haben keine Geschwister.',c:0,m:'Die Säule über der 0 ist 6 hoch.'},{t:'Kinder mit Geschwistern streiten mehr.',c:1,m:'Über Streit sagt das Diagramm nichts.'},{t:'Mehr als die Hälfte hat höchstens ein Geschwister.',c:0,m:'6 + 9 = 15 von 22 Kindern. Das ist mehr als die Hälfte.'},{t:'Die 9 Kinder haben alle eine Schwester.',c:1,m:'Es kann auch ein Bruder sein. Das steht nicht im Diagramm.'},{t:'Zwei Kinder haben drei Geschwister.',c:0,m:'Die Säule über der 3 ist 2 hoch.'},{t:'In der 5a ist es genauso.',c:1,m:'Gefragt wurde nur die 5b.'}],
+  good:'Ein Diagramm zeigt nur, was gezählt wurde. Gründe und andere Gruppen stehen nicht darin.',cmp:'gezählt',h:['Kannst du auf eine Säule zeigen, die das beweist?']},
+ {t:'Welcher Kreis passt?',x:'Von 24 Kindern kommen 12 zu Fuß (blau), 6 mit dem Rad (orange) und 6 mit dem Bus (weiß).',X:{},tip:'Kreis antippen',seg:[{m:'In Kreis 1 sind alle drei Teile gleich groß. Zu Fuß kommen aber mehr Kinder als mit dem Rad.'},{m:'In Kreis 2 ist Blau nur ein Viertel. 12 von 24 ist die Hälfte.'},{ok:1}],pic:(X,D)=>[[1,1,1],[1,2,1],[2,1,1]].map((t,i)=>{const x=-170+i*170;return`<g data-pick="${i}" style="cursor:pointer">${rc(x-82,-120,164,230,'',`rx="18" fill="transparent" stroke="var(--${D.sel===i?'or':'line'})" stroke-width="${D.sel===i?4:1.5}"`)}${torte(x,10,66,t)}</g>`+bdg(x,-92,i+1,D.sel===i,i)}).join(''),
+  good:'12 von 24 ist die Hälfte, 6 von 24 ist jeweils ein Viertel.',cmp:'die Hälfte',h:['Welcher Teil der Klasse kommt zu Fuß?']},
+ {t:'Halte die Regel fest',x:'Tippe die passenden Wörter an. Zwei Wörter bleiben übrig.',X:{},pic:()=>dia(['0','1','2','3'],[6,9,5,2],{m:10,s:2,hi:[1],yl:'Kinder',xl:'Zahl der Geschwister'}),
+  gap:{s:['Zuerst lese ich, was an den ',' steht. Die Höhe der Säule zeigt, wie ',' ein Wert vorkommt. Unter der Säule steht der ',' selbst.'],a:['Achsen','oft','Wert'],c:['Wert','Säulen','oft','groß','Achsen']},good:'Die höchste Säule ist der häufigste Wert, nicht der größte.',h:['Zeige auf die 9 und auf die 1. Was bedeuten sie?']}]},
+{t:'Wenn Diagramme täuschen',s:'Klasse 8',d:'Finde Tricks bei Achsen, Bildern und Anteilen.',
+ thumb:()=>rc(-150,20,110,90,'tf')+rc(30,-110,110,220,'tr')+pl([[-200,60],[-190,50],[-210,40],[-200,30]],'ax')+ln(-200,110,200,110,'ax'),
+ w:[['abgeschnittene Achse','Die Achse beginnt nicht bei 0. Kleine Unterschiede sehen dann riesig aus.'],['absolute Häufigkeit','Die Anzahl.'],['relative Häufigkeit','Der Anteil, zum Beispiel in Prozent.'],['Bilddiagramm','Bilder statt Säulen. Wird ein Bild höher und breiter, wächst seine Fläche doppelt mit.']],
+ e:['Das Diagramm täuscht, weil …','Um Gruppen fair zu vergleichen, brauche ich …','Ich prüfe zuerst, ob die Achse …'],
+ a:[
+ {t:'Doppelt so gut?',x:'Eine Werbung zeigt: Akku B hält viel länger als Akku A.',X:{a:90},guess:1,q:'Wie viel länger hält Akku B wirklich?',o:[['Mehr als doppelt so lange','Die Säule ist mehr als doppelt so hoch. Lies aber die Zahlen an der Achse.'],['Nur ein kleines bisschen länger'],['Das kann man nicht sagen','Die Werte stehen an der Achse: 94 und 100 Minuten.']],r:1,sl:[{k:'a',min:0,max:90,step:10,n:'Die Achse beginnt bei',f:a=>a,l:'0',r:'90'}],goal:X=>X.a===0?1:.5,tip:'Schiebe den Anfang der Achse auf 0',demo:X=>{X.a=0},
+  pic:(X,D)=>dia(['Akku A','Akku B'],[94,100],{a:X.a,m:100,s:X.a===90?2:X.a>=60?10:20,hi:[1],z:D.ph!=='guess',yl:'Minuten'}),
+  good:'94 und 100 Minuten: B hält nur etwa 6 % länger. Die Achse beginnt in der Werbung bei 90.',cmp:'beginnt bei 0',h:['Wo beginnt die Achse?']},
+ {t:'Welche Schule ist sicherer?',x:'An der Schule A gab es 40 Unfälle bei 800 Kindern. An der Schule B waren es 30 Unfälle bei 300 Kindern.',X:{},pic:(X,D)=>D.solved?dia(['Schule A','Schule B'],[5,10],{m:12,s:2,z:1,yl:'Unfälle je 100 Kinder'}):dia(['Schule A','Schule B'],[40,30],{m:50,s:10,z:1,yl:'Unfälle'}),q:'An welcher Schule ist die Gefahr für ein Kind kleiner?',o:[['An B, dort gab es weniger Unfälle','B hat auch viel weniger Kinder. Vergleiche die Anteile.'],['An A'],['An beiden gleich','40 von 800 und 30 von 300 sind verschiedene Anteile.']],r:1,good:'A: 40 von 800 sind 5 %. B: 30 von 300 sind 10 %. Bei verschieden großen Gruppen brauchst du Anteile.',cmp:'Anteil',h:['Wie viele Unfälle sind es an jeder Schule je 100 Kinder?']},
+ {t:'Das große Bild',x:'2020 wurden 100 t Müll gesammelt, 2025 waren es 200 t. Die Zeitung zeichnet dafür zwei Tonnen.',X:{},pic:(X,D)=>{const t=(x,s)=>rc(x-40*s,120-100*s,80*s,100*s,'tf',`rx="${8*s}"`)+rc(x-48*s,120-116*s,96*s,16*s,'tr',`rx="${5*s}"`)+rng(3).map(i=>ln(x+(i-1)*22*s,120-80*s,x+(i-1)*22*s,120-20*s,'','stroke="var(--card)" stroke-width="'+4*s+'"')).join('');return t(-140,1)+t(90,2)+tx(-140,150,'2020: 100 t')+tx(90,150,'2025: 200 t')+(D.solved?rng(4).map(i=>rc(10+(i%2)*80,-80+(i>>1)*100,80,100,'','fill="none" stroke="var(--or)" stroke-width="3" stroke-dasharray="7 5"')).join(''):'')},q:'Warum täuscht das Bild?',o:[['Die zweite Tonne müsste noch größer sein','Miss nach: Sie ist doppelt so hoch und doppelt so breit.'],['Die zweite Tonne wirkt viermal so groß'],['Es täuscht nicht, 200 ist das Doppelte von 100','Die Zahlen stimmen. Vergleiche aber die Flächen der beiden Bilder.']],r:1,good:'Doppelt so hoch und doppelt so breit heißt: vierfache Fläche. Das Auge vergleicht Flächen.',cmp:'Fläche',h:['Wie oft passt die kleine Tonne in die große?']},
+ {t:'Die Zeit an der Achse',x:'Ein Verein zeigt seine Mitgliederzahlen. Lies die Jahreszahlen genau.',X:{},pic:(X,D)=>{const J=[2000,2010,2020,2021,2022],V=[100,150,200,205,210],x=i=>D.solved||D.hint?-190+(J[i]-2000)/22*400:-190+i*100,y=v=>140-v/250*280;return[0,50,100,150,200,250].map(v=>ln(-205,y(v),220,y(v),v?'gr':'ax')+tx(-212,y(v),v,'sm mut r')).join('')+pl(V.map((v,i)=>[x(i),y(v)]),'bs')+V.map((v,i)=>ci(x(i),y(v),7,'kn')+((D.solved||D.hint)&&i===3?'':tx(x(i)+((D.solved||D.hint)&&i>1?(i===2?-12:14):0),162,J[i],'sm nk'))).join('')},q:'Wächst der Verein seit 2020 plötzlich viel langsamer?',o:[['Ja, die Linie wird flacher','Zwischen den Punkten liegen erst 10 Jahre, dann nur noch 1 Jahr.'],['Nein, er wächst jedes Jahr etwa um 5 Mitglieder'],['Nein, er schrumpft','210 ist mehr als 200.']],r:1,good:'Von 2000 bis 2020 waren es 100 in 20 Jahren, also 5 pro Jahr. Danach sind es auch 5 pro Jahr. Die Abstände an der Achse waren falsch.',cmp:'pro Jahr',h:['Jetzt haben die Jahre im Bild die richtigen Abstände.']},
+ {t:'Fair oder täuschend?',x:'Sortiere die Beschreibungen.',wide:1,zones:['fair','kann täuschen'],cards:[{t:'Die Säulen beginnen bei 0.',c:0,m:'So passen die Höhen zu den Zahlen.'},{t:'Die Säulen beginnen bei 90.',c:1,m:'Kleine Unterschiede sehen riesig aus.'},{t:'Zwei verschieden große Klassen, verglichen in Prozent',c:0,m:'Anteile machen verschieden große Gruppen vergleichbar.'},{t:'Zwei verschieden große Städte, verglichen nach Anzahl der Diebstähle',c:1,m:'In einer großen Stadt passiert schon deshalb mehr, weil dort mehr Menschen leben.'},{t:'An der Achse fehlen die Zahlen.',c:1,m:'Dann kannst du die Höhen nicht prüfen.'},{t:'Zwischen den Jahren ist immer gleich viel Abstand.',c:0,m:'So zeigt die Steigung wirklich das Tempo.'}],
+  good:'Prüfe immer: Anfang der Achse, gleiche Schritte, Zahlen vorhanden, Anzahl oder Anteil.',cmp:'prüfen',h:['Könntest du mit diesem Trick jemanden überreden?']},
+ {t:'Anteil im Kreis',x:'Der blaue Teil hat einen Winkel von 90°. 200 Personen wurden gefragt.',X:{},pic:(X,D)=>torte(0,-10,140,D.hint||D.solved?[1,0,3]:[1,0,3])+(D.hint||D.solved?ln(-140,-10,140,-10,'ext')+ln(0,-150,0,130,'ext'):'')+tx(52,-62,'90°','nk')+tx(0,165,'200 Personen'),q:'Wie viele Personen gehören zum blauen Teil?',num:{a:50,unit:'Personen',err:v=>v===90?'90° ist der Winkel, nicht die Anzahl.':v===25?'25 % stimmt. Wie viele Personen sind das von 200?':v===180?'Du hast 90 % von 200 berechnet. 90° ist aber nicht 90 %.':'Welcher Teil des ganzen Kreises sind 90°?'},good:'90° ist ein Viertel von 360°. Ein Viertel von 200 sind 50.',cmp:'ein Viertel',h:['Der ganze Kreis hat 360°.']},
+ {t:'Halte die Regel fest',x:'Tippe die passenden Wörter an. Zwei Wörter bleiben übrig.',X:{},pic:()=>dia(['Akku A','Akku B'],[94,100],{a:90,m:100,s:2,hi:[1],yl:'Minuten'}),
+  gap:{s:['Bei Säulen soll die Achse bei ',' beginnen. Verschieden große Gruppen vergleiche ich mit ','. Die Schritte an der Achse müssen ',' sein.'],a:['0','Anteilen','gleich groß'],c:['Anteilen','90','gleich groß','0','Anzahlen']},good:'Lies die Achsen, bevor du die Säulen vergleichst.',h:['Was ist im Bild an der Achse auffällig?']}]},
+{t:'Mittelwert und Median',s:'Klasse 8',d:'Untersuche, wie ein Ausreißer die Kennwerte verändert.',
+ thumb:()=>punkte([1,2,3,14],16,{k:0,hi:3}).replace(/<text.*?<\/text>/g,''),
+ w:[['Mittelwert','Alle Werte addieren und durch die Anzahl teilen. So viel hätte jeder, wenn alles gerecht verteilt wäre.'],['Median','Der Wert in der Mitte, wenn alle Werte der Größe nach geordnet sind.'],['Ausreißer','Ein Wert, der weit weg von den anderen liegt.'],['gerade Anzahl','Bei zwei Werten in der Mitte liegt der Median genau dazwischen.']],
+ e:['Der Mittelwert reagiert stark auf Ausreißer, weil …','Für den Median muss ich zuerst …','Bei Augenfarben gibt es keinen Mittelwert, weil …'],
+ a:[
+ {t:'Ein Wert tanzt aus der Reihe',x:'Vier Kinder bekommen Taschengeld: 1 €, 2 €, 3 € und ein weiterer Betrag. Verändere den orangen Wert.',X:{x:4,z:[]},guess:1,q:'Der vierte Betrag wird viel größer. Was passiert?',o:[['Mittelwert und Median steigen beide stark','Beobachte den grünen Strich. Bewegt er sich?'],['Nur der Mittelwert steigt stark'],['Nur der Median steigt stark','Der Median schaut nur auf die Mitte der geordneten Werte.']],r:1,sl:[{k:'x',min:4,max:16,n:'vierter Betrag',f:x=>x+' €',l:'4 €',r:'16 €'}],goal:X=>X.x/14,tip:'Schiebe bis 14 € oder weiter',
+  pic:X=>punkte([1,2,3,X.x],16,{hi:3}),good:'Bei 1, 2, 3 und 14 ist der Mittelwert 5 €. So viel bekommen drei der vier Kinder nicht. Der Median bleibt bei 2,50 €.',cmp:'Ausreißer',h:['Welcher der beiden Striche bewegt sich mit?']},
+ {t:'Gerecht verteilen',x:'Vier Kinder haben 3, 7, 5 und 1 Murmeln.',X:{},pic:(X,D)=>{const v=D.solved?[4,4,4,4]:[3,7,5,1];return v.map((n,i)=>rng(n).map(j=>ci(-165+i*110,110-j*34,15,'',`fill="var(--${D.solved&&j>=[3,7,5,1][i]?'or':'blue'})" stroke="var(--card)" stroke-width="2"`)).join('')+tx(-165+i*110,150,n)).join('')+ln(-230,128,230,128,'ax')+(D.hint||D.solved?ln(-230,-9,230,-9,'ext'):'')},q:'Wie groß ist der Mittelwert?',num:{a:4,unit:'Murmeln',err:v=>v===16?'16 Murmeln sind es zusammen. Verteile sie noch auf vier Kinder.':v===5||v===6?'Vergleiche noch einmal: Alle Murmeln zusammen, dann gerecht auf 4 Kinder verteilen.':v===7?'7 ist der größte Wert.':'Lege in Gedanken Murmeln von den hohen auf die niedrigen Türme.'},good:'3 + 7 + 5 + 1 = 16 und 16 : 4 = 4. Wer zu viel hat, gibt ab, bis alle gleich viel haben.',cmp:'gerecht verteilt',h:['Wie viele Murmeln sind es zusammen?']},
+ {t:'Der Wert in der Mitte',x:'Fünf Kinder brauchen für den Schulweg 9, 2, 8, 4 und 5 Minuten.',X:{},pic:(X,D)=>(D.hint||D.solved?[2,4,5,8,9]:[9,2,8,4,5]).map((n,i)=>rc(-232+i*95,-48,84,96,D.solved&&i===2?'tr':'tl','rx="18"')+tx(-190+i*95,0,n,D.solved&&i===2?'big nk':'big')).join('')+(D.hint||D.solved?tx(0,90,'der Größe nach geordnet','sm mut'):''),q:'Wie groß ist der Median?',num:{a:5,unit:'Minuten',err:v=>v===8?'8 steht zwar in der Mitte der Liste, aber die Werte sind nicht geordnet.':v===5.6?'5,6 ist der Mittelwert.':v===5.5?'Du hast die Mitte zwischen 2 und 9 genommen. Gesucht ist der mittlere der fünf Werte.':'Ordne die Werte zuerst.'},good:'2, 4, 5, 8, 9: In der Mitte steht 5. Zwei Werte sind kleiner, zwei sind größer.',cmp:'geordnet',h:['Die Werte sind jetzt geordnet.']},
+ {t:'Geht hier ein Mittelwert?',x:'Bei welchen Daten ist ein Mittelwert sinnvoll?',wide:1,zones:['sinnvoll','nicht sinnvoll'],cards:[{t:'Augenfarbe der Kinder',c:1,m:'Farben kannst du nicht addieren. Nenne die häufigste Farbe.'},{t:'Körpergröße in cm',c:0,m:'Größen kannst du addieren und teilen.'},{t:'Lieblingsfach',c:1,m:'Fächer kannst du nicht addieren.'},{t:'Temperatur jeden Mittag',c:0,m:'Temperaturen sind Messwerte. Die Durchschnittstemperatur ist sinnvoll.'},{t:'Postleitzahlen',c:1,m:'Das sind zwar Zahlen, sie messen aber nichts. Der Mittelwert wäre irgendein anderer Ort.'},{t:'Zeit für die Hausaufgaben',c:0,m:'Zeiten kannst du addieren und teilen.'}],
+  good:'Ein Mittelwert ist nur bei Zahlen sinnvoll, die etwas messen oder zählen.',cmp:'messen oder zählen',h:['Kannst du die Werte sinnvoll addieren?']},
+ {t:'Erfinde Daten',x:'Stelle fünf Werte ein. Der Mittelwert soll 4 sein und der Median 3.',X:{v:[4,4,4,4,4]},drag:zieh(10),tip:'Punkte ziehen',pic:(X,D)=>dia(['A','B','C','D','E'],X.v,{m:10,s:2,z:1,d:!D.solved})+tx(-90,185,`Mittelwert ${de(mit(X.v))}`,'or')+tx(120,185,`Median ${de(med(X.v))}`,'gn'),
+  check:X=>mit(X.v)===4&&med(X.v)===3?true:mit(X.v)===4?`Der Mittelwert passt. Der Median ist ${med(X.v)}. Mache einen mittleren Wert kleiner und gib es einem großen Wert dazu.`:med(X.v)===3?`Der Median passt. Der Mittelwert ist ${de(mit(X.v))}. Verändere nur den größten Wert.`:`Jetzt ist der Mittelwert ${de(mit(X.v))} und der Median ${med(X.v)}. Stelle zuerst einen Wert auf 3 und zwei Werte darunter.`,good:'Die Summe muss 20 sein und der mittlere Wert 3. Es gibt viele Lösungen, zum Beispiel 1, 2, 3, 6, 8.',cmp:'Summe',h:['Wie groß muss die Summe von fünf Werten sein, damit der Mittelwert 4 ist?','Der größte Wert verändert den Median nicht.']},
+ {t:'Das typische Gehalt',x:'In einer Firma verdienen vier Personen je 2000 € und die Chefin 12 000 €.',X:{},pic:(X,D)=>dia(['A','B','C','D','Chefin'],[2,2,2,2,12],{m:12,s:2,hi:[4],yl:'Gehalt in 1000 €'})+(D.solved?ln(-185,130-4/12*270,220,130-4/12*270,'ht')+tx(-60,130-4/12*270-22,'Mittelwert 4000 €','or'):''),q:'Welche Zahl beschreibt ein typisches Gehalt besser?',o:[['Der Mittelwert, 4000 €','Niemand in der Firma verdient 4000 €. Vier von fünf verdienen nur die Hälfte.'],['Der Median, 2000 €'],['Das höchste Gehalt, 12 000 €','Das bekommt nur eine Person.']],r:1,good:'Der Ausreißer zieht den Mittelwert auf 4000 €. Der Median bleibt bei 2000 €, wie bei den meisten.',cmp:'Ausreißer',h:['Ordne die Gehälter. Welches steht in der Mitte?']},
+ {t:'Halte die Regel fest',x:'Tippe die passenden Wörter an. Zwei Wörter bleiben übrig.',X:{},pic:()=>punkte([1,2,3,14],16,{hi:3}),
+  gap:{s:['Für den Mittelwert teile ich die Summe durch die ',' der Werte. Für den Median muss ich die Werte zuerst ','. Ein Ausreißer verändert vor allem den ','.'],a:['Anzahl','ordnen','Mittelwert'],c:['Median','Anzahl','addieren','Mittelwert','ordnen']},good:'Gib bei Ausreißern am besten beide Zahlen an.',h:['Wo liegt der orange Punkt? Welcher Strich ist ihm gefolgt?']}]}
+]};
+
+/* Gemeinsamer Kern der Lern-Apps: Startseite, Aufgabenablauf, Rückmeldung, Finger.
+   Eine App liefert APP={key,title,sub,stages:[{t,s,d,thumb,w,e,a:[Aufgaben]}]}.
+   Ablauf einer Aufgabe: vermuten (guess) > ausprobieren (goal) > prüfen > mit dem ersten Versuch vergleichen. */
+const URHEBER='';
+const $=s=>document.querySelector(s), app=$('#app'), over=$('#over');
+const I={back:'<svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg>',ok:'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.6 4.6L19 7.5"/></svg>',
+ say:'<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4.200 4.200 0 010 6M18 6.500a8 8 0 010 11"/></svg>',
+ book:'<svg viewBox="0 0 24 24"><path d="M12 6.500C10 5 7 4.500 4 5v13c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500V5c-3-.5-6 0-8 1.500zM12 6.500v13"/></svg>'};
+/* Zeichenhilfen */
+const de=(x,n=2)=>String(+(+x).toFixed(n)).replace('.',',').replace('-','−');
+const fr=(a,b)=>`<span class="fr" role="img" aria-label="${a}/${b}"><i>${a}</i><i>${b}</i></span>`;
+const md=s=>String(s).replace(/(\d) (?=(%|€|°|[cdk]?m[²³]?|kg|t|h|min|Uhr)(?![\wäöüß]))/g,'$1\u00a0').replace(/ · /g,'\u00a0· ').replace(/\{([^{}\/]+)\/([^{}\/]+)\}/g,(_,a,b)=>fr(a,b));
+const plain=s=>String(s).replace(/<[^>]+>/g,' ').replace(/[{}]/g,'').replace(/\s+/g,' ');
+const n1=x=>(+x).toFixed(1);
+const ln=(x1,y1,x2,y2,c='ed',x='')=>`<line x1="${n1(x1)}" y1="${n1(y1)}" x2="${n1(x2)}" y2="${n1(y2)}" class="${c}" ${x}/>`;
+const rc=(x,y,w,h,c='tl',x2='')=>`<rect x="${n1(x)}" y="${n1(y)}" width="${n1(Math.max(0,w))}" height="${n1(Math.max(0,h))}" class="${c}" ${x2}/>`;
+const ci=(x,y,r,c='',x2='')=>`<circle cx="${n1(x)}" cy="${n1(y)}" r="${n1(r)}" class="${c}" ${x2}/>`;
+const tx=(x,y,t,c='',x2='')=>`<text x="${n1(x)}" y="${n1(y)}" class="${c}" ${x2}>${t}</text>`;
+const pg=(ps,c='',x='')=>`<polygon points="${ps.map(p=>n1(p[0])+','+n1(p[1])).join(' ')}" class="${c}" ${x}/>`;
+const pl=(ps,c='',x='')=>`<polyline points="${ps.map(p=>n1(p[0])+','+n1(p[1])).join(' ')}" fill="none" class="${c}" ${x}/>`;
+const frS=(x,y,a,b,c='',s=24)=>`<g>${tx(x,y-s*.62,a,c,`style="font-size:${s}px"`)}<line x1="${x-s*.32*String(b).length-3}" x2="${x+s*.32*String(b).length+3}" y1="${y}" y2="${y}" stroke="${c.includes('or')?'var(--or)':c.includes('bl')?'var(--blue)':'var(--ink)'}" stroke-width="2.500"/>${tx(x,y+s*.68,b,c,`style="font-size:${s}px"`)}</g>`;
+const bdg=(x,y,n,on,d)=>`<g data-pick="${d}" style="cursor:pointer">${ci(x,y,17,'',`fill="var(--${on?'or':'card'})" stroke="var(--${on?'or':'ink'})" stroke-width="2.500"`)}<text x="${n1(x)}" y="${n1(y)}" style="stroke:none;fill:var(--${on?'on':'ink'})">${n}</text></g>`;
+/* Koordinatensystem: G.s = Achsen, G.X/G.Y = Umrechnung, G.f = Funktionsgraph */
+const gr=o=>{const X=v=>o.x+v/o.xm*o.w,Y=v=>o.y-v/o.ym*o.h;let s='';for(let v=o.xs;v<=o.xm+1e-9;v+=o.xs)s+=ln(X(v),o.y,X(v),o.y-o.h,'gr')+(o.nl?'':tx(X(v),o.y+17,de(v),'sm mut'));for(let v=o.ys;v<=o.ym+1e-9;v+=o.ys)s+=ln(o.x,Y(v),o.x+o.w,Y(v),'gr')+(o.nl?'':tx(o.x-9,Y(v),de(v),'sm mut r'));
+  s+=ln(o.x,o.y,o.x+o.w+12,o.y,'ax')+ln(o.x,o.y,o.x,o.y-o.h-12,'ax')+(o.xl?tx(o.x+o.w+12,o.y+(o.nl?20:38),o.xl,'sm r'):'')+(o.yl?tx(o.x-(o.nl?6:30),o.y-o.h-28,o.yl,'sm l'):'');
+  return{s,X,Y,f:(g,c='bs',a=0,b=o.xm,x='')=>pl(rng(81).map(i=>a+(b-a)*i/80).map(v=>[X(v),Y(g(v))]).filter(p=>p[1]>=o.y-o.h-8&&p[1]<=o.y+1),c,x)}};
+const svg=(inner,vb='-260 -200 520 400')=>`<svg viewBox="${vb}" aria-hidden="true">${inner}</svg>`;
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)), rng=n=>Array.from({length:n},(_,i)=>i);
+
+let ST,S,X,D;
+const Q=()=>ST[S.st].a[S.i], KEY='lernapp-'+APP.key;
+ST=APP.stages;S={v:'home',st:0,i:0,done:ST.map(()=>[])};
+try{const d=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(d)&&d.length===ST.length&&d.every(Array.isArray))S.done=d}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S.done))}catch(e){}};
+const hush=()=>{try{speechSynthesis.cancel()}catch(e){}};
+const copy=o=>typeof o==='function'?o():o===undefined?{}:JSON.parse(JSON.stringify(o));
+function start(st,i){S.v='task';S.st=st;S.i=i;const a=Q();X=copy(a.X);
+  D={sel:null,fb:null,solved:false,hint:0,ph:a.guess?'guess':a.goal?'try':'ask',g:null,first:null,gaps:a.gap?Array(a.gap.a.length).fill(null):null,wr:[],val:'',pl:a.cards?a.cards.map(()=>-1):null,cs:null,bad:0};
+  hush();render()}
+
+/* Ansichten */
+function home(){S.v='home';hush();const n=ST.length;app.innerHTML=`<main class="home pad"><h1>${APP.title}</h1><p>${APP.sub}</p><div class="cards ${n===2?'n2':n===4?'n4':''}">${ST.map((s,i)=>{const d=new Set(S.done[i]).size,m=s.a.length;return`<button class="lvl" data-open="${i}">${svg(s.thumb())}<div><b>${s.t}</b><span>${s.s}</span><span>${s.d}</span><span>${d?`${d} von ${m} Aufgaben gelöst`:`${m} Aufgaben`}</span><div class="prog" style="padding:0"><i style="width:${d/m*100}%"></i></div></div></button>`}).join('')}</div>${URHEBER?`<footer class="urh">${URHEBER}</footer>`:''}</main>`}
+const optList=o=>`<div class="list" role="radiogroup">${o.map((q,i)=>D.solved&&i!==D.sel?'':`<button role="radio" aria-checked="${D.sel===i}" class="${D.sel===i?'on':''}" data-opt="${i}"><i class="o">${I.ok}</i><span>${md(q[0])}</span></button>`).join('')}</div>`;
+const slider=s=>`<div class="sl">${s.n?`<p><span>${s.n}</span><span id="v-${s.k}">${s.f?md(s.f(X[s.k],X)):''}</span></p>`:''}<input type="range" id="r-${s.k}" data-k="${s.k}" aria-label="${s.n||s.l}" min="${s.min}" max="${s.max}" step="${s.step||1}" value="${X[s.k]}" style="--p:${(X[s.k]-s.min)/(s.max-s.min)*100}%"><div><span>${s.l||''}</span><span>${s.r||''}</span></div></div>`;
+const stepper=s=>`<div class="stp"><span>${md(s.n)}</span><b>${s.f?md(s.f(X[s.k])):X[s.k]}</b><div><button data-step="${s.k}|-1" aria-label="${plain(s.n)} weniger" ${X[s.k]<=s.min?'disabled':''}>−</button><button data-step="${s.k}|1" aria-label="${plain(s.n)} mehr" ${X[s.k]>=s.max?'disabled':''}>+</button></div></div>`;
+function body(a){let s='';
+  if(D.ph==='guess')return`<p class="q">${md(a.q)}</p>`+optList(a.o)+`<p style="color:var(--ink2)">Noch gibt es kein Richtig oder Falsch. Lege dich fest.</p>`;
+  if(a.sl)s+=a.sl.map(slider).join('');if(a.st)s+=a.st.map(stepper).join('');if(a.bt)s+=`<div class="bts">${a.bt.map(b=>`<button data-tap="${b[0]}">${md(b[1])}</button>`).join('')}</div>`;
+  if(D.ph==='try')return s;
+  if(a.seg)s+=`<div class="seg" role="radiogroup" aria-label="Auswahl">${a.seg.map((q,i)=>`<button role="radio" aria-checked="${D.sel===i}" class="${D.sel===i?'on':''}" data-opt="${i}">${q.n||i+1}</button>`).join('')}</div>`;
+  if(a.o)s+=(a.q?`<p class="q">${md(a.q)}</p>`:'')+optList(a.o);
+  if(a.num)s+=(a.q?`<p class="q">${md(a.q)}</p>`:'')+`<div class="num"><output aria-live="polite"><span>${md(a.num.pre||'')}</span><i>${D.val}</i><span>${md(a.num.unit||'')}</span></output>${D.solved?'':`<div class="keys">${['1','2','3','⌫','4','5','6',a.num.neg?'−':',','7','8','9','0'].map(k=>`<button data-key="${k}" aria-label="${k==='⌫'?'Löschen':k}">${k}</button>`).join('')}</div>`}</div>`;
+  if(a.gap){const g=a.gap;s+=`<div class="satz">${g.s.map((t,j)=>{const m=j?/^\s?[.,;:!?]+/.exec(t):null,p=m?m[0].trim():'';return(m?p+'</span>':j?'</span>':'')+md(m?t.slice(m[0].length):t)+(j<g.a.length?`<span class="nb"><button class="gap ${D.gaps[j]!=null?'f':''} ${D.wr.includes(j)?'x':''}" data-gap="${j}" aria-label="Lücke ${j+1}">${D.gaps[j]!=null?md(g.c[D.gaps[j]]):'…'}</button>`:'')}).join('')}</div>${D.solved?'':`<div class="chips">${g.c.map((c,j)=>`<button data-word="${j}" ${D.gaps.includes(j)||D.solved?'disabled':''}>${md(c)}</button>`).join('')}</div>`}`}
+  return s}
+function board(a){const z=a.zones,card=i=>{const c=a.cards[i],h=c.h?(typeof c.h==='function'?c.h(D):c.h):md(c.t);return`<button class="kc ${D.cs===i?'s':''} ${D.solved?'g':D.wr.includes(i)?'w':''}" data-c="${i}"><span>${h}</span></button>`};
+  const inz=k=>a.cards.map((_,i)=>i).filter(i=>D.pl[i]===k).map(card).join('');
+  return`<div class="board ${a.order?'ord':''} ${a.wide?'wide':''} ${D.cs!=null?'sel':''} ${D.solved&&!a.after?'fin':!D.solved&&D.pl.every(p=>p>=0)?'leer':''}"><div class="zones">${z.map((l,k)=>`<div class="zone" data-z="${k}"><b><span>${md(l)}</span></b><div class="in">${inz(k)}</div></div>`).join('')}</div><div class="pile" data-z="-1">${inz(-1)||(D.solved&&a.after?md(a.after):'')}</div></div>`}
+function draw(){const e=$('#pic');if(e)e.innerHTML=Q().pic(X,D);(Q().sl||[]).forEach(s=>{const v=$('#v-'+s.k);if(v&&s.f)v.innerHTML=md(s.f(X[s.k],X))})}
+function ready(a){if(D.ph==='try')return false;if(D.ph==='guess')return D.sel!=null;if(a.gap)return D.gaps.every(g=>g!=null);if(a.num)return/\d/.test(D.val);if(a.cards)return D.pl.every(p=>p>=0);if(a.check&&!a.o)return a.ready?a.ready(X,D):true;return D.sel!=null}
+function render(){
+  if(S.v==='home')return home();const st=ST[S.st];
+  if(S.v==='end'){app.innerHTML=`<main class="task pad"><div class="end"><div class="big">${I.ok}</div><h1>${new Set(S.done[S.st]).size===st.a.length?'Stufe geschafft':'Ende der Stufe'}</h1><div class="satz"><b>Erkläre es jetzt jemandem.</b> Benutze dabei einen dieser Satzanfänge:<ul>${st.e.map(x=>`<li>${md(x)}</li>`).join('')}</ul></div><div class="row"><button class="sec" data-act="again">Nochmal üben</button><button class="go" data-act="home">Zur Übersicht</button></div></div></main>`;return}
+  const a=Q(),keep=$('.scroll')?.scrollTop||0,tip=D.ph==='guess'?'Erst vermuten':D.solved?'':typeof a.tip==='function'?a.tip(X):a.tip||'';
+  const xt=typeof a.x==='function'?a.x(X,D):a.x;
+  app.innerHTML=`<main class="task"><nav class="pad"><button data-act="home" aria-label="Zur Übersicht">${I.back}<span class="t">Übersicht</span></button><strong>${st.t}</strong><span class="r"><button data-act="say" aria-label="Aufgabe vorlesen">${I.say}<span class="t">Vorlesen</span></button><button data-act="words" aria-label="Wörter nachschlagen">${I.book}<span class="t">Wörter</span></button></span></nav>
+  <div class="dots pad">${st.a.map((_,i)=>`<button data-go="${i}" aria-label="Aufgabe ${i+1}" class="${i===S.i?'c':S.done[S.st].includes(i)?'d':''}"><i></i></button>`).join('')}</div>
+  <div class="split pad${a.cards?' bd':''}"><section class="stage">${a.cards?board(a):`<svg viewBox="${a.vb||'-265 -232 530 464'}" id="pic" role="group" aria-label="Zeichnung zur Aufgabe"></svg><div class="tip">${tip}</div>`}</section>
+  <section class="panel"><div class="scroll"><div><h2>${md(a.t)}</h2><p>${md(xt)}</p></div>${body(a)}${D.hint?`<div class="box hint"><b>Tipp</b>${md(a.h.slice(0,D.hint).join(' '))}</div>`:''}${D.fb?`<div class="box ${D.fb.ok?'good':'bad'}" role="status"><b>${D.fb.ok?'Richtig':'Noch nicht'}</b>${md(D.fb.m)}</div>`:''}</div>
+  <div class="row">${D.solved||D.ph==='guess'?'':`<button class="sec" data-act="hint" ${D.hint>=a.h.length?'disabled':''}>Tipp</button>`}${D.solved?`<button class="go next" data-act="next">Weiter</button>`:`<button class="go" data-act="check" ${ready(a)?'':'disabled'}>${D.ph==='guess'?'Vermutung festhalten':D.ph==='try'?'Erst ausprobieren':'Prüfen'}</button>`}</div></section></div></main>`;
+  if(!a.cards)draw();const sc=$('.scroll');sc.scrollTop=D.fb||D.ph==='ask'&&a.goal?sc.scrollHeight:keep;
+}
+/* Prüfen */
+function solve(m){const a=Q();D.solved=true;let v='';const w=a.cmp?` Benutze das Wort „${a.cmp}“.`:'';
+  if(D.g!=null)v=`<b style="margin-top:8px;color:inherit">Deine Vermutung war: ${a.o[D.g][0]}</b>${D.g===a.r?'Womit kannst du sie jetzt begründen?':'Was hast du gesehen, das dagegen spricht?'}${w}`;
+  else if(D.bad){const f=D.first;v=`<b style="margin-top:8px;color:inherit">Vergleiche mit deinem ersten Versuch${a.o&&f!=null?`: ${a.o[f][0]}`:a.num?`: ${f}`:a.seg?`: ${a.seg[f].n||'Bild '+(f+1)}`:'.'}</b>${a.cards?'Welche Karte hast du umgelegt? Erkläre, warum.':'Was war daran anders?'}${w}`}
+  if(a.gap)v='';D.fb={ok:1,m:(typeof m==='function'?m(X,D):m)+v};if(!S.done[S.st].includes(S.i))S.done[S.st].push(S.i);save();render()}
+function fail(m,f){if(!D.bad)D.first=f??null;D.bad++;D.fb={ok:0,m};render()}
+function check(){const a=Q();
+  if(D.ph==='guess'){D.g=D.sel;D.sel=null;D.ph=a.goal?'try':'ask';return render()}
+  if(a.gap){D.wr=a.gap.a.map((w,i)=>a.gap.c[D.gaps[i]].trim()===w.trim()?-1:i).filter(i=>i>=0);return D.wr.length?fail('Die rot markierten Wörter passen noch nicht. Tippe sie an, um sie zu entfernen.'):solve(a.good)}
+  if(a.num){const v=parseFloat(D.val.replace('−','-').replace(',','.'));return Math.abs(v-a.num.a)<=(a.num.tol||1e-9)?solve(a.good):fail((a.num.err&&a.num.err(v))||a.num.m||'Prüfe deine Rechnung am Bild.',D.val)}
+  if(a.cards){
+    if(a.order){const s=a.zones.map((_,k)=>D.pl.indexOf(k)),j=s.findIndex((c,k)=>k+1<s.length&&a.cards[c].v>a.cards[s[k+1]].v);D.wr=j<0?[]:[s[j],s[j+1]];return j<0?solve(a.good):fail(a.err(a.cards[s[j]],a.cards[s[j+1]]))}
+    D.wr=a.cards.map((c,i)=>c.c===D.pl[i]?-1:i).filter(i=>i>=0);return D.wr.length?fail((D.wr.length>1?`${D.wr.length} Karten liegen noch falsch. `:'')+a.cards[D.wr[0]].m):solve(a.good)}
+  if(a.seg){const q=a.seg[D.sel];return q.ok?solve(a.good):fail(q.m,D.sel)}
+  if(a.o)return D.sel===a.r?solve(a.good):fail(a.o[D.sel][1],D.sel);
+  const r=a.check(X,D);return r===true?solve(a.good):fail(r,a.snap?a.snap(X):null)}
+const pick=i=>{if(!D.solved){D.sel=i;D.fb=null;render()}};
+const met=()=>{const a=Q();if(D.ph==='try'&&a.goal(X)>=1){D.ph='ask';return true}return false};
+const put=(c,z)=>{const a=Q();if(D.solved)return;if(z>=0&&a.order){const o=D.pl.indexOf(z);if(o>=0&&o!==c)D.pl[o]=D.pl[c]}D.pl[c]=z;D.cs=null;D.wr=[];D.fb=null;render()};
+
+app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.c!=null)return;const d=b.dataset,a=S.v==='task'?Q():null;
+  if(d.open!=null){const i=+d.open,f=ST[i].a.findIndex((_,j)=>!S.done[i].includes(j));return start(i,f<0?0:f)}
+  if(d.go!=null)return start(S.st,+d.go);if(d.opt!=null)return pick(+d.opt);
+  if(d.step){const[k,n]=d.step.split('|'),s=a.st.find(s=>s.k===k);X[k]=clamp(X[k]+ +n*(s.by||1),s.min,s.max);a.on?.(X,k);if(!D.solved)D.fb=null;met();return render()}
+  if(d.tap!=null){a.tap(X,d.tap,D);if(!D.solved)D.fb=null;met();return render()}
+  if(d.key){if(D.solved)return;const k=d.key;if(k==='⌫')D.val=D.val.slice(0,-1);else if(k==='−')D.val=D.val[0]==='−'?D.val.slice(1):'−'+D.val;else if(k===','){if(!D.val.includes(','))D.val=(D.val||'0')+','}else if(D.val.length<7)D.val=(D.val==='0'?'':D.val)+k;D.fb=null;return render()}
+  if(d.word!=null){const g=D.gaps.indexOf(null);if(g>=0){D.gaps[g]=+d.word;D.fb=null;render()}return}
+  if(d.gap!=null){if(!D.solved){D.gaps[+d.gap]=null;D.wr=D.wr.filter(i=>i!==+d.gap);D.fb=null;render()}return}
+  switch(d.act){
+   case'home':return home();case'again':S.done[S.st]=[];save();return start(S.st,0);
+   case'hint':D.hint++;D.fb=null;return render();case'check':return check();
+   case'next':if(S.i+1<ST[S.st].a.length)return start(S.st,S.i+1);S.v='end';hush();return render();
+   case'words':over.innerHTML=`<div class="dim"><div class="sheet" role="dialog" aria-label="Wörter"><div class="grab"></div><header><b>Wörter</b><button id="zu">Fertig</button></header><dl>${ST[S.st].w.map(w=>`<dt>${md(w[0])}</dt><dd>${md(w[1])}</dd>`).join('')}</dl></div></div>`;return $('#zu').focus();
+   case'say':try{hush();const u=new SpeechSynthesisUtterance(plain([a.t,typeof a.x==='function'?a.x(X,D):a.x,D.ph!=='try'&&a.q||'',D.hint?a.h.slice(0,D.hint).join(' '):'',D.fb?D.fb.m:''].filter(Boolean).join('. ')));u.lang='de-DE';u.rate=.95;speechSynthesis.speak(u)}catch(e){}
+  }});
+over.addEventListener('click',e=>{if(e.target.id==='zu'||e.target.className==='dim')over.innerHTML=''});
+addEventListener('keydown',e=>{if(e.key==='Escape')over.innerHTML='';if(S.v==='task'&&Q().num&&!D.solved&&D.ph==='ask'&&!e.metaKey&&!e.ctrlKey){const k={Backspace:'⌫','.':',','-':'−'}[e.key]||e.key;const b=[...document.querySelectorAll('[data-key]')].find(b=>b.dataset.key===k);if(b){e.preventDefault();b.click()}}});
+app.addEventListener('input',e=>{const k=e.target.dataset?.k;if(!k)return;const r=e.target;X[k]=+r.value;r.style.setProperty('--p',(r.value-r.min)/(r.max-r.min)*100+'%');Q().on?.(X,k);draw()});
+app.addEventListener('change',e=>{if(e.target.dataset?.k){if(met()||(D.fb&&!D.solved&&!(D.fb=null)))render()}});
+
+/* Finger */
+let P=null;
+const pt=(el,e)=>{const m=el.getScreenCTM();return[(e.clientX-m.e)/m.a,(e.clientY-m.f)/m.d]};
+app.addEventListener('pointerdown',e=>{if(S.v!=='task'||P)return;
+  const c=e.target.closest('.kc');if(c){if(D.solved)return;P={c:+c.dataset.c,el:c,id:e.pointerId,s:[e.clientX,e.clientY],mv:0};try{c.setPointerCapture(e.pointerId)}catch(x){}return}
+  const z=e.target.closest('.zone');if(z&&D.cs!=null)return put(D.cs,+z.dataset.z);
+  const el=e.target.closest('#pic');if(!el||D.ph==='guess')return;e.preventDefault();const t=e.target.closest('[data-pick],[data-t],[data-d]'),q=pt(el,e);
+  P={el,id:e.pointerId,t:t?{...t.dataset}:{},s:q,l:q,mv:0};try{el.setPointerCapture(e.pointerId)}catch(x){}});
+const zoneAt=e=>document.elementsFromPoint(e.clientX,e.clientY).map(x=>x.closest?.('[data-z]')).find(Boolean);
+app.addEventListener('pointermove',e=>{if(!P||e.pointerId!==P.id)return;const a=Q();
+  if(P.c!=null){const x=e.clientX-P.s[0],y=e.clientY-P.s[1];P.mv=Math.max(P.mv,Math.hypot(x,y));if(P.mv<8)return;P.el.classList.add('mv');P.el.style.transform=`translate(${x}px,${y}px) scale(1.05)`;document.querySelectorAll('.zone').forEach(z=>z.classList.toggle('over',z===zoneAt(e)));P.el.closest('.zone')&&(P.el.closest('.zone').style.overflow='visible');return}
+  const q=pt(P.el,e);P.mv=Math.max(P.mv,Math.hypot(q[0]-P.s[0],q[1]-P.s[1]));if(P.mv<5)return;
+  if(a.drag&&(P.t.d!=null||a.any)&&!D.solved){a.drag(X,q,P.t.d,[q[0]-P.l[0],q[1]-P.l[1]]);if(D.fb){D.fb=null;P.dirty=1}draw()}P.l=q});
+const up=e=>{if(!P||e.pointerId!==P.id)return;const p=P;P=null;const a=Q(),tap=e.type==='pointerup';
+  if(p.c!=null){if(p.mv>=8){const z=tap&&zoneAt(e);return put(p.c,z?+z.dataset.z:D.pl[p.c])}
+    if(!tap)return;if(a.order){if(D.pl[p.c]>=0)return put(p.c,-1);const f=a.zones.findIndex((_,k)=>!D.pl.includes(k));return put(p.c,f)}
+    D.cs=D.cs===p.c?null:p.c;return render()}
+  if(p.mv<8&&tap){if(p.t.pick!=null&&(a.seg||a.o)&&D.ph==='ask')return pick(+p.t.pick);
+    if(p.t.t!=null&&a.tap&&!D.solved){a.tap(X,p.t.t,D);D.fb=null;met();return render()}}
+  if(met()||p.dirty||a.drag&&p.mv>=5)render()};
+app.addEventListener('pointerup',up);app.addEventListener('pointercancel',up);
+
+const boot=d=>{if(d&&d.v==='task'&&ST[d.st]?.a[d.i])start(d.st,d.i);else home()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({v:S.v,st:S.st,i:S.i}));hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Prozentstreifen</title>
+<meta name="claude:search" content="Lern-App für das iPad im Mathematikunterricht, Klasse 7 und 8. Lernende lösen Prozentaufgaben am Streifen: Was ist das Ganze, um oder auf, zurück zum alten Preis. Sie vermuten zuerst und prüfen dann. Aussehen wie eine iOS-App, mit drei Stufen.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Prozentstreifen">
+<style>
+:root{color-scheme:light;--bg:#f2f2f7;--card:#fff;--ink:#111114;--ink2:#5f5f68;--line:#d9d9e0;--fill:#e9e9ef;--blue:#0067d6;--blueT:#e3effd;--or:#d65a00;--orT:#ffeddd;--ok:#1b7f3b;--okT:#e2f5e7;--bad:#c4231a;--badT:#fdeae8;--bar:rgba(242,242,247,.86);--fig:#dfe4f3;--figL:#46506e;--on:#fff;--sh:0 1px 2px rgba(0,0,0,.05),0 8px 28px rgba(20,20,50,.07);--h:226;--s:34%;--l0:66%;--l1:26%}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#000;--card:#1c1c1e;--ink:#f5f5f7;--ink2:#a9a9b2;--line:#3a3a3e;--fill:#2c2c30;--blue:#4da3ff;--blueT:#10294a;--or:#ff9f45;--orT:#43270c;--ok:#4cd471;--okT:#12331c;--bad:#ff7a70;--badT:#43191a;--bar:rgba(0,0,0,.8);--fig:#2d3550;--figL:#b4bfe0;--on:#08111d;--sh:none;--sel:#5b5b61;--l0:22%;--l1:22%}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#000;--card:#1c1c1e;--ink:#f5f5f7;--ink2:#a9a9b2;--line:#3a3a3e;--fill:#2c2c30;--blue:#4da3ff;--blueT:#10294a;--or:#ff9f45;--orT:#43270c;--ok:#4cd471;--okT:#12331c;--bad:#ff7a70;--badT:#43191a;--bar:rgba(0,0,0,.8);--fig:#2d3550;--figL:#b4bfe0;--on:#08111d;--sh:none;--sel:#5b5b61;--l0:22%;--l1:22%}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.42 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%;overflow-x:hidden}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button:focus-visible,input:focus-visible,svg:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+h1,h2,p{margin:0}
+#app{height:100%}
+.pad{padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}
+/* Start */
+.home{min-height:100%;padding-top:calc(40px + env(safe-area-inset-top,0px));padding-bottom:40px;max-width:1240px;margin:auto;display:flex;flex-direction:column}
+.home h1{font-size:40px;line-height:1.08;font-weight:700;letter-spacing:-.02em}
+.home>p{font-size:20px;color:var(--ink2);margin:8px 0 28px;max-width:36em}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;flex:1;max-height:600px}
+.lvl{background:var(--card);border-radius:26px;box-shadow:var(--sh);text-align:left;overflow:hidden;display:flex;flex-direction:column;transition:transform .2s}
+.lvl:active{transform:scale(.975)}
+.lvl svg{width:100%;flex:1;min-height:180px;background:var(--fig0,var(--blueT))}
+.lvl:nth-child(2) svg{--fig0:var(--orT)}.lvl:nth-child(3) svg{--fig0:var(--okT)}
+.lvl div{padding:18px 20px 20px;min-height:224px}.lvl .prog{min-height:0}
+.lvl b{display:block;font-size:22px;line-height:1.2;letter-spacing:-.01em}
+.lvl span{color:var(--ink2);display:block;margin-top:4px}
+.prog{height:6px;border-radius:3px;background:var(--fill);margin-top:14px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--ok);border-radius:3px}
+/* Aufgabe */
+.task{height:100%;display:flex;flex-direction:column}
+nav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding-top:calc(6px + env(safe-area-inset-top,0px));padding-bottom:6px;background:var(--bar);flex:none}
+nav button{min-height:44px;color:var(--blue);display:inline-flex;align-items:center;gap:4px;justify-self:start}
+nav .r{justify-self:end;display:flex;gap:18px}
+nav strong{font-weight:600}
+nav svg,.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.dots{display:flex;gap:6px;padding-top:4px;padding-bottom:12px;flex:none}
+.dots button{flex:1;height:28px;display:flex;align-items:center}
+.dots i{display:block;width:100%;height:5px;border-radius:3px;background:var(--fill)}
+.dots .d i{background:var(--ok)}.dots .c i{background:var(--blue)}
+.split{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(330px,1fr);gap:20px;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+.stage{background:var(--card);border-radius:26px;box-shadow:var(--sh);position:relative;overflow:hidden;min-height:0}
+.stage>svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;-webkit-user-select:none;user-select:none}
+.tip{position:absolute;left:18px;bottom:14px;color:var(--ink2);font-size:15px;pointer-events:none}
+.geo{position:absolute;right:14px;top:14px;min-height:44px;border-radius:22px;padding:0 16px;background:var(--fill);font-weight:500;font-size:16px}
+.geo[aria-pressed=true]{background:var(--blue);color:var(--on)}
+.panel{display:flex;flex-direction:column;gap:14px;min-height:0}
+.scroll{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:14px;-webkit-overflow-scrolling:touch}
+.panel h2{font-size:26px;line-height:1.15;font-weight:700;letter-spacing:-.015em;margin-bottom:6px}
+.list{background:var(--card);border-radius:18px;box-shadow:var(--sh);overflow:hidden;flex:none}
+.list button{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:10px 16px;text-align:left}
+.list button+button{border-top:1px solid var(--line)}
+.list button span{flex:1}
+.list .o{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center}
+.list .on .o{background:var(--blue);border-color:var(--blue);color:var(--on)}
+.o svg,.big svg{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}.list .o svg{width:15px;height:15px;stroke-width:3.4;opacity:0}.list .on .o svg{opacity:1}
+.seg{display:flex;background:var(--fill);border-radius:14px;padding:3px;flex:none}
+.seg button{flex:1;min-height:44px;border-radius:11px;font-weight:600}
+.seg .on{background:var(--sel,var(--card));box-shadow:0 1px 5px rgba(0,0,0,.16);color:var(--or)}
+.box{border-radius:18px;padding:14px 16px;flex:none}
+.box b{display:block}
+.good{background:var(--okT)}.good b{color:var(--ok)}
+.bad{background:var(--badT)}.bad b{color:var(--bad)}
+.hint{background:var(--orT)}.hint b{color:var(--or)}
+.go{min-height:52px;border-radius:26px;background:var(--blue);color:var(--on);font-weight:600;font-size:18px;flex:1;transition:transform .15s}
+.go:active{transform:scale(.97)}.go:disabled{background:var(--fill);color:var(--ink2);cursor:default}
+.go.next{background:var(--ok)}
+.sec{min-height:52px;border-radius:26px;padding:0 22px;background:var(--fill);color:var(--blue);font-weight:600}
+.sec:disabled{color:var(--ink2)}
+.row{display:flex;gap:10px;flex:none}
+.sl{background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:14px 18px 10px;flex:none}
+.sl div{display:flex;justify-content:space-between;color:var(--ink2);font-size:15px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:none;margin:0;display:block}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(var(--blue),var(--blue)) 0/var(--p,0%) 100% no-repeat,var(--fill)}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--fill)}
+input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:var(--blue)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-12px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3),0 4px 12px rgba(0,0,0,.16)}
+input[type=range]::-moz-range-thumb{width:30px;height:30px;border:0;border-radius:50%;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.35)}
+.satz{background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:18px;font-size:20px;line-height:2.25;flex:none}
+.gap{display:inline-block;min-width:104px;min-height:44px;line-height:1.3;padding:8px 14px;border-radius:12px;background:var(--fill);color:var(--ink2);font-weight:600;vertical-align:middle;text-align:center}
+.gap.f{background:var(--blueT);color:var(--blue)}.gap.x{background:var(--badT);color:var(--bad)}
+.chips{display:flex;flex-wrap:wrap;gap:10px;flex:none}
+.chips button{min-height:46px;padding:0 18px;border-radius:23px;background:var(--card);box-shadow:var(--sh);font-weight:600}
+.chips button:disabled{opacity:.35;box-shadow:none}
+.end{margin:auto;max-width:620px;text-align:center;padding:24px}
+.end .big{width:84px;height:84px;border-radius:50%;background:var(--ok);color:var(--on);display:grid;place-items:center;margin:0 auto 20px}
+.end .big svg{width:46px;height:46px;stroke-width:3}
+.end h1{font-size:34px;letter-spacing:-.02em;line-height:1.1}
+.end .satz{text-align:left;line-height:1.5;margin:24px 0;font-size:18px}
+.end ul{margin:10px 0 0;padding-left:20px}
+.dim{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;justify-content:center;z-index:9}
+.sheet{background:var(--bg);width:min(620px,100%);max-height:86%;overflow:auto;border-radius:26px 26px 0 0;padding:10px 22px calc(26px + env(safe-area-inset-bottom,0px));animation:up .32s cubic-bezier(.2,.9,.3,1)}
+.sheet .grab{width:38px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 6px}
+.sheet header{display:flex;justify-content:space-between;align-items:center;min-height:48px}
+.sheet header b{font-size:22px}.sheet header button{color:var(--blue);font-weight:600;min-height:44px;padding-left:20px}
+.sheet dl{margin:8px 0 0;background:var(--card);border-radius:18px;padding:4px 18px}
+.sheet dt{font-weight:600;padding-top:12px}.sheet dd{margin:0;padding-bottom:12px;color:var(--ink2)}.sheet dd+dt{border-top:1px solid var(--line)}
+@keyframes up{from{transform:translateY(100%)}}
+@media(max-width:900px){
+ .cards{grid-template-columns:1fr;max-height:none}.lvl{flex-direction:row;min-height:190px;align-items:center}.lvl svg{flex:0 0 42%;align-self:stretch;height:auto}.lvl div{flex:1;min-height:0}.lvl .prog{flex:none}
+ .split{grid-template-columns:1fr;grid-template-rows:minmax(0,1.12fr) minmax(0,1fr)}}
+@media(max-width:560px){body{font-size:16px}.pad{padding-left:16px;padding-right:16px}.home h1{font-size:32px}.lvl{min-height:140px}.lvl svg{min-height:140px;flex-basis:36%}.lvl b{font-size:19px}.task{height:auto;min-height:100%}.split{display:flex;flex-direction:column}.stage{height:44vh;flex:none}.scroll{overflow:visible}nav span.t{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* Zeichnung */
+svg text{font:600 19px -apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",sans-serif;fill:var(--ink);text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:var(--card);stroke-width:5px;stroke-linejoin:round}
+.lvl svg text{display:none}
+.bs{stroke:var(--blue);stroke-width:6;stroke-linecap:round}.ht{stroke:var(--or);stroke-width:5.5;stroke-linecap:round}
+.cd{stroke:var(--ink);stroke-width:4;stroke-linecap:round}
+.ed{stroke:var(--figL);stroke-width:2.6;stroke-linecap:round}.hid{stroke-dasharray:3 8;opacity:.65}
+.ra{fill:none;stroke:var(--or);stroke-width:2.6}
+.ext{stroke:var(--blue);stroke-width:2.6;stroke-dasharray:9 8}
+.hit{stroke:transparent;stroke-width:34;stroke-linecap:round;cursor:pointer}
+text.bl{fill:var(--blue)}text.or{fill:var(--or)}
+.old{stroke:var(--bad);stroke-width:7;stroke-dasharray:12 9}
+.kn{fill:var(--card);stroke:var(--or);stroke-width:4}
+/* Kern: Zusätze */
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.08;margin:0 .14em;font-size:.86em;font-weight:600}
+.fr i{font-style:normal;padding:1px .22em}.fr i:first-child{border-bottom:2px solid currentColor}
+.cards.n2{grid-template-columns:repeat(2,1fr)}.cards.n4{grid-template-columns:repeat(4,1fr)}
+.lvl:nth-child(4) svg{--fig0:var(--badT)}
+.q{font-weight:600}
+.board{position:absolute;inset:0;padding:18px;display:flex;flex-direction:column;gap:14px;touch-action:none}
+.zones{flex:1.7;min-height:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:12px}
+.zone{border-radius:18px;background:var(--bg);padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;border:2px solid transparent;overflow:hidden}
+.zone>b{font-size:16px;line-height:1.2;min-height:2.4em;display:grid;place-items:center}
+.zone.over,.board.sel .zone{border-color:var(--blue)}
+.in{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-content:flex-start;width:100%}
+.pile{flex:1;min-height:96px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-content:center;border-top:1px solid var(--line);padding-top:12px}
+.kc{background:var(--card);border-radius:14px;padding:8px 14px;min-height:54px;min-width:64px;font-size:18px;font-weight:600;line-height:1.25;box-shadow:0 0 0 1.5px var(--line),0 3px 10px rgba(20,20,50,.08);touch-action:none;display:inline-grid;place-items:center;max-width:100%}
+.kc .fr{font-size:1.12em}.kc small{font-weight:400;font-size:15px;color:var(--ink2);display:block}
+.kc.s{box-shadow:0 0 0 3px var(--blue)}.kc.w{background:var(--badT);box-shadow:0 0 0 2px var(--bad)}.kc.g{background:var(--okT);box-shadow:0 0 0 2px var(--ok)}
+.kc.mv{position:relative;z-index:5;pointer-events:none;box-shadow:0 12px 30px rgba(0,0,0,.25)}
+.wide .kc{width:100%;justify-items:start;text-align:left;font-size:16px;font-weight:500;padding:9px 12px;min-height:46px}
+.wide .in{flex-direction:column;flex-wrap:nowrap}.wide .pile{align-content:flex-start;overflow:auto}.wide .pile .kc{width:calc(50% - 6px)}.wide .zones{flex:1.5}
+.ord .zone{justify-content:center;padding:6px 4px}.ord .zones{flex:1;gap:8px;align-items:stretch}.ord .in{align-content:center;flex:1;align-items:center}.ord .zone>b{min-height:0;color:var(--ink2);font-size:14px;font-weight:500}
+.ord .kc{padding:8px 8px;min-width:56px}
+.num{background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:12px;flex:none}
+.num output{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;font-size:28px;font-weight:600;border-radius:12px;background:var(--bg);margin-bottom:10px}
+.num output i{font-style:normal;min-width:2.2em;text-align:center;color:var(--blue)}.num output i:empty::before{content:"?";color:var(--ink2)}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.keys button{min-height:46px;border-radius:12px;background:var(--fill);font-size:21px;font-weight:500}.keys button:active{background:var(--blueT)}
+.stp{background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:8px 12px 8px 18px;display:flex;align-items:center;gap:12px;flex:none}
+.stp span{flex:1}.stp b{min-width:2.4em;text-align:center;font-size:21px}
+.stp div{display:flex;background:var(--fill);border-radius:12px;overflow:hidden}.stp button{width:54px;min-height:46px;font-size:26px;line-height:1;font-weight:500}.stp button+button{border-left:1px solid var(--line)}.stp button:disabled{color:var(--ink2);opacity:.4}
+.sl p{display:flex;justify-content:space-between;font-weight:600}
+@media(max-width:900px){.cards.n2,.cards.n4{grid-template-columns:1fr}.cards.n4 .lvl{min-height:160px}.split.bd{grid-template-rows:minmax(0,1.75fr) minmax(0,1fr)}}
+@media(max-width:560px){.stage{height:56vh}.wide .pile .kc{width:100%}.kc{font-size:15px;padding:6px 9px;min-width:44px}}
+.nb{white-space:nowrap}.fin .pile,.leer .pile{flex:0 0 auto;min-height:0;border:0;padding:0}.kc>span{display:block}
+.bts{display:flex;gap:10px;flex-wrap:wrap}.bts button{flex:1;min-height:48px;padding:10px 14px;border-radius:14px;background:var(--blueT);color:var(--blue);font-weight:600;font-size:17px}.bts button:active{opacity:.6}
+/* Zeichnungen */
+.tl{fill:var(--card);stroke:var(--figL);stroke-width:2.4}.tf{fill:var(--blue);fill-opacity:.78;stroke:var(--figL);stroke-width:2.4}.tr{fill:var(--or);fill-opacity:.3;stroke:var(--figL);stroke-width:2.4}
+.ax{stroke:var(--ink);stroke-width:3;stroke-linecap:round}.gr{stroke:var(--line);stroke-width:1.5}
+text.sm{font-size:16px;font-weight:500}text.big{font-size:30px}text.mut{fill:var(--ink2)}text.gn{fill:var(--ok)}text.rd{fill:var(--bad)}text.l{text-anchor:start}text.r{text-anchor:end}text.nk{stroke:none}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="over"></div>
+<script>
+{
+'use strict';
+// titel: Prozentstreifen
+// suche: Lern-App für das iPad im Mathematikunterricht, Klasse 7 und 8. Lernende lösen Prozentaufgaben am Streifen: Was ist das Ganze, um oder auf, zurück zum alten Preis. Sie vermuten zuerst und prüfen dann. Aussehen wie eine iOS-App, mit drei Stufen.
+/* Beschriftungen auseinanderrücken, wenn sie sich berühren */
+const platz=(l,w)=>{const s=l.map(e=>[e[0],e[1],e[2],e[3],0]).filter(e=>e[1]||e[2]).sort((a,b)=>a[0]-b[0]);for(let i=1;i<s.length;i++){const f=66-((s[i][0]-s[i-1][0])*w/100+s[i][4]-s[i-1][4]);if(f>0){if(s[i-1][0]===0){s[i-1][4]-=Math.min(12,f/2);s[i][4]+=f-Math.min(12,f/2)}else{s[i-1][4]-=f/2;s[i][4]+=f/2}}}return s};
+/* Prozentstreifen: p Prozent gefüllt, oben Prozent, unten Werte; w = Breite für 100 % */
+const strei=(y,p,o={})=>{const w=o.w||440,x=o.x??-220,h=o.h||58,n=o.n||0;return(p>100?rc(x,y,w*p/100,h,'tr'):'')+rc(x,y,w,h,'tl')+rc(x,y,w*Math.min(p,100)/100,h,o.c||'tf')+rng(Math.max(0,n-1)).map(i=>ln(x+w*(i+1)/n,y,x+w*(i+1)/n,y+h,'','stroke="var(--figL)" stroke-width="1.200" stroke-opacity=".6"')).join('')+platz(o.l||[],w).map(([q,a,b,c,d])=>ln(x+w*q/100,y-7,x+w*q/100,y+h+7,'','stroke="var(--ink)" stroke-width="2"')+tx(x+w*q/100+d,y-22,a,c||'')+tx(x+w*q/100+d,y+h+26,b,c||'')).join('')+(o.t?tx(x,y-(o.l?56:20),o.t,'l'):'')};
+
+const APP={key:'11-prozent',title:'Prozentstreifen',sub:'Prozent von was? Finde immer zuerst das Ganze.',stages:[
+{t:'Was ist das Ganze?',s:'Klasse 7',d:'Unterscheide Grundwert, Prozentsatz und Prozentwert am Streifen.',
+ thumb:()=>strei(-90,40,{n:10})+strei(10,75,{n:4}),
+ w:[['Grundwert G','Das Ganze. Es entspricht immer 100 %.'],['Prozentsatz p %','Der Anteil in Prozent.'],['Prozentwert W','Der Teil vom Ganzen, zum Beispiel in Euro oder Kindern.'],['1 % oder 10 %','Ein guter Zwischenschritt. Von dort kannst du auf jeden Anteil hochrechnen.']],
+ e:['Das Ganze ist hier …, weil …','30 % sind nicht 30 €, weil …','Um zwei Anteile zu vergleichen, muss ich …'],
+ a:[
+ {t:'Mehr oder ein größerer Anteil?',x:'In der 7a kommen 12 von 30 Kindern mit dem Rad. In der 7b sind es 10 von 20.',X:{s:0},guess:1,q:'In welcher Klasse ist der Anteil größer?',o:[['In der 7a, weil 12 mehr als 10 ist','12 ist die größere Anzahl. Der Anteil hängt aber auch davon ab, wie groß die Klasse ist.'],['In der 7b'],['In beiden etwa gleich, denn 12 und 10 sind fast gleich viel','Vergleiche die Streifen, wenn beide gleich lang sind.']],r:1,sl:[{k:'s',min:0,max:100,n:'Beide Klassen auf 100 % strecken',f:s=>s===100?'100 %':'',l:'Kinder',r:'Prozent'}],goal:X=>X.s/98,tip:'Strecke beide Streifen ganz',
+  pic:X=>{const w=q=>q*14+(420-q*14)*Math.min(1,X.s/98),f=X.s>=98;return strei(-110,40,{w:w(30),x:-215,t:'7a: 12 von 30'})+strei(40,50,{w:w(20),x:-215,t:'7b: 10 von 20'})+(f?tx(-215+84,-81,'40 %','nk')+tx(-215+105,69,'50 %','nk')+tx(205,130,'100 %','r mut'):'')},
+  good:'12 von 30 sind 40 %, 10 von 20 sind 50 %. Prozente machen verschieden große Gruppen vergleichbar.',cmp:'Anteil',h:['Welcher Teil der Klasse ist es: weniger als die Hälfte oder genau die Hälfte?']},
+ {t:'Drei Rollen',x:'An einer Schule sind 500 Kinder. 40 % fahren Bus, das sind 200. Eine Jacke kostet 80 €. Der Rabatt ist 25 %, also 20 €.',zones:['Grundwert (das Ganze)','Prozentsatz','Prozentwert (der Teil)'],cards:[{t:'500 Kinder',c:0,m:'Das ist die ganze Schule, also 100 %.'},{t:'40 %',c:1,m:'Der Anteil mit dem Zeichen % ist der Prozentsatz.'},{t:'200 Kinder',c:2,m:'Das ist nur der Teil, der Bus fährt.'},{t:'80 €',c:0,m:'Das ist der ganze Preis, also 100 %.'},{t:'25 %',c:1,m:'Der Anteil mit dem Zeichen % ist der Prozentsatz.'},{t:'20 €',c:2,m:'Das ist der Teil des Preises, der wegfällt.'}],
+  good:'Frage immer zuerst: Wovon ist die Rede? Das ist der Grundwert.',cmp:'das Ganze',h:['Suche zuerst das Zeichen %. Dann frage: Was ist alles, was ist ein Teil davon?']},
+ {t:'Färbe 20 Euro',x:'Der ganze Streifen steht für 80 €. Färbe so viel, dass es genau 20 € sind.',X:{p:0},sl:[{k:'p',min:0,max:100,step:5,n:'gefärbt',f:p=>p+' %',l:'0 %',r:'100 %'}],pic:(X,D)=>strei(-30,X.p,{n:20,l:[[0,'0 %','0 €'],[100,'100 %','80 €']].concat(X.p&&X.p<100?[[X.p,X.p>12&&X.p<88?X.p+' %':'',D.solved||D.hint?de(X.p*.8)+' €':'?','bl']]:[])}),
+  check:X=>X.p===25?true:X.p===20?'20 % sind nicht 20 €. 20 % von 80 € sind 16 €.':X.p===0?'Schiebe den Regler, bis 20 € gefärbt sind.':X.p>25?'Das ist zu viel. 80 € hast du bei 100 %. Wo ist die Hälfte?':'Das ist noch zu wenig. Wo liegt die Hälfte, wo die Hälfte davon?',
+  good:'20 € sind ein Viertel von 80 €, also 25 %.',cmp:'ein Viertel',h:['Unter dem Streifen steht jetzt der Wert in Euro.','Halbiere 80 € und halbiere noch einmal.']},
+ {t:'30 % von 60 €',x:'Ein Spiel kostet 60 €. Es gibt 30 % Rabatt.',X:{},pic:(X,D)=>strei(-30,30,{n:10,l:[[0,'0 %','0 €'],[100,'100 %','60 €'],[30,'30 %',D.solved?'18 €':'?','bl']].concat(D.hint||D.solved?[[10,'10 %','6 €','or']]:[])}),q:'Wie viel Euro sind der Rabatt?',num:{a:18,unit:'€',err:v=>v===30?'30 % bedeuten nur bei 100 € genau 30 €. Hier ist das Ganze 60 €.':v===2?'60 : 30 = 2 passt nicht. Berechne zuerst 10 %.':v===42?'42 € ist der neue Preis. Gefragt ist der Rabatt.':'Wie viel sind 10 % von 60 €?'},good:'10 % sind 6 €, also sind 30 % dreimal so viel: 18 €.',cmp:'10 %',h:['Teile das Ganze in 10 gleiche Teile.']},
+ {t:'Wie groß ist die Klasse?',x:'12 Kinder spielen ein Instrument. Das sind 40 % der Klasse.',X:{},pic:(X,D)=>strei(-30,40,{n:10,l:[[0,'0 %','0'],[100,'100 %',D.solved?'30':'?','or'],[40,'40 %','12','bl']].concat(D.hint||D.solved?[[10,'10 %','3']]:[])}),q:'Wie viele Kinder sind in der Klasse?',num:{a:30,unit:'Kinder',err:v=>v===4.8?'Du hast 40 % von 12 berechnet. 12 ist aber schon der Teil, nicht das Ganze.':v===52?'Prozent und Kinder kannst du nicht addieren.':v===28?'Prozent und Kinder kannst du nicht voneinander abziehen.':v<12?'Die Klasse muss größer sein als 12.':'Wie viele Kinder sind 10 %?'},good:'40 % sind 12 Kinder, 10 % sind 3 Kinder, 100 % sind 30 Kinder.',cmp:'das Ganze',h:['Teile den blauen Teil in vier gleiche Stücke.']},
+ {t:'Wie viel Prozent?',x:'9 von 36 Losen gewinnen.',X:{},pic:(X,D)=>strei(-30,25,{n:D.hint||D.solved?4:0,l:[[0,'0 %','0'],[100,'100 %','36'],[25,D.solved?'25 %':'?','9','bl']]}),q:'Wie groß ist der Anteil der Gewinnlose?',num:{a:25,unit:'%',err:v=>v===9?'9 ist die Anzahl. 9 % wären es nur bei 100 Losen.':v===4?'36 : 9 = 4 heißt: Jedes vierte Los gewinnt. Wie viel Prozent sind das?':v===27||v===75?'Das gehört zu den Losen, die nicht gewinnen.':'Der wievielte Teil von 36 ist 9?'},good:'9 ist ein Viertel von 36. Ein Viertel sind 25 %.',cmp:'ein Viertel',h:['Wie oft passt der blaue Teil in den ganzen Streifen?']},
+ {t:'Halte die Regel fest',x:'Tippe die passenden Wörter an. Zwei Wörter bleiben übrig.',X:{},pic:()=>strei(-30,40,{n:10,l:[[0,'0 %','0'],[40,'40 %','12','bl'],[100,'100 %','30','or']]}),
+  gap:{s:['Der Grundwert ist immer ','. Er entspricht ','. Der Prozentwert ist ein ',' davon.'],a:['das Ganze','100 %','Teil'],c:['Teil','10 %','das Ganze','100 %','Rest']},good:'Zeichne im Zweifel einen Streifen und schreibe an, was du weißt.',h:['Wo steht 100 % im Bild?']}]},
+{t:'Um oder auf?',s:'Klasse 7 und 8',d:'Lies genau, ob etwas um oder auf einen Anteil verändert wird.',
+ thumb:()=>strei(-90,80,{})+strei(10,120,{w:360}),
+ w:[['um 20 % gesenkt','20 % fallen weg. Es bleiben 80 %.'],['auf 20 % gesenkt','Es bleiben nur 20 %.'],['um 20 % erhöht','20 % kommen dazu. Danach sind es 120 %.'],['Wachstumsfaktor','Die Zahl, mit der du direkt malnimmst: 80 % sind 0,8 und 120 % sind 1,2.']],
+ e:['„Um 30 % gesenkt“ bedeutet …, „auf 30 % gesenkt“ bedeutet …','Erst minus 20 %, dann plus 20 % ergibt nicht dasselbe, weil …','Zwei Rabatte darf ich nicht addieren, weil …'],
+ a:[
+ {t:'Ein Fahrrad im Angebot',x:'Ein Fahrrad kostet 400 €. Der Preis wird um 20 % gesenkt.',X:{p:0},guess:1,q:'Was kostet es jetzt?',o:[['80 €','80 € ist nur der Rabatt. Um 20 % gesenkt heißt: 80 % bleiben übrig.'],['380 €, weil 20 abgezogen werden','20 % sind nicht 20 €. Von 400 € sind es 80 €.'],['320 €']],r:2,sl:[{k:'p',min:0,max:40,step:5,n:'Rabatt',f:p=>p+' %',l:'0 %',r:'40 %'}],on:(X)=>{if(X.p===20)X.z=1},goal:X=>X.p===20?1:.5,tip:'Stelle 20 % Rabatt ein',
+  pic:(X,D)=>strei(-30,100-X.p,{n:20,l:[[0,'0 %','0 €'],[100,X.p&&X.p<15?'':'100 %',X.p&&X.p<15?'':'400 €']].concat(X.p?[[100-X.p,100-X.p+' %',de(400-4*X.p)+' €','bl']]:[])})+(X.p?tx(0,110,`Rabatt: ${4*X.p} €`,'or'):''),
+  good:'20 % von 400 € sind 80 €. Es bleiben 80 %, also 320 €.',cmp:'bleiben',h:['Wie viel Prozent bleiben übrig?']},
+ {t:'Wie viel Prozent danach?',x:'Vorher waren es 100 %. Wie viel Prozent sind es nach der Änderung?',wide:1,zones:['30 %','70 %','130 %'],cards:[{t:'um 30 % gesenkt',c:1,m:'30 % fallen weg, 70 % bleiben.'},{t:'auf 30 % gesenkt',c:0,m:'„Auf“ nennt das Ergebnis: Es bleiben 30 %.'},{t:'um 30 % erhöht',c:2,m:'Zu den 100 % kommen 30 % dazu.'},{t:'30 % Rabatt',c:1,m:'30 % musst du nicht bezahlen, 70 % schon.'},{t:'auf 70 % gesenkt',c:1,m:'„Auf“ nennt das Ergebnis: 70 %.'},{t:'30 % mehr Inhalt',c:2,m:'Der alte Inhalt ist noch da, 30 % kommen dazu.'}],
+  good:'„Um“ nennt die Änderung, „auf“ nennt das Ergebnis.',cmp:'Ergebnis',h:['Stelle dir einen Preis von 100 € vor.']},
+ {t:'Runter und wieder rauf',x:'Ein Preis von 100 € wird um 20 % gesenkt. Danach wird er um 20 % erhöht.',X:{s:0},guess:1,q:'Wie hoch ist der Preis am Ende?',o:[['Wieder 100 €','Die zweiten 20 % werden vom kleineren Preis berechnet. Das sind nur 16 €.'],['Weniger als 100 €'],['Mehr als 100 €','20 % von 80 € sind weniger als 20 % von 100 €.']],r:1,sl:[{k:'s',min:0,max:2,n:'Schritt',f:s=>['Anfang','nach dem Senken','nach dem Erhöhen'][s],l:'Anfang',r:'Ende'}],goal:X=>X.s/2,tip:'Gehe beide Schritte',
+  pic:X=>rc(-215,-150,430,46,'tf')+tx(0,-127,'100 €','nk')+(X.s>0?rc(-215,-60,344,46,'tf')+tx(-43,-37,'80 €','nk')+rc(129,-60,86,46,'','fill="none" stroke="var(--or)" stroke-width="2.500" stroke-dasharray="6 5"')+tx(172,-37,'−20 €','or'):'')+(X.s>1?rc(-215,30,344,46,'tf')+rc(129,30,68.8,46,'tr')+tx(-43,53,'80 €','nk')+tx(163,53,'+16 €','sm nk')+tx(0,120,'80 € + 16 € = 96 €','')+ln(215,-160,215,86,'ext'):''),
+  good:'Beim Erhöhen sind 80 € das neue Ganze. 20 % davon sind nur 16 €. Am Ende sind es 96 €.',cmp:'das neue Ganze',h:['Wovon werden die 20 % beim zweiten Mal berechnet?']},
+ {t:'Ein Verein wächst',x:'Ein Verein hat 200 Mitglieder. Die Zahl steigt um 15 %.',X:{},pic:(X,D)=>strei(-30,115,{w:370,n:0,l:[[0,'0 %','0'],[100,'100 %','200'],[115,'115 %',D.solved?'230':'?','or']]}),q:'Wie viele Mitglieder sind es jetzt?',num:{a:230,unit:'Mitglieder',err:v=>v===30?'30 ist nur die Zunahme. Die 200 von vorher sind noch da.':v===215?'15 % sind nicht 15 Mitglieder. Wie viel sind 15 % von 200?':v===170?'Die Zahl steigt, sie wird nicht kleiner.':'Berechne zuerst 10 % und 5 % von 200.'},good:'10 % sind 20, 5 % sind 10, zusammen 30. 200 + 30 = 230. Kurz: 200 · 1,15 = 230.',cmp:'dazu',h:['10 % von 200 sind 20. Und 5 %?']},
+ {t:'Mit einem Faktor rechnen',x:'Mira rechnet den neuen Preis so aus: alter Preis · 0,85.',X:{},pic:(X,D)=>strei(-30,85,{n:20,l:[[0,'0 %',''],[100,'100 %','']].concat(D.hint||D.solved?[[85,'','0,85','bl']]:[])}),q:'Was ist mit dem Preis passiert?',o:[['Er wurde um 85 % gesenkt','Dann blieben nur 15 % übrig. Mira nimmt aber 85 % vom alten Preis.'],['Er wurde um 15 % gesenkt'],['Er wurde um 15 % erhöht','Der Faktor ist kleiner als 1, also wird der Preis kleiner.'],['Er wurde auf 15 % gesenkt','Dann wäre der Faktor 0,15.']],r:1,good:'0,85 sind 85 %. Es fehlen 15 % bis 100 %, also wurde um 15 % gesenkt.',cmp:'kleiner als 1',h:['Wie viel Prozent sind 0,85? Wie viel fehlt bis 100 %?']},
+ {t:'Zwei Rabatte',x:'Auf Schuhe für 100 € gibt es 20 % Rabatt. An der Kasse gibt es noch einmal 10 % auf den neuen Preis.',X:{},pic:(X,D)=>rc(-215,-130,430,50,'tf')+tx(0,-105,'100 €','nk')+(D.hint||D.solved?rc(-215,-40,344,50,'tf')+tx(-43,-15,'80 €','nk'):'')+(D.solved?rc(-215,50,309.6,50,'tf')+tx(-60,75,'72 €','nk')+rc(94.6,50,34.4,50,'tr')+tx(112,122,'−8 €','or'):''),q:'Wie groß ist der Rabatt insgesamt?',o:[['30 %','Die 10 % werden von 80 € berechnet, nicht von 100 €.'],['28 %'],['10 %, nur der letzte zählt','Beide Rabatte gelten nacheinander.']],r:1,good:'100 € · 0,8 · 0,9 = 72 €. Zusammen sind es 28 %.',cmp:'nacheinander',h:['Nach dem ersten Rabatt kosten die Schuhe 80 €.','Wie viel sind 10 % von 80 €?']},
+ {t:'Halte die Regel fest',x:'Tippe die passenden Wörter an. Zwei Wörter bleiben übrig.',X:{},pic:()=>strei(-110,80,{w:360,t:'um 20 % gesenkt'})+strei(40,120,{w:360,t:'um 20 % erhöht'}),
+  gap:{s:['„Um 20 % gesenkt“ heißt: Es bleiben ','. „',' 20 % gesenkt“ heißt: Es bleiben 20 %. Nach jeder Änderung gibt es ein neues ','.'],a:['80 %','Auf','Ganzes'],c:['Ganzes','20 %','Auf','80 %','Um']},good:'Deshalb darfst du Prozente nacheinander nie einfach addieren.',h:['Vergleiche „um“ und „auf“ mit einem Preis von 100 €.']}]},
+{t:'Zurück zum alten Preis',s:'Klasse 8',d:'Finde den Grundwert, wenn der Preis schon verändert ist.',
+ thumb:()=>strei(-40,80,{n:5})+tx(180,60,'?','big or'),
+ w:[['verminderter Grundwert','Der Wert nach dem Senken, zum Beispiel 80 % vom Anfang.'],['vermehrter Grundwert','Der Wert nach dem Erhöhen, zum Beispiel 119 % vom Anfang.'],['netto','Preis ohne Mehrwertsteuer: 100 %.'],['brutto','Preis mit Mehrwertsteuer. Bei 19 % sind das 119 %.']],
+ e:['240 € sind nicht das Ganze, sondern …','Vom Bruttopreis darf ich nicht einfach 19 % abziehen, weil …','Ich rechne zurück, indem …'],
+ a:[
+ {t:'Was kostete es vorher?',x:'Nach 20 % Rabatt kostet ein Tablet 240 €. Finde den alten Preis.',X:{g:240},guess:1,q:'Wie hoch war der alte Preis?',o:[['288 €, also 240 € und 20 % dazu','20 % von 240 € sind 48 €. Der Rabatt wurde aber vom alten Preis berechnet.'],['300 €'],['260 €, also 240 € + 20 €','20 % sind nicht 20 €.']],r:1,sl:[{k:'g',min:240,max:340,step:10,n:'alter Preis',f:g=>g+' €',l:'240 €',r:'340 €'}],goal:X=>X.g===300?1:.5,tip:'Suche den alten Preis, bei dem 80 % genau 240 € sind',
+  pic:(X,D)=>{const w=X.g*1.3;return D.ph==='guess'?strei(-30,80,{n:5,l:[[0,'0 %','0 €'],[80,'80 %','240 €','bl'],[100,'100 %','?','or']]}):strei(-30,80,{w,n:5,l:[[0,'0 %','0 €'],[80,'80 %',de(X.g*.8)+' €',X.g===300?'gn':'rd'],[100,'100 %',X.g+' €','or']]})+tx(0,120,X.g===300?'80 % sind genau 240 €':'80 % sollen 240 € sein',X.g===300?'gn':'mut')},
+  good:'240 € sind 80 %. Dann sind 20 % genau 60 € und 100 % sind 300 €.',cmp:'80 %',h:['Wie viel Prozent des alten Preises sind 240 €?']},
+ {t:'Netto und brutto',x:'Ein Kopfhörer kostet mit 19 % Mehrwertsteuer 119 €.',X:{},pic:(X,D)=>strei(-30,119,{w:360,l:[[0,'0 %','0 €'],[100,'100 %',D.solved?'100 €':'?','or'],[119,'119 %','119 €']]}),q:'Wie hoch ist der Nettopreis?',num:{a:100,unit:'€',err:v=>Math.abs(v-96.39)<.05?'Du hast 19 % von 119 € abgezogen. Die 19 % beziehen sich aber auf den Nettopreis.':v===19?'19 € ist die Steuer.':Math.abs(v-141.61)<.05?'Du hast die Steuer noch einmal dazugerechnet.':'119 € entsprechen 119 %. Wie viel ist 1 %?'},good:'119 % sind 119 €, 1 % ist 1 €, 100 % sind 100 €.',cmp:'119 %',h:['Wie viel Prozent sind der Bruttopreis?']},
+ {t:'Eine Pflanze wächst',x:'Eine Pflanze ist um 25 % gewachsen. Jetzt ist sie 50 cm hoch.',X:{},pic:(X,D)=>strei(-30,125,{w:340,n:4,l:[[0,'0 %','0 cm'],[100,'100 %',D.solved?'40 cm':'?','or'],[125,'125 %','50 cm']].concat(D.hint||D.solved?[[25,'25 %',D.solved?'10 cm':'']]:[])}),q:'Wie hoch war sie vorher?',num:{a:40,unit:'cm',err:v=>v===37.5?'Du hast 25 % von 50 cm abgezogen. Die 25 % beziehen sich aber auf die alte Höhe.':v===25?'Das sind 25 cm weniger, nicht 25 %.':v===62.5?'Vorher war die Pflanze kleiner, nicht größer.':'50 cm sind 125 %. Wie viel sind 25 %?'},good:'125 % sind 5 gleiche Teile zu 25 %. Ein Teil ist 10 cm, vier Teile sind 40 cm.',cmp:'125 %',h:['Teile den ganzen Streifen in 5 gleiche Teile.']},
+ {t:'Ist das schon verändert?',x:'Ist der Betrag das Ganze (100 %) oder schon verändert?',wide:1,zones:['das Ganze','schon verändert'],cards:[{t:'Eine Jacke kostet 80 €. Es gibt 10 % Rabatt.',c:0,m:'Der Rabatt kommt erst noch. 80 € sind 100 %.'},{t:'Mit 10 % Rabatt kostet die Jacke 72 €.',c:1,m:'Der Rabatt ist schon weg. 72 € sind 90 %.'},{t:'50 € netto, dazu kommen 19 %.',c:0,m:'Die Steuer kommt erst noch dazu.'},{t:'59,50 € mit 19 % Mehrwertsteuer',c:1,m:'Die Steuer ist schon drin. Das sind 119 %.'},{t:'Nach 5 % Lohnerhöhung sind es 2100 €.',c:1,m:'2100 € sind schon 105 %.'},{t:'Der Lohn von 2000 € steigt um 5 %.',c:0,m:'2000 € sind der Lohn vor der Erhöhung.'}],
+  good:'Achte auf „nach“, „mit“ und „inklusive“. Dann ist der Betrag oft schon verändert.',cmp:'schon verändert',h:['Kommt die Änderung erst noch, oder ist sie schon passiert?']},
+ {t:'Wer wächst stärker?',x:'Die Tanzgruppe wächst von 10 auf 15 Kinder. Der Fußballverein wächst von 100 auf 110 Kinder.',X:{},pic:(X,D)=>strei(-110,150,{w:280,t:'Tanzgruppe',l:D.solved?[[100,'100 %','10'],[150,'150 %','15','or']]:null})+strei(60,110,{w:280,t:'Fußballverein',l:D.solved?[[100,'','100'],[110,'110 %','110','or']].map((a,i)=>i?[110,'110 %','','or']:[100,'','100']):null}),q:'Wer wächst prozentual stärker?',o:[['Der Fußballverein, weil 10 mehr als 5 sind','Das ist die Anzahl. Vergleiche die Zunahme mit der Zahl vorher.'],['Die Tanzgruppe'],['Beide gleich','5 von 10 und 10 von 100 sind verschiedene Anteile.']],r:1,good:'5 von 10 sind 50 %, 10 von 100 sind nur 10 %.',cmp:'im Vergleich zu vorher',h:['Wie viel Prozent von 10 sind 5? Wie viel Prozent von 100 sind 10?']},
+ {t:'Zweimal erhöht',x:'Ein Abo kostet 100 €. Der Preis steigt zweimal nacheinander um 10 %.',X:{},pic:(X,D)=>rc(-215,-120,350,48,'tf')+tx(-40,-96,'100 €','nk')+(D.hint||D.solved?rc(-215,-35,350,48,'tf')+rc(135,-35,35,48,'tr')+tx(-40,-11,'100 € + 10 €','nk'):'')+(D.solved?rc(-215,50,385,48,'tf')+rc(170,50,38.5,48,'tr')+tx(-23,74,'110 € + 11 €','nk'):''),q:'Was kostet das Abo dann?',num:{a:121,unit:'€',err:v=>v===120?'Beim zweiten Mal sind 110 € das neue Ganze. 10 % davon sind 11 €.':v===110?'Das ist der Preis nach der ersten Erhöhung.':v===20?'Gefragt ist der neue Preis.':'Rechne Schritt für Schritt.'},good:'100 € · 1,1 · 1,1 = 121 €. Beim zweiten Mal kommen 11 € dazu.',cmp:'das neue Ganze',h:['Nach der ersten Erhöhung sind es 110 €.']},
+ {t:'Halte die Regel fest',x:'Tippe die passenden Wörter an. Zwei Wörter bleiben übrig.',X:{},pic:()=>strei(-30,80,{n:5,l:[[0,'0 %','0 €'],[80,'80 %','240 €','bl'],[100,'100 %','300 €','or']]}),
+  gap:{s:['Nach 20 % Rabatt entspricht der neue Preis ','. Um zurückzurechnen, bestimme ich zuerst 1 % oder einen anderen passenden ','. Die Prozente beziehen sich immer auf den Preis ','.'],a:['80 %','Teil','vorher'],c:['20 %','vorher','Teil','nachher','80 %']},good:'Probe: Rechne vom alten Preis noch einmal vorwärts.',h:['Wo steht 240 € am Streifen?']}]}
+]};
+
+/* Gemeinsamer Kern der Lern-Apps: Startseite, Aufgabenablauf, Rückmeldung, Finger.
+   Eine App liefert APP={key,title,sub,stages:[{t,s,d,thumb,w,e,a:[Aufgaben]}]}.
+   Ablauf einer Aufgabe: vermuten (guess) > ausprobieren (goal) > prüfen > mit dem ersten Versuch vergleichen. */
+const URHEBER='';
+const $=s=>document.querySelector(s), app=$('#app'), over=$('#over');
+const I={back:'<svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg>',ok:'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.6 4.6L19 7.5"/></svg>',
+ say:'<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4.200 4.200 0 010 6M18 6.500a8 8 0 010 11"/></svg>',
+ book:'<svg viewBox="0 0 24 24"><path d="M12 6.500C10 5 7 4.500 4 5v13c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500V5c-3-.5-6 0-8 1.500zM12 6.500v13"/></svg>'};
+/* Zeichenhilfen */
+const de=(x,n=2)=>String(+(+x).toFixed(n)).replace('.',',').replace('-','−');
+const fr=(a,b)=>`<span class="fr" role="img" aria-label="${a}/${b}"><i>${a}</i><i>${b}</i></span>`;
+const md=s=>String(s).replace(/(\d) (?=(%|€|°|[cdk]?m[²³]?|kg|t|h|min|Uhr)(?![\wäöüß]))/g,'$1\u00a0').replace(/ · /g,'\u00a0· ').replace(/\{([^{}\/]+)\/([^{}\/]+)\}/g,(_,a,b)=>fr(a,b));
+const plain=s=>String(s).replace(/<[^>]+>/g,' ').replace(/[{}]/g,'').replace(/\s+/g,' ');
+const n1=x=>(+x).toFixed(1);
+const ln=(x1,y1,x2,y2,c='ed',x='')=>`<line x1="${n1(x1)}" y1="${n1(y1)}" x2="${n1(x2)}" y2="${n1(y2)}" class="${c}" ${x}/>`;
+const rc=(x,y,w,h,c='tl',x2='')=>`<rect x="${n1(x)}" y="${n1(y)}" width="${n1(Math.max(0,w))}" height="${n1(Math.max(0,h))}" class="${c}" ${x2}/>`;
+const ci=(x,y,r,c='',x2='')=>`<circle cx="${n1(x)}" cy="${n1(y)}" r="${n1(r)}" class="${c}" ${x2}/>`;
+const tx=(x,y,t,c='',x2='')=>`<text x="${n1(x)}" y="${n1(y)}" class="${c}" ${x2}>${t}</text>`;
+const pg=(ps,c='',x='')=>`<polygon points="${ps.map(p=>n1(p[0])+','+n1(p[1])).join(' ')}" class="${c}" ${x}/>`;
+const pl=(ps,c='',x='')=>`<polyline points="${ps.map(p=>n1(p[0])+','+n1(p[1])).join(' ')}" fill="none" class="${c}" ${x}/>`;
+const frS=(x,y,a,b,c='',s=24)=>`<g>${tx(x,y-s*.62,a,c,`style="font-size:${s}px"`)}<line x1="${x-s*.32*String(b).length-3}" x2="${x+s*.32*String(b).length+3}" y1="${y}" y2="${y}" stroke="${c.includes('or')?'var(--or)':c.includes('bl')?'var(--blue)':'var(--ink)'}" stroke-width="2.500"/>${tx(x,y+s*.68,b,c,`style="font-size:${s}px"`)}</g>`;
+const bdg=(x,y,n,on,d)=>`<g data-pick="${d}" style="cursor:pointer">${ci(x,y,17,'',`fill="var(--${on?'or':'card'})" stroke="var(--${on?'or':'ink'})" stroke-width="2.500"`)}<text x="${n1(x)}" y="${n1(y)}" style="stroke:none;fill:var(--${on?'on':'ink'})">${n}</text></g>`;
+/* Koordinatensystem: G.s = Achsen, G.X/G.Y = Umrechnung, G.f = Funktionsgraph */
+const gr=o=>{const X=v=>o.x+v/o.xm*o.w,Y=v=>o.y-v/o.ym*o.h;let s='';for(let v=o.xs;v<=o.xm+1e-9;v+=o.xs)s+=ln(X(v),o.y,X(v),o.y-o.h,'gr')+(o.nl?'':tx(X(v),o.y+17,de(v),'sm mut'));for(let v=o.ys;v<=o.ym+1e-9;v+=o.ys)s+=ln(o.x,Y(v),o.x+o.w,Y(v),'gr')+(o.nl?'':tx(o.x-9,Y(v),de(v),'sm mut r'));
+  s+=ln(o.x,o.y,o.x+o.w+12,o.y,'ax')+ln(o.x,o.y,o.x,o.y-o.h-12,'ax')+(o.xl?tx(o.x+o.w+12,o.y+(o.nl?20:38),o.xl,'sm r'):'')+(o.yl?tx(o.x-(o.nl?6:30),o.y-o.h-28,o.yl,'sm l'):'');
+  return{s,X,Y,f:(g,c='bs',a=0,b=o.xm,x='')=>pl(rng(81).map(i=>a+(b-a)*i/80).map(v=>[X(v),Y(g(v))]).filter(p=>p[1]>=o.y-o.h-8&&p[1]<=o.y+1),c,x)}};
+const svg=(inner,vb='-260 -200 520 400')=>`<svg viewBox="${vb}" aria-hidden="true">${inner}</svg>`;
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)), rng=n=>Array.from({length:n},(_,i)=>i);
+
+let ST,S,X,D;
+const Q=()=>ST[S.st].a[S.i], KEY='lernapp-'+APP.key;
+ST=APP.stages;S={v:'home',st:0,i:0,done:ST.map(()=>[])};
+try{const d=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(d)&&d.length===ST.length&&d.every(Array.isArray))S.done=d}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S.done))}catch(e){}};
+const hush=()=>{try{speechSynthesis.cancel()}catch(e){}};
+const copy=o=>typeof o==='function'?o():o===undefined?{}:JSON.parse(JSON.stringify(o));
+function start(st,i){S.v='task';S.st=st;S.i=i;const a=Q();X=copy(a.X);
+  D={sel:null,fb:null,solved:false,hint:0,ph:a.guess?'guess':a.goal?'try':'ask',g:null,first:null,gaps:a.gap?Array(a.gap.a.length).fill(null):null,wr:[],val:'',pl:a.cards?a.cards.map(()=>-1):null,cs:null,bad:0};
+  hush();render()}
+
+/* Ansichten */
+function home(){S.v='home';hush();const n=ST.length;app.innerHTML=`<main class="home pad"><h1>${APP.title}</h1><p>${APP.sub}</p><div class="cards ${n===2?'n2':n===4?'n4':''}">${ST.map((s,i)=>{const d=new Set(S.done[i]).size,m=s.a.length;return`<button class="lvl" data-open="${i}">${svg(s.thumb())}<div><b>${s.t}</b><span>${s.s}</span><span>${s.d}</span><span>${d?`${d} von ${m} Aufgaben gelöst`:`${m} Aufgaben`}</span><div class="prog" style="padding:0"><i style="width:${d/m*100}%"></i></div></div></button>`}).join('')}</div>${URHEBER?`<footer class="urh">${URHEBER}</footer>`:''}</main>`}
+const optList=o=>`<div class="list" role="radiogroup">${o.map((q,i)=>D.solved&&i!==D.sel?'':`<button role="radio" aria-checked="${D.sel===i}" class="${D.sel===i?'on':''}" data-opt="${i}"><i class="o">${I.ok}</i><span>${md(q[0])}</span></button>`).join('')}</div>`;
+const slider=s=>`<div class="sl">${s.n?`<p><span>${s.n}</span><span id="v-${s.k}">${s.f?md(s.f(X[s.k],X)):''}</span></p>`:''}<input type="range" id="r-${s.k}" data-k="${s.k}" aria-label="${s.n||s.l}" min="${s.min}" max="${s.max}" step="${s.step||1}" value="${X[s.k]}" style="--p:${(X[s.k]-s.min)/(s.max-s.min)*100}%"><div><span>${s.l||''}</span><span>${s.r||''}</span></div></div>`;
+const stepper=s=>`<div class="stp"><span>${md(s.n)}</span><b>${s.f?md(s.f(X[s.k])):X[s.k]}</b><div><button data-step="${s.k}|-1" aria-label="${plain(s.n)} weniger" ${X[s.k]<=s.min?'disabled':''}>−</button><button data-step="${s.k}|1" aria-label="${plain(s.n)} mehr" ${X[s.k]>=s.max?'disabled':''}>+</button></div></div>`;
+function body(a){let s='';
+  if(D.ph==='guess')return`<p class="q">${md(a.q)}</p>`+optList(a.o)+`<p style="color:var(--ink2)">Noch gibt es kein Richtig oder Falsch. Lege dich fest.</p>`;
+  if(a.sl)s+=a.sl.map(slider).join('');if(a.st)s+=a.st.map(stepper).join('');if(a.bt)s+=`<div class="bts">${a.bt.map(b=>`<button data-tap="${b[0]}">${md(b[1])}</button>`).join('')}</div>`;
+  if(D.ph==='try')return s;
+  if(a.seg)s+=`<div class="seg" role="radiogroup" aria-label="Auswahl">${a.seg.map((q,i)=>`<button role="radio" aria-checked="${D.sel===i}" class="${D.sel===i?'on':''}" data-opt="${i}">${q.n||i+1}</button>`).join('')}</div>`;
+  if(a.o)s+=(a.q?`<p class="q">${md(a.q)}</p>`:'')+optList(a.o);
+  if(a.num)s+=(a.q?`<p class="q">${md(a.q)}</p>`:'')+`<div class="num"><output aria-live="polite"><span>${md(a.num.pre||'')}</span><i>${D.val}</i><span>${md(a.num.unit||'')}</span></output>${D.solved?'':`<div class="keys">${['1','2','3','⌫','4','5','6',a.num.neg?'−':',','7','8','9','0'].map(k=>`<button data-key="${k}" aria-label="${k==='⌫'?'Löschen':k}">${k}</button>`).join('')}</div>`}</div>`;
+  if(a.gap){const g=a.gap;s+=`<div class="satz">${g.s.map((t,j)=>{const m=j?/^\s?[.,;:!?]+/.exec(t):null,p=m?m[0].trim():'';return(m?p+'</span>':j?'</span>':'')+md(m?t.slice(m[0].length):t)+(j<g.a.length?`<span class="nb"><button class="gap ${D.gaps[j]!=null?'f':''} ${D.wr.includes(j)?'x':''}" data-gap="${j}" aria-label="Lücke ${j+1}">${D.gaps[j]!=null?md(g.c[D.gaps[j]]):'…'}</button>`:'')}).join('')}</div>${D.solved?'':`<div class="chips">${g.c.map((c,j)=>`<button data-word="${j}" ${D.gaps.includes(j)||D.solved?'disabled':''}>${md(c)}</button>`).join('')}</div>`}`}
+  return s}
+function board(a){const z=a.zones,card=i=>{const c=a.cards[i],h=c.h?(typeof c.h==='function'?c.h(D):c.h):md(c.t);return`<button class="kc ${D.cs===i?'s':''} ${D.solved?'g':D.wr.includes(i)?'w':''}" data-c="${i}"><span>${h}</span></button>`};
+  const inz=k=>a.cards.map((_,i)=>i).filter(i=>D.pl[i]===k).map(card).join('');
+  return`<div class="board ${a.order?'ord':''} ${a.wide?'wide':''} ${D.cs!=null?'sel':''} ${D.solved&&!a.after?'fin':!D.solved&&D.pl.every(p=>p>=0)?'leer':''}"><div class="zones">${z.map((l,k)=>`<div class="zone" data-z="${k}"><b><span>${md(l)}</span></b><div class="in">${inz(k)}</div></div>`).join('')}</div><div class="pile" data-z="-1">${inz(-1)||(D.solved&&a.after?md(a.after):'')}</div></div>`}
+function draw(){const e=$('#pic');if(e)e.innerHTML=Q().pic(X,D);(Q().sl||[]).forEach(s=>{const v=$('#v-'+s.k);if(v&&s.f)v.innerHTML=md(s.f(X[s.k],X))})}
+function ready(a){if(D.ph==='try')return false;if(D.ph==='guess')return D.sel!=null;if(a.gap)return D.gaps.every(g=>g!=null);if(a.num)return/\d/.test(D.val);if(a.cards)return D.pl.every(p=>p>=0);if(a.check&&!a.o)return a.ready?a.ready(X,D):true;return D.sel!=null}
+function render(){
+  if(S.v==='home')return home();const st=ST[S.st];
+  if(S.v==='end'){app.innerHTML=`<main class="task pad"><div class="end"><div class="big">${I.ok}</div><h1>${new Set(S.done[S.st]).size===st.a.length?'Stufe geschafft':'Ende der Stufe'}</h1><div class="satz"><b>Erkläre es jetzt jemandem.</b> Benutze dabei einen dieser Satzanfänge:<ul>${st.e.map(x=>`<li>${md(x)}</li>`).join('')}</ul></div><div class="row"><button class="sec" data-act="again">Nochmal üben</button><button class="go" data-act="home">Zur Übersicht</button></div></div></main>`;return}
+  const a=Q(),keep=$('.scroll')?.scrollTop||0,tip=D.ph==='guess'?'Erst vermuten':D.solved?'':typeof a.tip==='function'?a.tip(X):a.tip||'';
+  const xt=typeof a.x==='function'?a.x(X,D):a.x;
+  app.innerHTML=`<main class="task"><nav class="pad"><button data-act="home" aria-label="Zur Übersicht">${I.back}<span class="t">Übersicht</span></button><strong>${st.t}</strong><span class="r"><button data-act="say" aria-label="Aufgabe vorlesen">${I.say}<span class="t">Vorlesen</span></button><button data-act="words" aria-label="Wörter nachschlagen">${I.book}<span class="t">Wörter</span></button></span></nav>
+  <div class="dots pad">${st.a.map((_,i)=>`<button data-go="${i}" aria-label="Aufgabe ${i+1}" class="${i===S.i?'c':S.done[S.st].includes(i)?'d':''}"><i></i></button>`).join('')}</div>
+  <div class="split pad${a.cards?' bd':''}"><section class="stage">${a.cards?board(a):`<svg viewBox="${a.vb||'-265 -232 530 464'}" id="pic" role="group" aria-label="Zeichnung zur Aufgabe"></svg><div class="tip">${tip}</div>`}</section>
+  <section class="panel"><div class="scroll"><div><h2>${md(a.t)}</h2><p>${md(xt)}</p></div>${body(a)}${D.hint?`<div class="box hint"><b>Tipp</b>${md(a.h.slice(0,D.hint).join(' '))}</div>`:''}${D.fb?`<div class="box ${D.fb.ok?'good':'bad'}" role="status"><b>${D.fb.ok?'Richtig':'Noch nicht'}</b>${md(D.fb.m)}</div>`:''}</div>
+  <div class="row">${D.solved||D.ph==='guess'?'':`<button class="sec" data-act="hint" ${D.hint>=a.h.length?'disabled':''}>Tipp</button>`}${D.solved?`<button class="go next" data-act="next">Weiter</button>`:`<button class="go" data-act="check" ${ready(a)?'':'disabled'}>${D.ph==='guess'?'Vermutung festhalten':D.ph==='try'?'Erst ausprobieren':'Prüfen'}</button>`}</div></section></div></main>`;
+  if(!a.cards)draw();const sc=$('.scroll');sc.scrollTop=D.fb||D.ph==='ask'&&a.goal?sc.scrollHeight:keep;
+}
+/* Prüfen */
+function solve(m){const a=Q();D.solved=true;let v='';const w=a.cmp?` Benutze das Wort „${a.cmp}“.`:'';
+  if(D.g!=null)v=`<b style="margin-top:8px;color:inherit">Deine Vermutung war: ${a.o[D.g][0]}</b>${D.g===a.r?'Womit kannst du sie jetzt begründen?':'Was hast du gesehen, das dagegen spricht?'}${w}`;
+  else if(D.bad){const f=D.first;v=`<b style="margin-top:8px;color:inherit">Vergleiche mit deinem ersten Versuch${a.o&&f!=null?`: ${a.o[f][0]}`:a.num?`: ${f}`:a.seg?`: ${a.seg[f].n||'Bild '+(f+1)}`:'.'}</b>${a.cards?'Welche Karte hast du umgelegt? Erkläre, warum.':'Was war daran anders?'}${w}`}
+  if(a.gap)v='';D.fb={ok:1,m:(typeof m==='function'?m(X,D):m)+v};if(!S.done[S.st].includes(S.i))S.done[S.st].push(S.i);save();render()}
+function fail(m,f){if(!D.bad)D.first=f??null;D.bad++;D.fb={ok:0,m};render()}
+function check(){const a=Q();
+  if(D.ph==='guess'){D.g=D.sel;D.sel=null;D.ph=a.goal?'try':'ask';return render()}
+  if(a.gap){D.wr=a.gap.a.map((w,i)=>a.gap.c[D.gaps[i]].trim()===w.trim()?-1:i).filter(i=>i>=0);return D.wr.length?fail('Die rot markierten Wörter passen noch nicht. Tippe sie an, um sie zu entfernen.'):solve(a.good)}
+  if(a.num){const v=parseFloat(D.val.replace('−','-').replace(',','.'));return Math.abs(v-a.num.a)<=(a.num.tol||1e-9)?solve(a.good):fail((a.num.err&&a.num.err(v))||a.num.m||'Prüfe deine Rechnung am Bild.',D.val)}
+  if(a.cards){
+    if(a.order){const s=a.zones.map((_,k)=>D.pl.indexOf(k)),j=s.findIndex((c,k)=>k+1<s.length&&a.cards[c].v>a.cards[s[k+1]].v);D.wr=j<0?[]:[s[j],s[j+1]];return j<0?solve(a.good):fail(a.err(a.cards[s[j]],a.cards[s[j+1]]))}
+    D.wr=a.cards.map((c,i)=>c.c===D.pl[i]?-1:i).filter(i=>i>=0);return D.wr.length?fail((D.wr.length>1?`${D.wr.length} Karten liegen noch falsch. `:'')+a.cards[D.wr[0]].m):solve(a.good)}
+  if(a.seg){const q=a.seg[D.sel];return q.ok?solve(a.good):fail(q.m,D.sel)}
+  if(a.o)return D.sel===a.r?solve(a.good):fail(a.o[D.sel][1],D.sel);
+  const r=a.check(X,D);return r===true?solve(a.good):fail(r,a.snap?a.snap(X):null)}
+const pick=i=>{if(!D.solved){D.sel=i;D.fb=null;render()}};
+const met=()=>{const a=Q();if(D.ph==='try'&&a.goal(X)>=1){D.ph='ask';return true}return false};
+const put=(c,z)=>{const a=Q();if(D.solved)return;if(z>=0&&a.order){const o=D.pl.indexOf(z);if(o>=0&&o!==c)D.pl[o]=D.pl[c]}D.pl[c]=z;D.cs=null;D.wr=[];D.fb=null;render()};
+
+app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.c!=null)return;const d=b.dataset,a=S.v==='task'?Q():null;
+  if(d.open!=null){const i=+d.open,f=ST[i].a.findIndex((_,j)=>!S.done[i].includes(j));return start(i,f<0?0:f)}
+  if(d.go!=null)return start(S.st,+d.go);if(d.opt!=null)return pick(+d.opt);
+  if(d.step){const[k,n]=d.step.split('|'),s=a.st.find(s=>s.k===k);X[k]=clamp(X[k]+ +n*(s.by||1),s.min,s.max);a.on?.(X,k);if(!D.solved)D.fb=null;met();return render()}
+  if(d.tap!=null){a.tap(X,d.tap,D);if(!D.solved)D.fb=null;met();return render()}
+  if(d.key){if(D.solved)return;const k=d.key;if(k==='⌫')D.val=D.val.slice(0,-1);else if(k==='−')D.val=D.val[0]==='−'?D.val.slice(1):'−'+D.val;else if(k===','){if(!D.val.includes(','))D.val=(D.val||'0')+','}else if(D.val.length<7)D.val=(D.val==='0'?'':D.val)+k;D.fb=null;return render()}
+  if(d.word!=null){const g=D.gaps.indexOf(null);if(g>=0){D.gaps[g]=+d.word;D.fb=null;render()}return}
+  if(d.gap!=null){if(!D.solved){D.gaps[+d.gap]=null;D.wr=D.wr.filter(i=>i!==+d.gap);D.fb=null;render()}return}
+  switch(d.act){
+   case'home':return home();case'again':S.done[S.st]=[];save();return start(S.st,0);
+   case'hint':D.hint++;D.fb=null;return render();case'check':return check();
+   case'next':if(S.i+1<ST[S.st].a.length)return start(S.st,S.i+1);S.v='end';hush();return render();
+   case'words':over.innerHTML=`<div class="dim"><div class="sheet" role="dialog" aria-label="Wörter"><div class="grab"></div><header><b>Wörter</b><button id="zu">Fertig</button></header><dl>${ST[S.st].w.map(w=>`<dt>${md(w[0])}</dt><dd>${md(w[1])}</dd>`).join('')}</dl></div></div>`;return $('#zu').focus();
+   case'say':try{hush();const u=new SpeechSynthesisUtterance(plain([a.t,typeof a.x==='function'?a.x(X,D):a.x,D.ph!=='try'&&a.q||'',D.hint?a.h.slice(0,D.hint).join(' '):'',D.fb?D.fb.m:''].filter(Boolean).join('. ')));u.lang='de-DE';u.rate=.95;speechSynthesis.speak(u)}catch(e){}
+  }});
+over.addEventListener('click',e=>{if(e.target.id==='zu'||e.target.className==='dim')over.innerHTML=''});
+addEventListener('keydown',e=>{if(e.key==='Escape')over.innerHTML='';if(S.v==='task'&&Q().num&&!D.solved&&D.ph==='ask'&&!e.metaKey&&!e.ctrlKey){const k={Backspace:'⌫','.':',','-':'−'}[e.key]||e.key;const b=[...document.querySelectorAll('[data-key]')].find(b=>b.dataset.key===k);if(b){e.preventDefault();b.click()}}});
+app.addEventListener('input',e=>{const k=e.target.dataset?.k;if(!k)return;const r=e.target;X[k]=+r.value;r.style.setProperty('--p',(r.value-r.min)/(r.max-r.min)*100+'%');Q().on?.(X,k);draw()});
+app.addEventListener('change',e=>{if(e.target.dataset?.k){if(met()||(D.fb&&!D.solved&&!(D.fb=null)))render()}});
+
+/* Finger */
+let P=null;
+const pt=(el,e)=>{const m=el.getScreenCTM();return[(e.clientX-m.e)/m.a,(e.clientY-m.f)/m.d]};
+app.addEventListener('pointerdown',e=>{if(S.v!=='task'||P)return;
+  const c=e.target.closest('.kc');if(c){if(D.solved)return;P={c:+c.dataset.c,el:c,id:e.pointerId,s:[e.clientX,e.clientY],mv:0};try{c.setPointerCapture(e.pointerId)}catch(x){}return}
+  const z=e.target.closest('.zone');if(z&&D.cs!=null)return put(D.cs,+z.dataset.z);
+  const el=e.target.closest('#pic');if(!el||D.ph==='guess')return;e.preventDefault();const t=e.target.closest('[data-pick],[data-t],[data-d]'),q=pt(el,e);
+  P={el,id:e.pointerId,t:t?{...t.dataset}:{},s:q,l:q,mv:0};try{el.setPointerCapture(e.pointerId)}catch(x){}});
+const zoneAt=e=>document.elementsFromPoint(e.clientX,e.clientY).map(x=>x.closest?.('[data-z]')).find(Boolean);
+app.addEventListener('pointermove',e=>{if(!P||e.pointerId!==P.id)return;const a=Q();
+  if(P.c!=null){const x=e.clientX-P.s[0],y=e.clientY-P.s[1];P.mv=Math.max(P.mv,Math.hypot(x,y));if(P.mv<8)return;P.el.classList.add('mv');P.el.style.transform=`translate(${x}px,${y}px) scale(1.05)`;document.querySelectorAll('.zone').forEach(z=>z.classList.toggle('over',z===zoneAt(e)));P.el.closest('.zone')&&(P.el.closest('.zone').style.overflow='visible');return}
+  const q=pt(P.el,e);P.mv=Math.max(P.mv,Math.hypot(q[0]-P.s[0],q[1]-P.s[1]));if(P.mv<5)return;
+  if(a.drag&&(P.t.d!=null||a.any)&&!D.solved){a.drag(X,q,P.t.d,[q[0]-P.l[0],q[1]-P.l[1]]);if(D.fb){D.fb=null;P.dirty=1}draw()}P.l=q});
+const up=e=>{if(!P||e.pointerId!==P.id)return;const p=P;P=null;const a=Q(),tap=e.type==='pointerup';
+  if(p.c!=null){if(p.mv>=8){const z=tap&&zoneAt(e);return put(p.c,z?+z.dataset.z:D.pl[p.c])}
+    if(!tap)return;if(a.order){if(D.pl[p.c]>=0)return put(p.c,-1);const f=a.zones.findIndex((_,k)=>!D.pl.includes(k));return put(p.c,f)}
+    D.cs=D.cs===p.c?null:p.c;return render()}
+  if(p.mv<8&&tap){if(p.t.pick!=null&&(a.seg||a.o)&&D.ph==='ask')return pick(+p.t.pick);
+    if(p.t.t!=null&&a.tap&&!D.solved){a.tap(X,p.t.t,D);D.fb=null;met();return render()}}
+  if(met()||p.dirty||a.drag&&p.mv>=5)render()};
+app.addEventListener('pointerup',up);app.addEventListener('pointercancel',up);
+
+const boot=d=>{if(d&&d.v==='task'&&ST[d.st]?.a[d.i])start(d.st,d.i);else home()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({v:S.v,st:S.st,i:S.i}));hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script>
+</body>
+</html>

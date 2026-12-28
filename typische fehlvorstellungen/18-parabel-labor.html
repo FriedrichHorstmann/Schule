@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Parabel-Labor</title>
+<meta name="claude:search" content="Lern-App für das iPad im Mathematikunterricht, Klasse 9. Lernende verschieben und strecken Parabeln, achten auf die Skalierung der Achsen und ordnen Graph und Term zu. Aussehen wie eine iOS-App, mit drei Stufen.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Parabel-Labor">
+<style>
+:root{color-scheme:light;--bg:#f2f2f7;--card:#fff;--ink:#111114;--ink2:#5f5f68;--line:#d9d9e0;--fill:#e9e9ef;--blue:#0067d6;--blueT:#e3effd;--or:#d65a00;--orT:#ffeddd;--ok:#1b7f3b;--okT:#e2f5e7;--bad:#c4231a;--badT:#fdeae8;--bar:rgba(242,242,247,.86);--fig:#dfe4f3;--figL:#46506e;--on:#fff;--sh:0 1px 2px rgba(0,0,0,.05),0 8px 28px rgba(20,20,50,.07);--h:226;--s:34%;--l0:66%;--l1:26%}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#000;--card:#1c1c1e;--ink:#f5f5f7;--ink2:#a9a9b2;--line:#3a3a3e;--fill:#2c2c30;--blue:#4da3ff;--blueT:#10294a;--or:#ff9f45;--orT:#43270c;--ok:#4cd471;--okT:#12331c;--bad:#ff7a70;--badT:#43191a;--bar:rgba(0,0,0,.8);--fig:#2d3550;--figL:#b4bfe0;--on:#08111d;--sh:none;--sel:#5b5b61;--l0:22%;--l1:22%}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#000;--card:#1c1c1e;--ink:#f5f5f7;--ink2:#a9a9b2;--line:#3a3a3e;--fill:#2c2c30;--blue:#4da3ff;--blueT:#10294a;--or:#ff9f45;--orT:#43270c;--ok:#4cd471;--okT:#12331c;--bad:#ff7a70;--badT:#43191a;--bar:rgba(0,0,0,.8);--fig:#2d3550;--figL:#b4bfe0;--on:#08111d;--sh:none;--sel:#5b5b61;--l0:22%;--l1:22%}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.42 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%;overflow-x:hidden}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button:focus-visible,input:focus-visible,svg:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+h1,h2,p{margin:0}
+#app{height:100%}
+.pad{padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}
+/* Start */
+.home{min-height:100%;padding-top:calc(40px + env(safe-area-inset-top,0px));padding-bottom:40px;max-width:1240px;margin:auto;display:flex;flex-direction:column}
+.home h1{font-size:40px;line-height:1.08;font-weight:700;letter-spacing:-.02em}
+.home>p{font-size:20px;color:var(--ink2);margin:8px 0 28px;max-width:36em}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;flex:1;max-height:600px}
+.lvl{background:var(--card);border-radius:26px;box-shadow:var(--sh);text-align:left;overflow:hidden;display:flex;flex-direction:column;transition:transform .2s}
+.lvl:active{transform:scale(.975)}
+.lvl svg{width:100%;flex:1;min-height:180px;background:var(--fig0,var(--blueT))}
+.lvl:nth-child(2) svg{--fig0:var(--orT)}.lvl:nth-child(3) svg{--fig0:var(--okT)}
+.lvl div{padding:18px 20px 20px;min-height:224px}.lvl .prog{min-height:0}
+.lvl b{display:block;font-size:22px;line-height:1.2;letter-spacing:-.01em}
+.lvl span{color:var(--ink2);display:block;margin-top:4px}
+.prog{height:6px;border-radius:3px;background:var(--fill);margin-top:14px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--ok);border-radius:3px}
+/* Aufgabe */
+.task{height:100%;display:flex;flex-direction:column}
+nav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding-top:calc(6px + env(safe-area-inset-top,0px));padding-bottom:6px;background:var(--bar);flex:none}
+nav button{min-height:44px;color:var(--blue);display:inline-flex;align-items:center;gap:4px;justify-self:start}
+nav .r{justify-self:end;display:flex;gap:18px}
+nav strong{font-weight:600}
+nav svg,.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.dots{display:flex;gap:6px;padding-top:4px;padding-bottom:12px;flex:none}
+.dots button{flex:1;height:28px;display:flex;align-items:center}
+.dots i{display:block;width:100%;height:5px;border-radius:3px;background:var(--fill)}
+.dots .d i{background:var(--ok)}.dots .c i{background:var(--blue)}
+.split{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(330px,1fr);gap:20px;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+.stage{background:var(--card);border-radius:26px;box-shadow:var(--sh);position:relative;overflow:hidden;min-height:0}
+.stage>svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;-webkit-user-select:none;user-select:none}
+.tip{position:absolute;left:18px;bottom:14px;color:var(--ink2);font-size:15px;pointer-events:none}
+.geo{position:absolute;right:14px;top:14px;min-height:44px;border-radius:22px;padding:0 16px;background:var(--fill);font-weight:500;font-size:16px}
+.geo[aria-pressed=true]{background:var(--blue);color:var(--on)}
+.panel{display:flex;flex-direction:column;gap:14px;min-height:0}
+.scroll{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:14px;-webkit-overflow-scrolling:touch}
+.panel h2{font-size:26px;line-height:1.15;font-weight:700;letter-spacing:-.015em;margin-bottom:6px}
+.list{background:var(--card);border-radius:18px;box-shadow:var(--sh);overflow:hidden;flex:none}
+.list button{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:10px 16px;text-align:left}
+.list button+button{border-top:1px solid var(--line)}
+.list button span{flex:1}
+.list .o{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center}
+.list .on .o{background:var(--blue);border-color:var(--blue);color:var(--on)}
+.o svg,.big svg{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}.list .o svg{width:15px;height:15px;stroke-width:3.4;opacity:0}.list .on .o svg{opacity:1}
+.seg{display:flex;background:var(--fill);border-radius:14px;padding:3px;flex:none}
+.seg button{flex:1;min-height:44px;border-radius:11px;font-weight:600}
+.seg .on{background:var(--sel,var(--card));box-shadow:0 1px 5px rgba(0,0,0,.16);color:var(--or)}
+.box{border-radius:18px;padding:14px 16px;flex:none}
+.box b{display:block}
+.good{background:var(--okT)}.good b{color:var(--ok)}
+.bad{background:var(--badT)}.bad b{color:var(--bad)}
+.hint{background:var(--orT)}.hint b{color:var(--or)}
+.go{min-height:52px;border-radius:26px;background:var(--blue);color:var(--on);font-weight:600;font-size:18px;flex:1;transition:transform .15s}
+.go:active{transform:scale(.97)}.go:disabled{background:var(--fill);color:var(--ink2);cursor:default}
+.go.next{background:var(--ok)}
+.sec{min-height:52px;border-radius:26px;padding:0 22px;background:var(--fill);color:var(--blue);font-weight:600}
+.sec:disabled{color:var(--ink2)}
+.row{display:flex;gap:10px;flex:none}
+.sl{background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:14px 18px 10px;flex:none}
+.sl div{display:flex;justify-content:space-between;color:var(--ink2);font-size:15px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:none;margin:0;display:block}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(var(--blue),var(--blue)) 0/var(--p,0%) 100% no-repeat,var(--fill)}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--fill)}
+input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:var(--blue)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-12px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3),0 4px 12px rgba(0,0,0,.16)}
+input[type=range]::-moz-range-thumb{width:30px;height:30px;border:0;border-radius:50%;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.35)}
+.satz{background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:18px;font-size:20px;line-height:2.25;flex:none}
+.gap{display:inline-block;min-width:104px;min-height:44px;line-height:1.3;padding:8px 14px;border-radius:12px;background:var(--fill);color:var(--ink2);font-weight:600;vertical-align:middle;text-align:center}
+.gap.f{background:var(--blueT);color:var(--blue)}.gap.x{background:var(--badT);color:var(--bad)}
+.chips{display:flex;flex-wrap:wrap;gap:10px;flex:none}
+.chips button{min-height:46px;padding:0 18px;border-radius:23px;background:var(--card);box-shadow:var(--sh);font-weight:600}
+.chips button:disabled{opacity:.35;box-shadow:none}
+.end{margin:auto;max-width:620px;text-align:center;padding:24px}
+.end .big{width:84px;height:84px;border-radius:50%;background:var(--ok);color:var(--on);display:grid;place-items:center;margin:0 auto 20px}
+.end .big svg{width:46px;height:46px;stroke-width:3}
+.end h1{font-size:34px;letter-spacing:-.02em;line-height:1.1}
+.end .satz{text-align:left;line-height:1.5;margin:24px 0;font-size:18px}
+.end ul{margin:10px 0 0;padding-left:20px}
+.dim{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;justify-content:center;z-index:9}
+.sheet{background:var(--bg);width:min(620px,100%);max-height:86%;overflow:auto;border-radius:26px 26px 0 0;padding:10px 22px calc(26px + env(safe-area-inset-bottom,0px));animation:up .32s cubic-bezier(.2,.9,.3,1)}
+.sheet .grab{width:38px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 6px}
+.sheet header{display:flex;justify-content:space-between;align-items:center;min-height:48px}
+.sheet header b{font-size:22px}.sheet header button{color:var(--blue);font-weight:600;min-height:44px;padding-left:20px}
+.sheet dl{margin:8px 0 0;background:var(--card);border-radius:18px;padding:4px 18px}
+.sheet dt{font-weight:600;padding-top:12px}.sheet dd{margin:0;padding-bottom:12px;color:var(--ink2)}.sheet dd+dt{border-top:1px solid var(--line)}
+@keyframes up{from{transform:translateY(100%)}}
+@media(max-width:900px){
+ .cards{grid-template-columns:1fr;max-height:none}.lvl{flex-direction:row;min-height:190px;align-items:center}.lvl svg{flex:0 0 42%;align-self:stretch;height:auto}.lvl div{flex:1;min-height:0}.lvl .prog{flex:none}
+ .split{grid-template-columns:1fr;grid-template-rows:minmax(0,1.12fr) minmax(0,1fr)}}
+@media(max-width:560px){body{font-size:16px}.pad{padding-left:16px;padding-right:16px}.home h1{font-size:32px}.lvl{min-height:140px}.lvl svg{min-height:140px;flex-basis:36%}.lvl b{font-size:19px}.task{height:auto;min-height:100%}.split{display:flex;flex-direction:column}.stage{height:44vh;flex:none}.scroll{overflow:visible}nav span.t{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* Zeichnung */
+svg text{font:600 19px -apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",sans-serif;fill:var(--ink);text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:var(--card);stroke-width:5px;stroke-linejoin:round}
+.lvl svg text{display:none}
+.bs{stroke:var(--blue);stroke-width:6;stroke-linecap:round}.ht{stroke:var(--or);stroke-width:5.5;stroke-linecap:round}
+.cd{stroke:var(--ink);stroke-width:4;stroke-linecap:round}
+.ed{stroke:var(--figL);stroke-width:2.6;stroke-linecap:round}.hid{stroke-dasharray:3 8;opacity:.65}
+.ra{fill:none;stroke:var(--or);stroke-width:2.6}
+.ext{stroke:var(--blue);stroke-width:2.6;stroke-dasharray:9 8}
+.hit{stroke:transparent;stroke-width:34;stroke-linecap:round;cursor:pointer}
+text.bl{fill:var(--blue)}text.or{fill:var(--or)}
+.old{stroke:var(--bad);stroke-width:7;stroke-dasharray:12 9}
+.kn{fill:var(--card);stroke:var(--or);stroke-width:4}
+/* Kern: Zusätze */
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.08;margin:0 .14em;font-size:.86em;font-weight:600}
+.fr i{font-style:normal;padding:1px .22em}.fr i:first-child{border-bottom:2px solid currentColor}
+.cards.n2{grid-template-columns:repeat(2,1fr)}.cards.n4{grid-template-columns:repeat(4,1fr)}
+.lvl:nth-child(4) svg{--fig0:var(--badT)}
+.q{font-weight:600}
+.board{position:absolute;inset:0;padding:18px;display:flex;flex-direction:column;gap:14px;touch-action:none}
+.zones{flex:1.7;min-height:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:12px}
+.zone{border-radius:18px;background:var(--bg);padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;border:2px solid transparent;overflow:hidden}
+.zone>b{font-size:16px;line-height:1.2;min-height:2.4em;display:grid;place-items:center}
+.zone.over,.board.sel .zone{border-color:var(--blue)}
+.in{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-content:flex-start;width:100%}
+.pile{flex:1;min-height:96px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-content:center;border-top:1px solid var(--line);padding-top:12px}
+.kc{background:var(--card);border-radius:14px;padding:8px 14px;min-height:54px;min-width:64px;font-size:18px;font-weight:600;line-height:1.25;box-shadow:0 0 0 1.5px var(--line),0 3px 10px rgba(20,20,50,.08);touch-action:none;display:inline-grid;place-items:center;max-width:100%}
+.kc .fr{font-size:1.12em}.kc small{font-weight:400;font-size:15px;color:var(--ink2);display:block}
+.kc.s{box-shadow:0 0 0 3px var(--blue)}.kc.w{background:var(--badT);box-shadow:0 0 0 2px var(--bad)}.kc.g{background:var(--okT);box-shadow:0 0 0 2px var(--ok)}
+.kc.mv{position:relative;z-index:5;pointer-events:none;box-shadow:0 12px 30px rgba(0,0,0,.25)}
+.wide .kc{width:100%;justify-items:start;text-align:left;font-size:16px;font-weight:500;padding:9px 12px;min-height:46px}
+.wide .in{flex-direction:column;flex-wrap:nowrap}.wide .pile{align-content:flex-start;overflow:auto}.wide .pile .kc{width:calc(50% - 6px)}.wide .zones{flex:1.5}
+.ord .zone{justify-content:center;padding:6px 4px}.ord .zones{flex:1;gap:8px;align-items:stretch}.ord .in{align-content:center;flex:1;align-items:center}.ord .zone>b{min-height:0;color:var(--ink2);font-size:14px;font-weight:500}
+.ord .kc{padding:8px 8px;min-width:56px}
+.num{background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:12px;flex:none}
+.num output{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;font-size:28px;font-weight:600;border-radius:12px;background:var(--bg);margin-bottom:10px}
+.num output i{font-style:normal;min-width:2.2em;text-align:center;color:var(--blue)}.num output i:empty::before{content:"?";color:var(--ink2)}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.keys button{min-height:46px;border-radius:12px;background:var(--fill);font-size:21px;font-weight:500}.keys button:active{background:var(--blueT)}
+.stp{background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:8px 12px 8px 18px;display:flex;align-items:center;gap:12px;flex:none}
+.stp span{flex:1}.stp b{min-width:2.4em;text-align:center;font-size:21px}
+.stp div{display:flex;background:var(--fill);border-radius:12px;overflow:hidden}.stp button{width:54px;min-height:46px;font-size:26px;line-height:1;font-weight:500}.stp button+button{border-left:1px solid var(--line)}.stp button:disabled{color:var(--ink2);opacity:.4}
+.sl p{display:flex;justify-content:space-between;font-weight:600}
+@media(max-width:900px){.cards.n2,.cards.n4{grid-template-columns:1fr}.cards.n4 .lvl{min-height:160px}.split.bd{grid-template-rows:minmax(0,1.75fr) minmax(0,1fr)}}
+@media(max-width:560px){.stage{height:56vh}.wide .pile .kc{width:100%}.kc{font-size:15px;padding:6px 9px;min-width:44px}}
+.nb{white-space:nowrap}.fin .pile,.leer .pile{flex:0 0 auto;min-height:0;border:0;padding:0}.kc>span{display:block}
+.bts{display:flex;gap:10px;flex-wrap:wrap}.bts button{flex:1;min-height:48px;padding:10px 14px;border-radius:14px;background:var(--blueT);color:var(--blue);font-weight:600;font-size:17px}.bts button:active{opacity:.6}
+/* Zeichnungen */
+.tl{fill:var(--card);stroke:var(--figL);stroke-width:2.4}.tf{fill:var(--blue);fill-opacity:.78;stroke:var(--figL);stroke-width:2.4}.tr{fill:var(--or);fill-opacity:.3;stroke:var(--figL);stroke-width:2.4}
+.ax{stroke:var(--ink);stroke-width:3;stroke-linecap:round}.gr{stroke:var(--line);stroke-width:1.5}
+text.sm{font-size:16px;font-weight:500}text.big{font-size:30px}text.mut{fill:var(--ink2)}text.gn{fill:var(--ok)}text.rd{fill:var(--bad)}text.l{text-anchor:start}text.r{text-anchor:end}text.nk{stroke:none}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="over"></div>
+<script>
+{
+'use strict';
+/* Zusätzliche Zeichenhilfen. Eine App bekommt sie, wenn in app.js die Zeile „// hilfen“ steht. */
+const gz=n=>String(n).replace('-','−').replace(/^(\D?)(\d{5,})$/,(m,a,b)=>a+b.replace(/\B(?=(\d{3})+(?!\d))/g,'\u00a0'));
+/* merkt sich in X.z, welche Werte schon eingestellt wurden */
+const seen=(k,...v)=>(X,j)=>{if(j===k&&(!v.length||v.includes(X[k])))X.z=[...new Set([...X.z,X[k]])]};
+/* Zahlenstrahl von a bis b, Strich alle st, beschriftet alle g Striche; f = Beschriftung */
+const strahl=(y,a,b,st,o={})=>{const X=v=>-225+(v-a)/(b-a)*450,n=Math.round((b-a)/st),f=o.f||(v=>de(v,4));return{X,s:ln(-242,y,242,y,'ax')+rng(n+1).map(i=>{const v=a+i*st,g=i%(o.g||1)===0;return ln(X(v),y-(g?13:7),X(v),y+(g?13:7),'','stroke="var(--ink)" stroke-width="'+(g?2.5:1.2)+'"')+(g?tx(X(v),y+32,f(Math.round(v*1e6)/1e6),o.c||'sm'):'')}).join('')}};
+/* Sprungbogen auf dem Zahlenstrahl */
+const bogen=(x1,x2,y,t,c='or',h=0)=>{const H=h||Math.min(70,22+Math.abs(x2-x1)*.35),m=(x1+x2)/2,s=Math.sign(x2-x1)||1,g=Math.sign(H);return`<path d="M${n1(x1)},${y}Q${n1(m)},${y-2*H} ${n1(x2)},${y}" fill="none" stroke="var(--${c==='bl'?'blue':c==='gn'?'ok':'or'})" stroke-width="4"/>`+pl([[x2-s*13,y-g*13],[x2,y],[x2+s*2,y-g*17]],'',`stroke="var(--${c==='bl'?'blue':c==='gn'?'ok':'or'})" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"`)+(t?tx(m,y-H-18,t,c):'')};
+const tab=(x,y,w,r1,r2,rows,o={})=>{const h=o.h||44,n=rows.length;let s=rc(x,y,w,h*(n+1),'tl','rx="10"')+ln(x,y+h,x+w,y+h,'ed')+ln(x+w/2,y,x+w/2,y+h*(n+1),'ed')+tx(x+w/4,y+h/2,r1,'sm nk')+tx(x+w*3/4,y+h/2,r2,'sm nk');rows.forEach((r,i)=>s+=tx(x+w/4,y+h*(i+1.5),r[0],(r[2]||'')+' nk')+tx(x+w*3/4,y+h*(i+1.5),r[1],(r[2]||'')+' nk'));return s};
+/* Stellentafel: K = Spaltennamen, zs = Zeilen aus Zeichenlisten; k = Komma nach Spalte k */
+const tafel=(K,zs,o={})=>{const n=K.length,w=o.w||Math.min(92,470/n),x=-n*w/2+(o.x||0),h=o.h||56,y=o.y??-h*(zs.length+1)/2;return rc(x,y,n*w,h*(zs.length+1),'tl','rx="12"')+K.map((k,i)=>tx(x+(i+.5)*w,y+h/2,k,'sm mut nk')+(i?ln(x+i*w,y,x+i*w,y+h*(zs.length+1),o.k===i?'ax':'ed'):'')).join('')+ln(x,y+h,x+n*w,y+h,'ed')+zs.map((z,j)=>[...z].map((c,i)=>tx(x+(i+.5)*w,y+h*(j+1.5),c,'big nk '+(o.c?.[j]||''))).join('')).join('')};
+/* Einsetzprobe: oben der Term, darunter Vorschläge mit ihrem Wert */
+const probe=(X,D,x,t,cs,o={})=>{const v=t[1](x),z=D.ph!=='guess'||o.z,y0=-150,F=o.f||(w=>de(w)),R=(y,l,w,c)=>rc(-235,y,470,58,'',`rx="14" ${c}`)+tx(-215,y+30,l,'l nk')+(z?tx(150,y+30,F(w),'r nk'):'');return tx(0,-200,z?(o.t||`x = ${de(x)} einsetzen`):'','bl')+R(y0,t[0],v,'fill="var(--blue)" fill-opacity=".28"')+cs.map((c,i)=>{const w=c[1](x),g=Math.abs(w-v)<1e-9;return R(y0+92+i*72,c[0],w,`fill="transparent" stroke="var(--${z?g?'ok':'bad':'line'})" stroke-width="${z?3:1.5}"`)+(z?tx(222,y0+122+i*72,g?'gleich':'anders','sm r '+(g?'gn':'rd')):'')}).join('')};
+/* Koordinatensystem mit negativen Werten: a..b waagerecht, c..d senkrecht */
+const ks=(a,b,c,d,o={})=>{const W=o.w||440,H=o.h||390,ox=o.x??-W/2,oy=o.y??H/2-5,sx=o.sx||1,sy=o.sy||1,X=v=>ox+(v-a)/(b-a)*W,Y=v=>oy-(v-c)/(d-c)*H;let s='';for(let v=Math.ceil(a/sx)*sx;v<=b+1e-9;v+=sx)s+=ln(X(v),Y(c),X(v),Y(d),'gr')+(Math.abs(v)>1e-9&&!o.nl?tx(X(v),Y(clamp(0,c,d))+17,de(v),'sm mut'):'');for(let v=Math.ceil(c/sy)*sy;v<=d+1e-9;v+=sy)s+=ln(X(a),Y(v),X(b),Y(v),'gr')+(Math.abs(v)>1e-9&&!o.nl?tx(X(clamp(0,a,b))-9,Y(v),de(v),'sm mut r'):'');const Z=clamp(0,a,b),U=clamp(0,c,d);s+=ln(X(a),Y(U),X(b),Y(U),U?'ed':'ax')+ln(X(Z),Y(c),X(Z),Y(d),Z?'ed':'ax')+(o.xl?tx(X(b),Y(U)-16,o.xl,'sm r'):'')+(o.yl?tx(X(Z)+10,Y(d)+4,o.yl,'sm l'):'');
+  return{s,X,Y,f:(g,k='bs',x='',p=a,q=b)=>{const T=[[]];rng(161).forEach(i=>{const u=p+(q-p)*i/160,v=g(u);if(v>=c-.02*(d-c)&&v<=d+.02*(d-c))T[T.length-1].push([X(u),Y(v)]);else if(T[T.length-1].length)T.push([])});return T.filter(t=>t.length>1).map(t=>pl(t,k,x)).join('')},p:(u,v,k='kn',r=8)=>ci(X(u),Y(v),r,k)}};
+/* Auswahlkarten im Bild: ks = Liste [x,y,w,h,Inhalt] */
+const wahl=(D,L)=>L.map(([x,y,w,h,s,bx,by],i)=>`<g data-pick="${i}" style="cursor:pointer">${rc(x,y,w,h,'',`rx="16" fill="transparent" stroke="var(--${D.sel===i?'or':'line'})" stroke-width="${D.sel===i?4:1.5}"`)}${s}</g>`+bdg(bx??x+22,by??y+22,i+1,D.sel===i,i)).join('');
+const wuerfel=(x,y,a,b,c,s,o={})=>{/* a breit, b hoch, c tief */const t=s*.42;let q='';const f=(p,k,z='')=>`<polygon points="${p.map(p=>n1(p[0])+','+n1(p[1])).join(' ')}" fill="${z||`hsl(var(--h) var(--s) calc(var(--l0) + ${k}*var(--l1)))`}" stroke="var(--figL)" stroke-width="${o.sw||1.8}"/>`,F=(i,j,k)=>o.f?o.f(i,j,k):'';for(let i=0;i<a;i++)for(let j=0;j<b;j++){const u=x+i*s,v=y-j*s;q+=f([[u,v],[u+s,v],[u+s,v-s],[u,v-s]],.75,F(i,j,0))}for(let i=0;i<a;i++)for(let k=0;k<c;k++){const u=x+i*s+k*t,v=y-b*s-k*t;q+=f([[u,v],[u+s,v],[u+s+t,v-t],[u+t,v-t]],1,F(i,b-1,k))}for(let j=0;j<b;j++)for(let k=0;k<c;k++){const u=x+a*s+k*t,v=y-j*s-k*t;q+=f([[u,v],[u+t,v-t],[u+t,v-t-s],[u,v-s]],.35,F(a-1,j,k))}return q};
+const kach=(x,y,n,t,c,w=46)=>rng(n).map(i=>rc(x+i*(w+6),y,w,w,c,'rx="10"')+tx(x+i*(w+6)+w/2,y+w/2+1,t,'nk')).join('');
+const punkte=(x,y,r,n,c,s=30)=>rng(r).map(j=>rng(n).map(i=>ci(x+i*s,y+j*s,s*.36,'',`fill="var(--${typeof c==='function'?c(i,j):c})"`)).join('')).join('');
+const gleis=(L,y,h=52)=>L.map((t,i)=>tx(0,y+i*h,t[0],'big '+(t[1]||''))).join('');
+/* Streifen mit n Teilen, k davon gefärbt */
+const streif=(x,y,w,h,n,k,c='tf')=>rc(x,y,w,h,'tl')+rng(k).map(i=>rc(x+i*w/n,y,w/n,h,c)).join('')+rng(n-1).map(i=>ln(x+(i+1)*w/n,y,x+(i+1)*w/n,y+h,'ed')).join('')+rc(x,y,w,h,'','fill="none" stroke="var(--figL)" stroke-width="2.4"');
+/* antippbare Zeilen, L = Texte oder SVG-Funktionen (y) */
+const zeilen=(L,D,o={})=>{const h=o.h||62,y0=o.y??-150;return L.map((t,i)=>`<g data-pick="${i}" style="cursor:pointer">${rc(-215,y0+i*(h+16),430,h,'',`rx="16" fill="transparent" stroke="var(--${D.sel===i?'or':'line'})" stroke-width="${D.sel===i?4:1.5}"`)}${typeof t==='function'?t(y0+i*(h+16)+h/2):tx(0,y0+i*(h+16)+h/2,t,'big nk')}</g>`).join('')};
+/* Plus- und Minusplättchen */
+const chip=(x,y,s,o='')=>`<g ${o}>${ci(x,y,20,'',`fill="var(--${s>0?'blue':'or'})"`)}${ln(x-9,y,x+9,y,'','stroke="var(--on)" stroke-width="4" stroke-linecap="round"')}${s>0?ln(x,y-9,x,y+9,'','stroke="var(--on)" stroke-width="4" stroke-linecap="round"'):''}</g>`;
+/* kleines Bild für Sortierkarten; f liefert SVG-Inhalt im Feld -60..60 mal -46..46 */
+const bild=(f,t,w=104,h=80)=>({h:()=>`<svg viewBox="-60 -46 120 92" width="${w}" height="${h}" role="img" aria-label="${t}">${typeof f==='function'?f():f}</svg>`,t});
+/* Punkte drehen um (cx,cy), Winkel in Grad gegen den Uhrzeiger */
+const dreh=(P,w,cx=0,cy=0)=>{const a=-w*Math.PI/180;return P.map(([x,y])=>[cx+(x-cx)*Math.cos(a)-(y-cy)*Math.sin(a),cy+(x-cx)*Math.sin(a)+(y-cy)*Math.cos(a)])};
+const pol=(r,w,cx=0,cy=0)=>[cx+r*Math.cos(w*Math.PI/180),cy-r*Math.sin(w*Math.PI/180)];
+/* Winkelfeld: Scheitel, Anfangswinkel a, Weite w, Radius r */
+const sek=(x,y,a,w,r,c='blue',o=.3)=>{const p=pol(r,a,x,y),q=pol(r,a+w,x,y);return`<path d="M${n1(x)},${n1(y)}L${n1(p[0])},${n1(p[1])}A${r},${r} 0 ${w>180?1:0} 0 ${n1(q[0])},${n1(q[1])}Z" fill="var(--${c})" fill-opacity="${o}"/>`};
+const winkel=(x,y,a,w,l1,l2=l1,o={})=>sek(x,y,a,w,o.r||Math.min(l1,l2)*.45,o.c)+ln(x,y,...pol(l1,a,x,y),'','stroke="var(--figL)" stroke-width="4" stroke-linecap="round"')+ln(x,y,...pol(l2,a+w,x,y),'','stroke="var(--figL)" stroke-width="4" stroke-linecap="round"')+ci(x,y,5,'','fill="var(--figL)"');
+/* Zeichen für den rechten Winkel im Punkt b zwischen a und c */
+const rwz=(a,b,c,s=18)=>{const u=(p)=>{const l=Math.hypot(p[0]-b[0],p[1]-b[1]);return[(p[0]-b[0])/l*s,(p[1]-b[1])/l*s]},p=u(a),q=u(c);return pl([[b[0]+p[0],b[1]+p[1]],[b[0]+p[0]+q[0],b[1]+p[1]+q[1]],[b[0]+q[0],b[1]+q[1]]],'ht','style="stroke-width:3"')};
+const abst=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
+// titel: Parabel-Labor
+// suche: Lern-App für das iPad im Mathematikunterricht, Klasse 9. Lernende verschieben und strecken Parabeln, achten auf die Skalierung der Achsen und ordnen Graph und Term zu. Aussehen wie eine iOS-App, mit drei Stufen.
+// hilfen
+const kl=d=>d===0?'x²':`(x ${d<0?'−':'+'} ${de(Math.abs(d))})²`,plus=e=>e?(e<0?' − ':' + ')+de(Math.abs(e)):'';
+/* vier kleine Graphen zum Antippen */
+const vier=(D,F,a,b,c,d,o={})=>F.map((f,i)=>{const x=i%2?8:-238,y=i<2?-222:4,g=ks(a,b,c,d,{x:x+12,y:y+202,w:206,h:186,nl:1,...o});return`<g data-pick="${i}" style="cursor:pointer">${rc(x,y,230,214,'',`rx="18" fill="transparent" stroke="var(--${D.sel===i?'or':'line'})" stroke-width="${D.sel===i?4:1.5}"`)}${g.s}${g.f(f,'bs')}</g>`+bdg(x+24,y+24,'ABCD'[i],D.sel===i,i)}).join('');
+
+const APP={key:'18-parabel',title:'Parabel-Labor',sub:'Verschiebe, strecke und vergleiche. Achte dabei auf die Achsen.',stages:[
+{t:'Verschieben',s:'Klasse 9, Einstieg',d:'Warum geht (x + 2)² nach links? Die Tabelle erklärt es.',
+ thumb:()=>{const G=ks(-5,5,-1,8,{w:340,h:220,nl:1});return G.s+G.f(x=>x*x,'ext')+G.f(x=>(x+2.500)**2,'bs')},
+ w:[['Normalparabel','Der Graph von y = x².'],['Scheitelpunkt','Der tiefste oder höchste Punkt einer Parabel.'],['Scheitelform','y = (x − d)² + e. Der Scheitelpunkt ist (d | e).']],
+ e:['(x + 2)² ist 0, wenn x = …','Die Parabel geht nach links, weil …','Der Scheitelpunkt liegt bei …'],
+ a:[
+ {t:'Wohin geht (x + 2)²?',x:'Vergleiche y = x² und y = (x + 2)².',X:{d:0},guess:1,q:'Wie verändert sich die Parabel?',o:[['Sie geht 2 nach rechts, wegen + 2','Setze x = 2 ein: (2 + 2)² = 16. Dort ist die Parabel nicht am tiefsten Punkt.'],['Sie geht 2 nach links'],['Sie geht 2 nach oben','Das wäre x² + 2. Hier steht die 2 in der Klammer.']],r:1,sl:[{k:'d',min:-3,max:3,n:'Zahl in der Klammer',f:d=>d>0?'+ '+d:de(d),l:'−3',r:'+3'}],goal:X=>X.d===2?1:.4,tip:'Stelle + 2 ein',
+  pic:(X,D)=>{const G=ks(-5,5,-1,9,{sx:1,sy:2,h:290,y:85}),d=D.ph==='guess'?0:X.d,L=rng(5).map(i=>i-4);return G.s+G.f(x=>x*x,'ext')+(D.ph==='guess'?'':G.f(x=>(x+d)**2,'bs')+G.p(-d,0)+[['x',x=>de(x)],[d<0?'x − '+-d:'x + '+d,x=>de(x+d)],['y',x=>de((x+d)**2)]].map(([t,f],j)=>tx(-190,122+j*34,t,'sm'+(j===2?' bl':''))+rng(7).map(i=>tx(-110+i*52,122+j*34,f(i-3),'sm '+(i-3===-d?'or':''))).join('')).join('')+ln(-235,138,235,138,'gr')+ln(-140,108,-140,204,'gr'))},good:'(x + 2)² wird 0, wenn x = −2 ist. Dort liegt der tiefste Punkt, also links.',cmp:'wird 0',h:['Bei welchem x steht in der Klammer 0?']},
+ {t:'Wo ist der tiefste Punkt?',x:'Betrachte y = (x + 3)².',X:{},pic:(X,D)=>tafel(['x','−5','−4','−3','−2','−1'],[['x + 3','−2','−1','0','1','2'],['y',...(D.hint||D.solved?['4','1','0','1','4']:['','','','',''])]],{w:84,h:56,c:['','bl']}),q:'Für welches x ist y = 0?',num:{a:-3,neg:1,pre:'x = ',err:v=>v===3?'(3 + 3)² = 36. Gesucht ist das x, bei dem die Klammer 0 wird.':v===0?'(0 + 3)² = 9.':v===9?'Gesucht ist x, nicht y.':'Löse x + 3 = 0.'},good:'−3 + 3 = 0. Der Scheitelpunkt ist (−3 | 0).',cmp:'Klammer',h:['In der Tabelle steht jetzt auch y.']},
+ {t:'Verschiebe zum Ziel',x:'Der Scheitelpunkt soll auf dem orangen Punkt liegen. Stelle y = (x − d)² + e ein.',X:{d:0,e:0},sl:[{k:'d',min:-4,max:4,n:'d',f:v=>de(v),l:'−4',r:'4'},{k:'e',min:-4,max:4,n:'e',f:v=>de(v),l:'−4',r:'4'}],pic:(X,D)=>{const G=ks(-5,6,-5,8,{sx:1,sy:2,h:350,y:135});return G.s+ci(G.X(3),G.Y(-2),13,'','fill="var(--or)"')+G.f(x=>(x-X.d)**2+X.e,'bs')+tx(0,190,`y = ${kl(-X.d)}${plus(X.e)}`,'big bl')},check:X=>X.d===3&&X.e===-2?true:X.d===-3?'Du bist auf der falschen Seite. Schau, wie sich das Vorzeichen in der Klammer ändert.':X.d===3?'Nach rechts stimmt es. Jetzt noch die Höhe.':X.e===-2?'Die Höhe stimmt. Jetzt noch nach links oder rechts.':'Bewege zuerst d, dann e.',good:'y = (x − 3)² − 2 hat den Scheitelpunkt (3 | −2). In der Klammer steht das Minus, obwohl es nach rechts geht.',cmp:'nach rechts',h:['d verschiebt nach links und rechts, e nach oben und unten.']},
+ {t:'Scheitelpunkt ablesen',x:'Betrachte y = (x − 4)² + 1.',X:{},pic:(X,D)=>{const G=ks(-5,8,-2,11,{sx:1,sy:2});return G.s+(D.hint||D.solved?G.f(x=>(x-4)**2+1,'bs'):'')+(D.solved?G.p(4,1):'')},q:'Wo liegt der Scheitelpunkt?',o:[['(−4 | 1)','Setze x = −4 ein: (−8)² + 1 = 65. Das ist nicht der tiefste Punkt.'],['(4 | 1)'],['(1 | 4)','Zuerst kommt x, dann y. Welches x macht die Klammer 0?'],['(4 | −1)','+ 1 schiebt nach oben.']],r:1,good:'Für x = 4 ist die Klammer 0, dann ist y = 1. Der Scheitelpunkt ist (4 | 1).',cmp:'die Klammer 0',h:['Der Graph ist jetzt eingezeichnet.']},
+ {t:'Links oder rechts?',x:'In welche Richtung ist die Parabel verschoben? Achte nur auf links und rechts.',zones:['nach links','nach rechts'],cards:[{t:'(x − 1)²',c:1,m:'Die Klammer ist 0 bei x = 1.'},{t:'(x + 3)² + 2',c:0,m:'Die Klammer ist 0 bei x = −3.'},{t:'(x − 5)² − 1',c:1,m:'Die Klammer ist 0 bei x = 5.'},{t:'(x + 0,5)²',c:0,m:'Die Klammer ist 0 bei x = −0,5.'},{t:'(2 + x)²',c:0,m:'2 + x ist dasselbe wie x + 2.'},{t:'(x − 0,1)² + 7',c:1,m:'Die Klammer ist 0 bei x = 0,1.'}],good:'Frage immer: Für welches x wird die Klammer 0?',cmp:'für welches x',h:['Die Zahl hinter der Klammer schiebt nur nach oben oder unten.']},
+ {t:'Halte die Regel fest',x:'Tippe die passenden Wörter an. Zwei Wörter bleiben übrig.',X:{},pic:()=>{const G=ks(-5,5,-3,9,{sx:1,sy:2});return G.s+G.f(x=>x*x,'ext')+G.f(x=>(x+2)**2-1,'bs')+G.p(-2,-1)},gap:{s:['Der Scheitelpunkt liegt dort, wo die Klammer ',' wird. Bei (x + 2)² ist das bei x = ',', also links. Die Zahl hinter der Klammer schiebt nach oben oder ','.'],a:['0','−2','unten'],c:['2','unten','0','rechts','−2']},good:'Im Bild siehst du y = (x + 2)² − 1.',h:['Lies im Bild den Scheitelpunkt ab.']}]},
+{t:'Strecken und Achsen',s:'Klasse 9, Vertiefung',d:'Was macht der Faktor a? Und was macht nur die Einteilung der Achsen?',
+ thumb:()=>{const G=ks(-4,4,-1,9,{w:320,h:220,nl:1});return G.s+G.f(x=>.4*x*x,'bs')+G.f(x=>2.500*x*x,'ht')},
+ w:[['strecken','Alle y-Werte werden mit derselben Zahl multipliziert.'],['Skalierung','Die Einteilung der Achsen. Sie verändert das Aussehen, aber nicht die Funktion.'],['Symmetrieachse','Die senkrechte Gerade durch den Scheitelpunkt.']],
+ e:['Der Faktor a wirkt auf die …','Die Parabel sieht flacher aus, weil die Achse …','(−2)² ist 4, also liegt der Punkt …'],
+ a:[
+ {t:'Was macht die 2?',x:'Vergleiche y = x² und y = 2x².',X:{n:4},guess:1,q:'Wie sieht y = 2x² aus?',o:[['breiter, denn 2 ist mehr','Vergleiche die Punkte bei x = 1: Aus 1 wird 2. Der Graph geht steiler nach oben.'],['steiler, denn jeder y-Wert wird verdoppelt'],['um 2 nach oben verschoben','Das wäre x² + 2. Der Punkt (0 | 0) bleibt hier liegen.']],r:1,sl:[{k:'n',min:1,max:12,n:'a',f:n=>de(n/4),l:'0,25',r:'3'}],goal:X=>X.n===8?1:.5,tip:'Stelle a = 2 ein',
+  pic:(X,D)=>{const G=ks(-4,4,-1,10,{sx:1,sy:2}),a=D.ph==='guess'?1:X.n/4;return G.s+G.f(x=>x*x,'ext')+(D.ph==='guess'?'':G.f(x=>a*x*x,'bs')+[1,2].map(x=>a*x*x<=10?ln(G.X(x),G.Y(0),G.X(x),G.Y(a*x*x),'ht')+G.p(x,a*x*x)+tx(G.X(x)+14,G.Y(a*x*x)+4,de(a*x*x),'or l'):'').join(''))},good:'a multipliziert die y-Werte: Aus 1 wird 2, aus 4 wird 8. Dadurch steigt die Parabel schneller und wirkt schmaler.',cmp:'jeder y-Wert',h:['Lies die orangen Höhen bei x = 1 und x = 2 ab.']},
+ {t:'Der Punkt bei x = 2',x:'Betrachte y = 0,5x².',X:{},pic:(X,D)=>{const G=ks(-4,4,-1,9,{sx:1,sy:1});return G.s+G.f(x=>x*x,'ext')+G.f(x=>.5*x*x,'bs')+(D.hint||D.solved?G.p(2,4,'kn',7)+ln(G.X(2),G.Y(4),G.X(2),G.Y(2),'ht')+G.p(2,2):'')},q:'Welchen y-Wert hat der Punkt bei x = 2?',num:{a:2,err:v=>v===1?'Du hast 0,5 · 2 gerechnet und das Quadrat vergessen. Oder du hast zuerst multipliziert und dann quadriert. Erst kommt das Quadrat.':v===4?'4 ist der Wert von x². Er wird noch halbiert.':v===4.5?'Der Faktor wird multipliziert, nicht addiert.':'Rechne zuerst 2², dann mal 0,5.'},good:'2² = 4, davon die Hälfte: 2. Die Parabel verläuft flacher als y = x².',cmp:'die Hälfte',h:['Der orange Strich zeigt, wie der y-Wert halbiert wird.']},
+ {t:'Finde a',x:'Die Parabel y = a · x² soll durch den orangen Punkt gehen.',X:{n:4},sl:[{k:'n',min:-8,max:8,n:'a',f:n=>de(n/4),l:'−2',r:'2'}],pic:(X,D)=>{const G=ks(-4,4,-8,8,{sx:1,sy:2});return G.s+ci(G.X(2),G.Y(-2),13,'','fill="var(--or)"')+G.f(x=>X.n/4*x*x,'bs')},check:X=>X.n===-2?true:X.n>0?'Der Punkt liegt unter der x-Achse. Welche Parabeln sind nach unten offen?':X.n===0?'Mit a = 0 bleibt nur eine Gerade übrig.':X.n<-2?'Bei x = 2 ist deine Parabel zu tief.':'Bei x = 2 ist deine Parabel noch zu hoch.',good:'−0,5 · 2² = −2. Ein negatives a öffnet die Parabel nach unten.',cmp:'nach unten',h:['Setze x = 2 ein: a · 4 = −2.']},
+ {t:'Sieht flach aus',x:'Schau genau auf die Zahlen an den Achsen.',X:{},pic:(X,D)=>{const G=ks(-4,4,-5,60,{sx:1,sy:10});return G.s+G.f(x=>x*x,'bs')+(D.hint||D.solved?G.p(3,9)+tx(G.X(3)-24,G.Y(9)-26,'(3 | 9)','or'):'')},q:'Welche Gleichung gehört zu dieser Parabel?',o:[['y = 0,2x²','Dann wäre der Wert bei x = 3 nur 1,8. Lies genau ab: Es ist fast 10.'],['y = x²'],['y = 10x²','Dann wäre der Wert bei x = 2 schon 40.']],r:1,good:'Der Punkt (3 | 9) liegt auf dem Graphen, also y = x². Nur die Einteilung der y-Achse macht sie flach.',cmp:'Einteilung',h:['Lies den Punkt bei x = 3 ab.']},
+ {t:'Welcher Punkt ist falsch?',x:'Jemand hat Punkte für y = x² eingetragen und gerade verbunden.',X:{},tip:'Punkt antippen',seg:[{n:'A',m:'(−2)² = 4. Dieser Punkt stimmt.'},{n:'B',ok:1},{n:'C',m:'0² = 0. Dieser Punkt stimmt.'},{n:'D',m:'1² = 1. Dieser Punkt stimmt.'},{n:'E',m:'2² = 4. Dieser Punkt stimmt.'}],pic:(X,D)=>{const G=ks(-3,3,-2,6,{sx:1,sy:1}),P=[[-2,4],[-1,-1],[0,0],[1,1],[2,4]];return G.s+(D.solved?G.f(x=>x*x,'bs'):pl(P.map(p=>[G.X(p[0]),G.Y(p[1])]),'ed'))+P.map((p,i)=>`<g data-pick="${i}" style="cursor:pointer">${ci(G.X(p[0]),G.Y(p[1]),26,'','fill="transparent"')}${ci(G.X(p[0]),G.Y(p[1]),11,D.sel===i?'':'kn',D.sel===i?'fill="var(--or)"':'')}</g>`+tx(G.X(p[0])+(i<2?-26:26),G.Y(p[1])-14,'ABCDE'[i],'bl')).join('')},good:'(−1)² = 1, nicht −1. Und zwischen den Punkten verläuft die Parabel gebogen, nicht gerade.',cmp:'gebogen',h:['Eine Parabel ist symmetrisch. Welcher Punkt passt nicht?']},
+ {t:'Der Ball',x:'Ein Ball wird senkrecht nach oben geworfen. Der Graph zeigt seine Höhe zu jeder Zeit.',X:{},pic:(X,D)=>{const G=gr({x:-175,y:140,w:380,h:270,xm:4,ym:20,xs:1,ys:5,xl:'Zeit in s',yl:'Höhe in m'});return G.s+G.f(t=>t<=3.6?20*(1-((t-1.8)/1.8)**2)*.9:NaN,'bs',0,3.6)+(D.hint||D.solved?ci(G.X(1.8),G.Y(18),10,'kn')+tx(G.X(1.8),G.Y(18)-24,'höchster Punkt nach 1,8 s','or'):'')},q:'Was zeigt der Graph?',o:[['Der Ball fliegt in einem Bogen nach rechts','Auf der waagerechten Achse steht die Zeit, nicht der Weg.'],['Die Höhe nimmt erst zu und dann ab'],['Der Ball fliegt über einen Hügel','Der Graph ist kein Bild der Landschaft. Lies die Achsen.']],r:1,good:'Der Ball fliegt gerade hoch und wieder herunter. Die Parabel entsteht, weil nach rechts die Zeit läuft.',cmp:'die Zeit',h:['Was steht an den beiden Achsen?']},
+ {t:'Halte die Regel fest',x:'Tippe die passenden Wörter an. Zwei Wörter bleiben übrig.',X:{},pic:()=>{const G=ks(-4,4,-4,9,{sx:1,sy:2});return G.s+G.f(x=>x*x,'ext')+G.f(x=>2*x*x,'bs')+G.f(x=>-.25*x*x,'ht')},gap:{s:['Der Faktor a multipliziert alle ','. Ist a negativ, ist die Parabel nach ',' offen. Bevor ich zwei Graphen vergleiche, prüfe ich die Einteilung der ','.'],a:['y-Werte','unten','Achsen'],c:['x-Werte','Achsen','oben','y-Werte','unten']},good:'Gleiches Aussehen heißt nicht gleiche Funktion.',h:['Welche Parabel im Bild hat ein negatives a?']}]},
+{t:'Graph und Term',s:'Klasse 9, gemischt',d:'Finde den passenden Term, auch wenn die Achse ungewohnt ist.',
+ thumb:()=>{const G=ks(-3,5,-3,6,{w:320,h:220,nl:1});return G.s+G.f(x=>4.5-(x-1)**2,'bs')},
+ w:[['Scheitelpunkt','Der tiefste oder höchste Punkt einer Parabel.'],['Nullstelle','Ein x-Wert, bei dem der Graph die x-Achse trifft. Dort ist y = 0.'],['nach unten offen','Der Scheitelpunkt ist der höchste Punkt. a ist negativ.']],
+ e:['Der Scheitelpunkt ist …, also …','Die Parabel ist nach unten offen, daher …','Die Achse beginnt nicht bei 0, deshalb …'],
+ a:[
+ {t:'Welcher Graph passt?',x:'Gesucht ist y = (x + 1)² − 2.',X:{},tip:'Bild antippen',seg:[{n:'A',m:'Hier liegt der Scheitelpunkt rechts. Die Klammer ist aber 0 bei x = −1.'},{n:'B',m:'Hier liegt der Scheitelpunkt oben. − 2 schiebt nach unten.'},{n:'C',ok:1},{n:'D',m:'Diese Parabel ist nach unten offen. Vor der Klammer steht aber kein Minus.'}],pic:(X,D)=>vier(D,[x=>(x-1)**2-2,x=>(x+1)**2+2,x=>(x+1)**2-2,x=>-((x+1)**2)-2+2],-4,4,-4,6),good:'Der Scheitelpunkt ist (−1 | −2): eins nach links, zwei nach unten.',cmp:'Scheitelpunkt',h:['Bestimme zuerst den Scheitelpunkt.']},
+ {t:'Oben oder unten offen?',x:'Wohin öffnet sich die Parabel?',zones:['nach oben offen','nach unten offen'],cards:[{t:'−(x − 1)² + 4',c:1,m:'Vor der Klammer steht ein Minus.'},{t:'3 − x²',c:1,m:'3 − x² ist dasselbe wie −x² + 3.'},{t:'0,2x² − 7',c:0,m:'0,2 ist positiv. − 7 verschiebt nur nach unten.'},{t:'(x + 3)²',c:0,m:'Vor der Klammer steht eine 1.'},{t:'−0,1x²',c:1,m:'−0,1 ist negativ, auch wenn es klein ist.'},{t:'5 + 2x²',c:0,m:'Vor x² steht die 2.'}],good:'Nur das Vorzeichen vor dem Quadrat entscheidet.',cmp:'vor dem Quadrat',h:['Suche in jedem Term die Zahl vor dem Quadrat.']},
+ {t:'Der Brunnen',x:'Stelle die Parabel so ein, dass sie auf dem Wasserstrahl liegt.',X:{a:1,d:0,e:0},sl:[{k:'a',min:-2,max:2,n:'a',f:v=>de(v),l:'−2',r:'2'},{k:'d',min:-3,max:4,n:'d',f:v=>de(v),l:'−3',r:'4'},{k:'e',min:-1,max:6,n:'e',f:v=>de(v),l:'−1',r:'6'}],pic:(X,D)=>{const G=ks(-4,6,-2,7,{sx:1,sy:1,h:350,y:135}),f=x=>-((x-2)**2)+4;return G.s+G.f(f,'','stroke="var(--blue)" stroke-opacity=".28" stroke-width="16" stroke-linecap="round" fill="none"',0,4)+G.f(x=>X.a*(x-X.d)**2+X.e,'ht')+tx(0,190,'y = '+(X.a===0?de(X.e):(X.a===1?'':X.a===-1?'−':de(X.a))+kl(-X.d)+plus(X.e)),'big or')},check:X=>X.a===-1&&X.d===2&&X.e===4?true:X.a>=0?'Der Strahl ist nach unten offen. Was heißt das für a?':X.d!==2?'Der höchste Punkt liegt noch nicht über der richtigen Stelle.':X.e!==4?'Die Höhe des Scheitelpunkts stimmt noch nicht.':'Die Parabel ist zu steil. Verändere a.',good:'Scheitelpunkt (2 | 4), nach unten offen: y = −(x − 2)² + 4.',cmp:'höchster Punkt',h:['Lies zuerst den höchsten Punkt des Strahls ab.']},
+ {t:'Die Achse beginnt nicht bei 0',x:'Lies genau, welche Zahlen an der x-Achse stehen.',X:{},pic:(X,D)=>{const G=ks(-12,-4,-1,9,{sx:1,sy:2});return G.s+G.f(x=>(x+8)**2+1,'bs')+(D.hint||D.solved?G.p(-8,1)+tx(G.X(-8),G.Y(1)-26,'(−8 | 1)','or'):'')},q:'Welcher Term passt?',o:[['x² + 1','Der Scheitelpunkt liegt zwar in der Bildmitte, aber nicht bei x = 0.'],['(x − 8)² + 1','Hier wäre die Klammer 0 bei x = 8.'],['(x + 8)² + 1']],r:2,good:'Der Scheitelpunkt ist (−8 | 1). Die Klammer x + 8 ist 0 bei x = −8.',cmp:'an der x-Achse',h:['Der Scheitelpunkt ist jetzt beschriftet.']},
+ {t:'Die andere Nullstelle',x:'y = (x − 2)² − 9 trifft die x-Achse bei x = 5 und noch einmal.',X:{},pic:(X,D)=>{const G=ks(-4,8,-10,8,{sx:1,sy:2});return G.s+G.f(x=>(x-2)**2-9,'bs','',D.hint||D.solved?-4:2,8)+ln(G.X(2),G.Y(-10),G.X(2),G.Y(8),'ht','stroke-dasharray="8 7"')+G.p(5,0)+(D.solved?G.p(-1,0):'')},q:'Wo liegt die andere Nullstelle?',num:{a:-1,neg:1,pre:'x = ',err:v=>v===-5?'Die Symmetrieachse liegt bei x = 2, nicht bei 0.':v===1?'Zähle von 2 aus drei Schritte nach links.':v===-3?'Zähle von 2 aus nach links, nicht von 0.':'Von 5 bis zur Symmetrieachse sind es 3. Gehe genauso weit auf die andere Seite.'},good:'5 liegt 3 rechts von der Symmetrieachse x = 2. Also liegt die andere 3 links davon: −1.',cmp:'genauso weit',h:['Die gestrichelte Linie ist die Symmetrieachse.']},
+ {t:'Noch ein Graph',x:'Gesucht ist y = −x² + 3.',X:{},tip:'Bild antippen',seg:[{n:'A',m:'Diese Parabel ist nach oben offen. Vor x² steht aber ein Minus.'},{n:'B',ok:1},{n:'C',m:'Hier ist die Parabel nach rechts verschoben. + 3 schiebt nach oben.'},{n:'D',m:'Der höchste Punkt liegt hier unter der x-Achse.'}],pic:(X,D)=>vier(D,[x=>x*x-3,x=>-x*x+3,x=>-((x-3)**2),x=>-x*x-3],-5,5,-7,6),good:'Nach unten offen, höchster Punkt bei (0 | 3).',cmp:'höchster Punkt',h:['Welchen Wert hat y für x = 0?']},
+ {t:'Halte die Regel fest',x:'Tippe die passenden Wörter an. Zwei Wörter bleiben übrig.',X:{},pic:()=>{const G=ks(-3,6,-3,6,{sx:1,sy:1});return G.s+G.f(x=>-((x-2)**2)+4,'bs')+G.p(2,4)+tx(G.X(2),G.Y(4)-24,'(2 | 4)','or')},gap:{s:['Zum Zuordnen lese ich zuerst den ',' ab. Dann prüfe ich, ob die Parabel nach oben oder unten ',' ist. Zur Kontrolle setze ich einen ',' ein.'],a:['Scheitelpunkt','offen','Punkt'],c:['Punkt','Farbe','Scheitelpunkt','offen','breit']},good:'Und immer zuerst: Was steht an den Achsen?',h:['Was ist im Bild orange markiert?']}]}
+]};
+
+/* Gemeinsamer Kern der Lern-Apps: Startseite, Aufgabenablauf, Rückmeldung, Finger.
+   Eine App liefert APP={key,title,sub,stages:[{t,s,d,thumb,w,e,a:[Aufgaben]}]}.
+   Ablauf einer Aufgabe: vermuten (guess) > ausprobieren (goal) > prüfen > mit dem ersten Versuch vergleichen. */
+const URHEBER='';
+const $=s=>document.querySelector(s), app=$('#app'), over=$('#over');
+const I={back:'<svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg>',ok:'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.6 4.6L19 7.5"/></svg>',
+ say:'<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4.200 4.200 0 010 6M18 6.500a8 8 0 010 11"/></svg>',
+ book:'<svg viewBox="0 0 24 24"><path d="M12 6.500C10 5 7 4.500 4 5v13c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500V5c-3-.5-6 0-8 1.500zM12 6.500v13"/></svg>'};
+/* Zeichenhilfen */
+const de=(x,n=2)=>String(+(+x).toFixed(n)).replace('.',',').replace('-','−');
+const fr=(a,b)=>`<span class="fr" role="img" aria-label="${a}/${b}"><i>${a}</i><i>${b}</i></span>`;
+const md=s=>String(s).replace(/(\d) (?=(%|€|°|[cdk]?m[²³]?|kg|t|h|min|Uhr)(?![\wäöüß]))/g,'$1\u00a0').replace(/ · /g,'\u00a0· ').replace(/\{([^{}\/]+)\/([^{}\/]+)\}/g,(_,a,b)=>fr(a,b));
+const plain=s=>String(s).replace(/<[^>]+>/g,' ').replace(/[{}]/g,'').replace(/\s+/g,' ');
+const n1=x=>(+x).toFixed(1);
+const ln=(x1,y1,x2,y2,c='ed',x='')=>`<line x1="${n1(x1)}" y1="${n1(y1)}" x2="${n1(x2)}" y2="${n1(y2)}" class="${c}" ${x}/>`;
+const rc=(x,y,w,h,c='tl',x2='')=>`<rect x="${n1(x)}" y="${n1(y)}" width="${n1(Math.max(0,w))}" height="${n1(Math.max(0,h))}" class="${c}" ${x2}/>`;
+const ci=(x,y,r,c='',x2='')=>`<circle cx="${n1(x)}" cy="${n1(y)}" r="${n1(r)}" class="${c}" ${x2}/>`;
+const tx=(x,y,t,c='',x2='')=>`<text x="${n1(x)}" y="${n1(y)}" class="${c}" ${x2}>${t}</text>`;
+const pg=(ps,c='',x='')=>`<polygon points="${ps.map(p=>n1(p[0])+','+n1(p[1])).join(' ')}" class="${c}" ${x}/>`;
+const pl=(ps,c='',x='')=>`<polyline points="${ps.map(p=>n1(p[0])+','+n1(p[1])).join(' ')}" fill="none" class="${c}" ${x}/>`;
+const frS=(x,y,a,b,c='',s=24)=>`<g>${tx(x,y-s*.62,a,c,`style="font-size:${s}px"`)}<line x1="${x-s*.32*String(b).length-3}" x2="${x+s*.32*String(b).length+3}" y1="${y}" y2="${y}" stroke="${c.includes('or')?'var(--or)':c.includes('bl')?'var(--blue)':'var(--ink)'}" stroke-width="2.500"/>${tx(x,y+s*.68,b,c,`style="font-size:${s}px"`)}</g>`;
+const bdg=(x,y,n,on,d)=>`<g data-pick="${d}" style="cursor:pointer">${ci(x,y,17,'',`fill="var(--${on?'or':'card'})" stroke="var(--${on?'or':'ink'})" stroke-width="2.500"`)}<text x="${n1(x)}" y="${n1(y)}" style="stroke:none;fill:var(--${on?'on':'ink'})">${n}</text></g>`;
+/* Koordinatensystem: G.s = Achsen, G.X/G.Y = Umrechnung, G.f = Funktionsgraph */
+const gr=o=>{const X=v=>o.x+v/o.xm*o.w,Y=v=>o.y-v/o.ym*o.h;let s='';for(let v=o.xs;v<=o.xm+1e-9;v+=o.xs)s+=ln(X(v),o.y,X(v),o.y-o.h,'gr')+(o.nl?'':tx(X(v),o.y+17,de(v),'sm mut'));for(let v=o.ys;v<=o.ym+1e-9;v+=o.ys)s+=ln(o.x,Y(v),o.x+o.w,Y(v),'gr')+(o.nl?'':tx(o.x-9,Y(v),de(v),'sm mut r'));
+  s+=ln(o.x,o.y,o.x+o.w+12,o.y,'ax')+ln(o.x,o.y,o.x,o.y-o.h-12,'ax')+(o.xl?tx(o.x+o.w+12,o.y+(o.nl?20:38),o.xl,'sm r'):'')+(o.yl?tx(o.x-(o.nl?6:30),o.y-o.h-28,o.yl,'sm l'):'');
+  return{s,X,Y,f:(g,c='bs',a=0,b=o.xm,x='')=>pl(rng(81).map(i=>a+(b-a)*i/80).map(v=>[X(v),Y(g(v))]).filter(p=>p[1]>=o.y-o.h-8&&p[1]<=o.y+1),c,x)}};
+const svg=(inner,vb='-260 -200 520 400')=>`<svg viewBox="${vb}" aria-hidden="true">${inner}</svg>`;
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)), rng=n=>Array.from({length:n},(_,i)=>i);
+
+let ST,S,X,D;
+const Q=()=>ST[S.st].a[S.i], KEY='lernapp-'+APP.key;
+ST=APP.stages;S={v:'home',st:0,i:0,done:ST.map(()=>[])};
+try{const d=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(d)&&d.length===ST.length&&d.every(Array.isArray))S.done=d}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S.done))}catch(e){}};
+const hush=()=>{try{speechSynthesis.cancel()}catch(e){}};
+const copy=o=>typeof o==='function'?o():o===undefined?{}:JSON.parse(JSON.stringify(o));
+function start(st,i){S.v='task';S.st=st;S.i=i;const a=Q();X=copy(a.X);
+  D={sel:null,fb:null,solved:false,hint:0,ph:a.guess?'guess':a.goal?'try':'ask',g:null,first:null,gaps:a.gap?Array(a.gap.a.length).fill(null):null,wr:[],val:'',pl:a.cards?a.cards.map(()=>-1):null,cs:null,bad:0};
+  hush();render()}
+
+/* Ansichten */
+function home(){S.v='home';hush();const n=ST.length;app.innerHTML=`<main class="home pad"><h1>${APP.title}</h1><p>${APP.sub}</p><div class="cards ${n===2?'n2':n===4?'n4':''}">${ST.map((s,i)=>{const d=new Set(S.done[i]).size,m=s.a.length;return`<button class="lvl" data-open="${i}">${svg(s.thumb())}<div><b>${s.t}</b><span>${s.s}</span><span>${s.d}</span><span>${d?`${d} von ${m} Aufgaben gelöst`:`${m} Aufgaben`}</span><div class="prog" style="padding:0"><i style="width:${d/m*100}%"></i></div></div></button>`}).join('')}</div>${URHEBER?`<footer class="urh">${URHEBER}</footer>`:''}</main>`}
+const optList=o=>`<div class="list" role="radiogroup">${o.map((q,i)=>D.solved&&i!==D.sel?'':`<button role="radio" aria-checked="${D.sel===i}" class="${D.sel===i?'on':''}" data-opt="${i}"><i class="o">${I.ok}</i><span>${md(q[0])}</span></button>`).join('')}</div>`;
+const slider=s=>`<div class="sl">${s.n?`<p><span>${s.n}</span><span id="v-${s.k}">${s.f?md(s.f(X[s.k],X)):''}</span></p>`:''}<input type="range" id="r-${s.k}" data-k="${s.k}" aria-label="${s.n||s.l}" min="${s.min}" max="${s.max}" step="${s.step||1}" value="${X[s.k]}" style="--p:${(X[s.k]-s.min)/(s.max-s.min)*100}%"><div><span>${s.l||''}</span><span>${s.r||''}</span></div></div>`;
+const stepper=s=>`<div class="stp"><span>${md(s.n)}</span><b>${s.f?md(s.f(X[s.k])):X[s.k]}</b><div><button data-step="${s.k}|-1" aria-label="${plain(s.n)} weniger" ${X[s.k]<=s.min?'disabled':''}>−</button><button data-step="${s.k}|1" aria-label="${plain(s.n)} mehr" ${X[s.k]>=s.max?'disabled':''}>+</button></div></div>`;
+function body(a){let s='';
+  if(D.ph==='guess')return`<p class="q">${md(a.q)}</p>`+optList(a.o)+`<p style="color:var(--ink2)">Noch gibt es kein Richtig oder Falsch. Lege dich fest.</p>`;
+  if(a.sl)s+=a.sl.map(slider).join('');if(a.st)s+=a.st.map(stepper).join('');if(a.bt)s+=`<div class="bts">${a.bt.map(b=>`<button data-tap="${b[0]}">${md(b[1])}</button>`).join('')}</div>`;
+  if(D.ph==='try')return s;
+  if(a.seg)s+=`<div class="seg" role="radiogroup" aria-label="Auswahl">${a.seg.map((q,i)=>`<button role="radio" aria-checked="${D.sel===i}" class="${D.sel===i?'on':''}" data-opt="${i}">${q.n||i+1}</button>`).join('')}</div>`;
+  if(a.o)s+=(a.q?`<p class="q">${md(a.q)}</p>`:'')+optList(a.o);
+  if(a.num)s+=(a.q?`<p class="q">${md(a.q)}</p>`:'')+`<div class="num"><output aria-live="polite"><span>${md(a.num.pre||'')}</span><i>${D.val}</i><span>${md(a.num.unit||'')}</span></output>${D.solved?'':`<div class="keys">${['1','2','3','⌫','4','5','6',a.num.neg?'−':',','7','8','9','0'].map(k=>`<button data-key="${k}" aria-label="${k==='⌫'?'Löschen':k}">${k}</button>`).join('')}</div>`}</div>`;
+  if(a.gap){const g=a.gap;s+=`<div class="satz">${g.s.map((t,j)=>{const m=j?/^\s?[.,;:!?]+/.exec(t):null,p=m?m[0].trim():'';return(m?p+'</span>':j?'</span>':'')+md(m?t.slice(m[0].length):t)+(j<g.a.length?`<span class="nb"><button class="gap ${D.gaps[j]!=null?'f':''} ${D.wr.includes(j)?'x':''}" data-gap="${j}" aria-label="Lücke ${j+1}">${D.gaps[j]!=null?md(g.c[D.gaps[j]]):'…'}</button>`:'')}).join('')}</div>${D.solved?'':`<div class="chips">${g.c.map((c,j)=>`<button data-word="${j}" ${D.gaps.includes(j)||D.solved?'disabled':''}>${md(c)}</button>`).join('')}</div>`}`}
+  return s}
+function board(a){const z=a.zones,card=i=>{const c=a.cards[i],h=c.h?(typeof c.h==='function'?c.h(D):c.h):md(c.t);return`<button class="kc ${D.cs===i?'s':''} ${D.solved?'g':D.wr.includes(i)?'w':''}" data-c="${i}"><span>${h}</span></button>`};
+  const inz=k=>a.cards.map((_,i)=>i).filter(i=>D.pl[i]===k).map(card).join('');
+  return`<div class="board ${a.order?'ord':''} ${a.wide?'wide':''} ${D.cs!=null?'sel':''} ${D.solved&&!a.after?'fin':!D.solved&&D.pl.every(p=>p>=0)?'leer':''}"><div class="zones">${z.map((l,k)=>`<div class="zone" data-z="${k}"><b><span>${md(l)}</span></b><div class="in">${inz(k)}</div></div>`).join('')}</div><div class="pile" data-z="-1">${inz(-1)||(D.solved&&a.after?md(a.after):'')}</div></div>`}
+function draw(){const e=$('#pic');if(e)e.innerHTML=Q().pic(X,D);(Q().sl||[]).forEach(s=>{const v=$('#v-'+s.k);if(v&&s.f)v.innerHTML=md(s.f(X[s.k],X))})}
+function ready(a){if(D.ph==='try')return false;if(D.ph==='guess')return D.sel!=null;if(a.gap)return D.gaps.every(g=>g!=null);if(a.num)return/\d/.test(D.val);if(a.cards)return D.pl.every(p=>p>=0);if(a.check&&!a.o)return a.ready?a.ready(X,D):true;return D.sel!=null}
+function render(){
+  if(S.v==='home')return home();const st=ST[S.st];
+  if(S.v==='end'){app.innerHTML=`<main class="task pad"><div class="end"><div class="big">${I.ok}</div><h1>${new Set(S.done[S.st]).size===st.a.length?'Stufe geschafft':'Ende der Stufe'}</h1><div class="satz"><b>Erkläre es jetzt jemandem.</b> Benutze dabei einen dieser Satzanfänge:<ul>${st.e.map(x=>`<li>${md(x)}</li>`).join('')}</ul></div><div class="row"><button class="sec" data-act="again">Nochmal üben</button><button class="go" data-act="home">Zur Übersicht</button></div></div></main>`;return}
+  const a=Q(),keep=$('.scroll')?.scrollTop||0,tip=D.ph==='guess'?'Erst vermuten':D.solved?'':typeof a.tip==='function'?a.tip(X):a.tip||'';
+  const xt=typeof a.x==='function'?a.x(X,D):a.x;
+  app.innerHTML=`<main class="task"><nav class="pad"><button data-act="home" aria-label="Zur Übersicht">${I.back}<span class="t">Übersicht</span></button><strong>${st.t}</strong><span class="r"><button data-act="say" aria-label="Aufgabe vorlesen">${I.say}<span class="t">Vorlesen</span></button><button data-act="words" aria-label="Wörter nachschlagen">${I.book}<span class="t">Wörter</span></button></span></nav>
+  <div class="dots pad">${st.a.map((_,i)=>`<button data-go="${i}" aria-label="Aufgabe ${i+1}" class="${i===S.i?'c':S.done[S.st].includes(i)?'d':''}"><i></i></button>`).join('')}</div>
+  <div class="split pad${a.cards?' bd':''}"><section class="stage">${a.cards?board(a):`<svg viewBox="${a.vb||'-265 -232 530 464'}" id="pic" role="group" aria-label="Zeichnung zur Aufgabe"></svg><div class="tip">${tip}</div>`}</section>
+  <section class="panel"><div class="scroll"><div><h2>${md(a.t)}</h2><p>${md(xt)}</p></div>${body(a)}${D.hint?`<div class="box hint"><b>Tipp</b>${md(a.h.slice(0,D.hint).join(' '))}</div>`:''}${D.fb?`<div class="box ${D.fb.ok?'good':'bad'}" role="status"><b>${D.fb.ok?'Richtig':'Noch nicht'}</b>${md(D.fb.m)}</div>`:''}</div>
+  <div class="row">${D.solved||D.ph==='guess'?'':`<button class="sec" data-act="hint" ${D.hint>=a.h.length?'disabled':''}>Tipp</button>`}${D.solved?`<button class="go next" data-act="next">Weiter</button>`:`<button class="go" data-act="check" ${ready(a)?'':'disabled'}>${D.ph==='guess'?'Vermutung festhalten':D.ph==='try'?'Erst ausprobieren':'Prüfen'}</button>`}</div></section></div></main>`;
+  if(!a.cards)draw();const sc=$('.scroll');sc.scrollTop=D.fb||D.ph==='ask'&&a.goal?sc.scrollHeight:keep;
+}
+/* Prüfen */
+function solve(m){const a=Q();D.solved=true;let v='';const w=a.cmp?` Benutze das Wort „${a.cmp}“.`:'';
+  if(D.g!=null)v=`<b style="margin-top:8px;color:inherit">Deine Vermutung war: ${a.o[D.g][0]}</b>${D.g===a.r?'Womit kannst du sie jetzt begründen?':'Was hast du gesehen, das dagegen spricht?'}${w}`;
+  else if(D.bad){const f=D.first;v=`<b style="margin-top:8px;color:inherit">Vergleiche mit deinem ersten Versuch${a.o&&f!=null?`: ${a.o[f][0]}`:a.num?`: ${f}`:a.seg?`: ${a.seg[f].n||'Bild '+(f+1)}`:'.'}</b>${a.cards?'Welche Karte hast du umgelegt? Erkläre, warum.':'Was war daran anders?'}${w}`}
+  if(a.gap)v='';D.fb={ok:1,m:(typeof m==='function'?m(X,D):m)+v};if(!S.done[S.st].includes(S.i))S.done[S.st].push(S.i);save();render()}
+function fail(m,f){if(!D.bad)D.first=f??null;D.bad++;D.fb={ok:0,m};render()}
+function check(){const a=Q();
+  if(D.ph==='guess'){D.g=D.sel;D.sel=null;D.ph=a.goal?'try':'ask';return render()}
+  if(a.gap){D.wr=a.gap.a.map((w,i)=>a.gap.c[D.gaps[i]].trim()===w.trim()?-1:i).filter(i=>i>=0);return D.wr.length?fail('Die rot markierten Wörter passen noch nicht. Tippe sie an, um sie zu entfernen.'):solve(a.good)}
+  if(a.num){const v=parseFloat(D.val.replace('−','-').replace(',','.'));return Math.abs(v-a.num.a)<=(a.num.tol||1e-9)?solve(a.good):fail((a.num.err&&a.num.err(v))||a.num.m||'Prüfe deine Rechnung am Bild.',D.val)}
+  if(a.cards){
+    if(a.order){const s=a.zones.map((_,k)=>D.pl.indexOf(k)),j=s.findIndex((c,k)=>k+1<s.length&&a.cards[c].v>a.cards[s[k+1]].v);D.wr=j<0?[]:[s[j],s[j+1]];return j<0?solve(a.good):fail(a.err(a.cards[s[j]],a.cards[s[j+1]]))}
+    D.wr=a.cards.map((c,i)=>c.c===D.pl[i]?-1:i).filter(i=>i>=0);return D.wr.length?fail((D.wr.length>1?`${D.wr.length} Karten liegen noch falsch. `:'')+a.cards[D.wr[0]].m):solve(a.good)}
+  if(a.seg){const q=a.seg[D.sel];return q.ok?solve(a.good):fail(q.m,D.sel)}
+  if(a.o)return D.sel===a.r?solve(a.good):fail(a.o[D.sel][1],D.sel);
+  const r=a.check(X,D);return r===true?solve(a.good):fail(r,a.snap?a.snap(X):null)}
+const pick=i=>{if(!D.solved){D.sel=i;D.fb=null;render()}};
+const met=()=>{const a=Q();if(D.ph==='try'&&a.goal(X)>=1){D.ph='ask';return true}return false};
+const put=(c,z)=>{const a=Q();if(D.solved)return;if(z>=0&&a.order){const o=D.pl.indexOf(z);if(o>=0&&o!==c)D.pl[o]=D.pl[c]}D.pl[c]=z;D.cs=null;D.wr=[];D.fb=null;render()};
+
+app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.c!=null)return;const d=b.dataset,a=S.v==='task'?Q():null;
+  if(d.open!=null){const i=+d.open,f=ST[i].a.findIndex((_,j)=>!S.done[i].includes(j));return start(i,f<0?0:f)}
+  if(d.go!=null)return start(S.st,+d.go);if(d.opt!=null)return pick(+d.opt);
+  if(d.step){const[k,n]=d.step.split('|'),s=a.st.find(s=>s.k===k);X[k]=clamp(X[k]+ +n*(s.by||1),s.min,s.max);a.on?.(X,k);if(!D.solved)D.fb=null;met();return render()}
+  if(d.tap!=null){a.tap(X,d.tap,D);if(!D.solved)D.fb=null;met();return render()}
+  if(d.key){if(D.solved)return;const k=d.key;if(k==='⌫')D.val=D.val.slice(0,-1);else if(k==='−')D.val=D.val[0]==='−'?D.val.slice(1):'−'+D.val;else if(k===','){if(!D.val.includes(','))D.val=(D.val||'0')+','}else if(D.val.length<7)D.val=(D.val==='0'?'':D.val)+k;D.fb=null;return render()}
+  if(d.word!=null){const g=D.gaps.indexOf(null);if(g>=0){D.gaps[g]=+d.word;D.fb=null;render()}return}
+  if(d.gap!=null){if(!D.solved){D.gaps[+d.gap]=null;D.wr=D.wr.filter(i=>i!==+d.gap);D.fb=null;render()}return}
+  switch(d.act){
+   case'home':return home();case'again':S.done[S.st]=[];save();return start(S.st,0);
+   case'hint':D.hint++;D.fb=null;return render();case'check':return check();
+   case'next':if(S.i+1<ST[S.st].a.length)return start(S.st,S.i+1);S.v='end';hush();return render();
+   case'words':over.innerHTML=`<div class="dim"><div class="sheet" role="dialog" aria-label="Wörter"><div class="grab"></div><header><b>Wörter</b><button id="zu">Fertig</button></header><dl>${ST[S.st].w.map(w=>`<dt>${md(w[0])}</dt><dd>${md(w[1])}</dd>`).join('')}</dl></div></div>`;return $('#zu').focus();
+   case'say':try{hush();const u=new SpeechSynthesisUtterance(plain([a.t,typeof a.x==='function'?a.x(X,D):a.x,D.ph!=='try'&&a.q||'',D.hint?a.h.slice(0,D.hint).join(' '):'',D.fb?D.fb.m:''].filter(Boolean).join('. ')));u.lang='de-DE';u.rate=.95;speechSynthesis.speak(u)}catch(e){}
+  }});
+over.addEventListener('click',e=>{if(e.target.id==='zu'||e.target.className==='dim')over.innerHTML=''});
+addEventListener('keydown',e=>{if(e.key==='Escape')over.innerHTML='';if(S.v==='task'&&Q().num&&!D.solved&&D.ph==='ask'&&!e.metaKey&&!e.ctrlKey){const k={Backspace:'⌫','.':',','-':'−'}[e.key]||e.key;const b=[...document.querySelectorAll('[data-key]')].find(b=>b.dataset.key===k);if(b){e.preventDefault();b.click()}}});
+app.addEventListener('input',e=>{const k=e.target.dataset?.k;if(!k)return;const r=e.target;X[k]=+r.value;r.style.setProperty('--p',(r.value-r.min)/(r.max-r.min)*100+'%');Q().on?.(X,k);draw()});
+app.addEventListener('change',e=>{if(e.target.dataset?.k){if(met()||(D.fb&&!D.solved&&!(D.fb=null)))render()}});
+
+/* Finger */
+let P=null;
+const pt=(el,e)=>{const m=el.getScreenCTM();return[(e.clientX-m.e)/m.a,(e.clientY-m.f)/m.d]};
+app.addEventListener('pointerdown',e=>{if(S.v!=='task'||P)return;
+  const c=e.target.closest('.kc');if(c){if(D.solved)return;P={c:+c.dataset.c,el:c,id:e.pointerId,s:[e.clientX,e.clientY],mv:0};try{c.setPointerCapture(e.pointerId)}catch(x){}return}
+  const z=e.target.closest('.zone');if(z&&D.cs!=null)return put(D.cs,+z.dataset.z);
+  const el=e.target.closest('#pic');if(!el||D.ph==='guess')return;e.preventDefault();const t=e.target.closest('[data-pick],[data-t],[data-d]'),q=pt(el,e);
+  P={el,id:e.pointerId,t:t?{...t.dataset}:{},s:q,l:q,mv:0};try{el.setPointerCapture(e.pointerId)}catch(x){}});
+const zoneAt=e=>document.elementsFromPoint(e.clientX,e.clientY).map(x=>x.closest?.('[data-z]')).find(Boolean);
+app.addEventListener('pointermove',e=>{if(!P||e.pointerId!==P.id)return;const a=Q();
+  if(P.c!=null){const x=e.clientX-P.s[0],y=e.clientY-P.s[1];P.mv=Math.max(P.mv,Math.hypot(x,y));if(P.mv<8)return;P.el.classList.add('mv');P.el.style.transform=`translate(${x}px,${y}px) scale(1.05)`;document.querySelectorAll('.zone').forEach(z=>z.classList.toggle('over',z===zoneAt(e)));P.el.closest('.zone')&&(P.el.closest('.zone').style.overflow='visible');return}
+  const q=pt(P.el,e);P.mv=Math.max(P.mv,Math.hypot(q[0]-P.s[0],q[1]-P.s[1]));if(P.mv<5)return;
+  if(a.drag&&(P.t.d!=null||a.any)&&!D.solved){a.drag(X,q,P.t.d,[q[0]-P.l[0],q[1]-P.l[1]]);if(D.fb){D.fb=null;P.dirty=1}draw()}P.l=q});
+const up=e=>{if(!P||e.pointerId!==P.id)return;const p=P;P=null;const a=Q(),tap=e.type==='pointerup';
+  if(p.c!=null){if(p.mv>=8){const z=tap&&zoneAt(e);return put(p.c,z?+z.dataset.z:D.pl[p.c])}
+    if(!tap)return;if(a.order){if(D.pl[p.c]>=0)return put(p.c,-1);const f=a.zones.findIndex((_,k)=>!D.pl.includes(k));return put(p.c,f)}
+    D.cs=D.cs===p.c?null:p.c;return render()}
+  if(p.mv<8&&tap){if(p.t.pick!=null&&(a.seg||a.o)&&D.ph==='ask')return pick(+p.t.pick);
+    if(p.t.t!=null&&a.tap&&!D.solved){a.tap(X,p.t.t,D);D.fb=null;met();return render()}}
+  if(met()||p.dirty||a.drag&&p.mv>=5)render()};
+app.addEventListener('pointerup',up);app.addEventListener('pointercancel',up);
+
+const boot=d=>{if(d&&d.v==='task'&&ST[d.st]?.a[d.i])start(d.st,d.i);else home()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({v:S.v,st:S.st,i:S.i}));hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script>
+</body>
+</html>

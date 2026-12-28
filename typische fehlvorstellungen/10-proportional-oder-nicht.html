@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Proportional oder nicht?</title>
+<meta name="claude:search" content="Lern-App für das iPad im Mathematikunterricht, Klasse 6 bis 10. Lernende prüfen mit dem Verdopplungstest, ob ein Zusammenhang proportional, antiproportional oder keins von beidem ist, und untersuchen Flächen, Volumen, Winkel und Füllgraphen. Sie vermuten zuerst und probieren dann aus. Aussehen wie eine iOS-App, mit vier Stufen.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Proportional oder nicht?">
+<style>
+:root{color-scheme:light;--bg:#f2f2f7;--card:#fff;--ink:#111114;--ink2:#5f5f68;--line:#d9d9e0;--fill:#e9e9ef;--blue:#0067d6;--blueT:#e3effd;--or:#d65a00;--orT:#ffeddd;--ok:#1b7f3b;--okT:#e2f5e7;--bad:#c4231a;--badT:#fdeae8;--bar:rgba(242,242,247,.86);--fig:#dfe4f3;--figL:#46506e;--on:#fff;--sh:0 1px 2px rgba(0,0,0,.05),0 8px 28px rgba(20,20,50,.07);--h:226;--s:34%;--l0:66%;--l1:26%}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#000;--card:#1c1c1e;--ink:#f5f5f7;--ink2:#a9a9b2;--line:#3a3a3e;--fill:#2c2c30;--blue:#4da3ff;--blueT:#10294a;--or:#ff9f45;--orT:#43270c;--ok:#4cd471;--okT:#12331c;--bad:#ff7a70;--badT:#43191a;--bar:rgba(0,0,0,.8);--fig:#2d3550;--figL:#b4bfe0;--on:#08111d;--sh:none;--sel:#5b5b61;--l0:22%;--l1:22%}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#000;--card:#1c1c1e;--ink:#f5f5f7;--ink2:#a9a9b2;--line:#3a3a3e;--fill:#2c2c30;--blue:#4da3ff;--blueT:#10294a;--or:#ff9f45;--orT:#43270c;--ok:#4cd471;--okT:#12331c;--bad:#ff7a70;--badT:#43191a;--bar:rgba(0,0,0,.8);--fig:#2d3550;--figL:#b4bfe0;--on:#08111d;--sh:none;--sel:#5b5b61;--l0:22%;--l1:22%}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.42 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%;overflow-x:hidden}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button:focus-visible,input:focus-visible,svg:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+h1,h2,p{margin:0}
+#app{height:100%}
+.pad{padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}
+/* Start */
+.home{min-height:100%;padding-top:calc(40px + env(safe-area-inset-top,0px));padding-bottom:40px;max-width:1240px;margin:auto;display:flex;flex-direction:column}
+.home h1{font-size:40px;line-height:1.08;font-weight:700;letter-spacing:-.02em}
+.home>p{font-size:20px;color:var(--ink2);margin:8px 0 28px;max-width:36em}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;flex:1;max-height:600px}
+.lvl{background:var(--card);border-radius:26px;box-shadow:var(--sh);text-align:left;overflow:hidden;display:flex;flex-direction:column;transition:transform .2s}
+.lvl:active{transform:scale(.975)}
+.lvl svg{width:100%;flex:1;min-height:180px;background:var(--fig0,var(--blueT))}
+.lvl:nth-child(2) svg{--fig0:var(--orT)}.lvl:nth-child(3) svg{--fig0:var(--okT)}
+.lvl div{padding:18px 20px 20px;min-height:224px}.lvl .prog{min-height:0}
+.lvl b{display:block;font-size:22px;line-height:1.2;letter-spacing:-.01em}
+.lvl span{color:var(--ink2);display:block;margin-top:4px}
+.prog{height:6px;border-radius:3px;background:var(--fill);margin-top:14px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--ok);border-radius:3px}
+/* Aufgabe */
+.task{height:100%;display:flex;flex-direction:column}
+nav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding-top:calc(6px + env(safe-area-inset-top,0px));padding-bottom:6px;background:var(--bar);flex:none}
+nav button{min-height:44px;color:var(--blue);display:inline-flex;align-items:center;gap:4px;justify-self:start}
+nav .r{justify-self:end;display:flex;gap:18px}
+nav strong{font-weight:600}
+nav svg,.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.dots{display:flex;gap:6px;padding-top:4px;padding-bottom:12px;flex:none}
+.dots button{flex:1;height:28px;display:flex;align-items:center}
+.dots i{display:block;width:100%;height:5px;border-radius:3px;background:var(--fill)}
+.dots .d i{background:var(--ok)}.dots .c i{background:var(--blue)}
+.split{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(330px,1fr);gap:20px;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+.stage{background:var(--card);border-radius:26px;box-shadow:var(--sh);position:relative;overflow:hidden;min-height:0}
+.stage>svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;-webkit-user-select:none;user-select:none}
+.tip{position:absolute;left:18px;bottom:14px;color:var(--ink2);font-size:15px;pointer-events:none}
+.geo{position:absolute;right:14px;top:14px;min-height:44px;border-radius:22px;padding:0 16px;background:var(--fill);font-weight:500;font-size:16px}
+.geo[aria-pressed=true]{background:var(--blue);color:var(--on)}
+.panel{display:flex;flex-direction:column;gap:14px;min-height:0}
+.scroll{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:14px;-webkit-overflow-scrolling:touch}
+.panel h2{font-size:26px;line-height:1.15;font-weight:700;letter-spacing:-.015em;margin-bottom:6px}
+.list{background:var(--card);border-radius:18px;box-shadow:var(--sh);overflow:hidden;flex:none}
+.list button{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:10px 16px;text-align:left}
+.list button+button{border-top:1px solid var(--line)}
+.list button span{flex:1}
+.list .o{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center}
+.list .on .o{background:var(--blue);border-color:var(--blue);color:var(--on)}
+.o svg,.big svg{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}.list .o svg{width:15px;height:15px;stroke-width:3.4;opacity:0}.list .on .o svg{opacity:1}
+.seg{display:flex;background:var(--fill);border-radius:14px;padding:3px;flex:none}
+.seg button{flex:1;min-height:44px;border-radius:11px;font-weight:600}
+.seg .on{background:var(--sel,var(--card));box-shadow:0 1px 5px rgba(0,0,0,.16);color:var(--or)}
+.box{border-radius:18px;padding:14px 16px;flex:none}
+.box b{display:block}
+.good{background:var(--okT)}.good b{color:var(--ok)}
+.bad{background:var(--badT)}.bad b{color:var(--bad)}
+.hint{background:var(--orT)}.hint b{color:var(--or)}
+.go{min-height:52px;border-radius:26px;background:var(--blue);color:var(--on);font-weight:600;font-size:18px;flex:1;transition:transform .15s}
+.go:active{transform:scale(.97)}.go:disabled{background:var(--fill);color:var(--ink2);cursor:default}
+.go.next{background:var(--ok)}
+.sec{min-height:52px;border-radius:26px;padding:0 22px;background:var(--fill);color:var(--blue);font-weight:600}
+.sec:disabled{color:var(--ink2)}
+.row{display:flex;gap:10px;flex:none}
+.sl{background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:14px 18px 10px;flex:none}
+.sl div{display:flex;justify-content:space-between;color:var(--ink2);font-size:15px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:none;margin:0;display:block}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(var(--blue),var(--blue)) 0/var(--p,0%) 100% no-repeat,var(--fill)}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--fill)}
+input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:var(--blue)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-12px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3),0 4px 12px rgba(0,0,0,.16)}
+input[type=range]::-moz-range-thumb{width:30px;height:30px;border:0;border-radius:50%;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.35)}
+.satz{background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:18px;font-size:20px;line-height:2.25;flex:none}
+.gap{display:inline-block;min-width:104px;min-height:44px;line-height:1.3;padding:8px 14px;border-radius:12px;background:var(--fill);color:var(--ink2);font-weight:600;vertical-align:middle;text-align:center}
+.gap.f{background:var(--blueT);color:var(--blue)}.gap.x{background:var(--badT);color:var(--bad)}
+.chips{display:flex;flex-wrap:wrap;gap:10px;flex:none}
+.chips button{min-height:46px;padding:0 18px;border-radius:23px;background:var(--card);box-shadow:var(--sh);font-weight:600}
+.chips button:disabled{opacity:.35;box-shadow:none}
+.end{margin:auto;max-width:620px;text-align:center;padding:24px}
+.end .big{width:84px;height:84px;border-radius:50%;background:var(--ok);color:var(--on);display:grid;place-items:center;margin:0 auto 20px}
+.end .big svg{width:46px;height:46px;stroke-width:3}
+.end h1{font-size:34px;letter-spacing:-.02em;line-height:1.1}
+.end .satz{text-align:left;line-height:1.5;margin:24px 0;font-size:18px}
+.end ul{margin:10px 0 0;padding-left:20px}
+.dim{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;justify-content:center;z-index:9}
+.sheet{background:var(--bg);width:min(620px,100%);max-height:86%;overflow:auto;border-radius:26px 26px 0 0;padding:10px 22px calc(26px + env(safe-area-inset-bottom,0px));animation:up .32s cubic-bezier(.2,.9,.3,1)}
+.sheet .grab{width:38px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 6px}
+.sheet header{display:flex;justify-content:space-between;align-items:center;min-height:48px}
+.sheet header b{font-size:22px}.sheet header button{color:var(--blue);font-weight:600;min-height:44px;padding-left:20px}
+.sheet dl{margin:8px 0 0;background:var(--card);border-radius:18px;padding:4px 18px}
+.sheet dt{font-weight:600;padding-top:12px}.sheet dd{margin:0;padding-bottom:12px;color:var(--ink2)}.sheet dd+dt{border-top:1px solid var(--line)}
+@keyframes up{from{transform:translateY(100%)}}
+@media(max-width:900px){
+ .cards{grid-template-columns:1fr;max-height:none}.lvl{flex-direction:row;min-height:190px;align-items:center}.lvl svg{flex:0 0 42%;align-self:stretch;height:auto}.lvl div{flex:1;min-height:0}.lvl .prog{flex:none}
+ .split{grid-template-columns:1fr;grid-template-rows:minmax(0,1.12fr) minmax(0,1fr)}}
+@media(max-width:560px){body{font-size:16px}.pad{padding-left:16px;padding-right:16px}.home h1{font-size:32px}.lvl{min-height:140px}.lvl svg{min-height:140px;flex-basis:36%}.lvl b{font-size:19px}.task{height:auto;min-height:100%}.split{display:flex;flex-direction:column}.stage{height:44vh;flex:none}.scroll{overflow:visible}nav span.t{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* Zeichnung */
+svg text{font:600 19px -apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",sans-serif;fill:var(--ink);text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:var(--card);stroke-width:5px;stroke-linejoin:round}
+.lvl svg text{display:none}
+.bs{stroke:var(--blue);stroke-width:6;stroke-linecap:round}.ht{stroke:var(--or);stroke-width:5.5;stroke-linecap:round}
+.cd{stroke:var(--ink);stroke-width:4;stroke-linecap:round}
+.ed{stroke:var(--figL);stroke-width:2.6;stroke-linecap:round}.hid{stroke-dasharray:3 8;opacity:.65}
+.ra{fill:none;stroke:var(--or);stroke-width:2.6}
+.ext{stroke:var(--blue);stroke-width:2.6;stroke-dasharray:9 8}
+.hit{stroke:transparent;stroke-width:34;stroke-linecap:round;cursor:pointer}
+text.bl{fill:var(--blue)}text.or{fill:var(--or)}
+.old{stroke:var(--bad);stroke-width:7;stroke-dasharray:12 9}
+.kn{fill:var(--card);stroke:var(--or);stroke-width:4}
+/* Kern: Zusätze */
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.08;margin:0 .14em;font-size:.86em;font-weight:600}
+.fr i{font-style:normal;padding:1px .22em}.fr i:first-child{border-bottom:2px solid currentColor}
+.cards.n2{grid-template-columns:repeat(2,1fr)}.cards.n4{grid-template-columns:repeat(4,1fr)}
+.lvl:nth-child(4) svg{--fig0:var(--badT)}
+.q{font-weight:600}
+.board{position:absolute;inset:0;padding:18px;display:flex;flex-direction:column;gap:14px;touch-action:none}
+.zones{flex:1.7;min-height:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:12px}
+.zone{border-radius:18px;background:var(--bg);padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;border:2px solid transparent;overflow:hidden}
+.zone>b{font-size:16px;line-height:1.2;min-height:2.4em;display:grid;place-items:center}
+.zone.over,.board.sel .zone{border-color:var(--blue)}
+.in{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-content:flex-start;width:100%}
+.pile{flex:1;min-height:96px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-content:center;border-top:1px solid var(--line);padding-top:12px}
+.kc{background:var(--card);border-radius:14px;padding:8px 14px;min-height:54px;min-width:64px;font-size:18px;font-weight:600;line-height:1.25;box-shadow:0 0 0 1.5px var(--line),0 3px 10px rgba(20,20,50,.08);touch-action:none;display:inline-grid;place-items:center;max-width:100%}
+.kc .fr{font-size:1.12em}.kc small{font-weight:400;font-size:15px;color:var(--ink2);display:block}
+.kc.s{box-shadow:0 0 0 3px var(--blue)}.kc.w{background:var(--badT);box-shadow:0 0 0 2px var(--bad)}.kc.g{background:var(--okT);box-shadow:0 0 0 2px var(--ok)}
+.kc.mv{position:relative;z-index:5;pointer-events:none;box-shadow:0 12px 30px rgba(0,0,0,.25)}
+.wide .kc{width:100%;justify-items:start;text-align:left;font-size:16px;font-weight:500;padding:9px 12px;min-height:46px}
+.wide .in{flex-direction:column;flex-wrap:nowrap}.wide .pile{align-content:flex-start;overflow:auto}.wide .pile .kc{width:calc(50% - 6px)}.wide .zones{flex:1.5}
+.ord .zone{justify-content:center;padding:6px 4px}.ord .zones{flex:1;gap:8px;align-items:stretch}.ord .in{align-content:center;flex:1;align-items:center}.ord .zone>b{min-height:0;color:var(--ink2);font-size:14px;font-weight:500}
+.ord .kc{padding:8px 8px;min-width:56px}
+.num{background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:12px;flex:none}
+.num output{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;font-size:28px;font-weight:600;border-radius:12px;background:var(--bg);margin-bottom:10px}
+.num output i{font-style:normal;min-width:2.2em;text-align:center;color:var(--blue)}.num output i:empty::before{content:"?";color:var(--ink2)}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.keys button{min-height:46px;border-radius:12px;background:var(--fill);font-size:21px;font-weight:500}.keys button:active{background:var(--blueT)}
+.stp{background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:8px 12px 8px 18px;display:flex;align-items:center;gap:12px;flex:none}
+.stp span{flex:1}.stp b{min-width:2.4em;text-align:center;font-size:21px}
+.stp div{display:flex;background:var(--fill);border-radius:12px;overflow:hidden}.stp button{width:54px;min-height:46px;font-size:26px;line-height:1;font-weight:500}.stp button+button{border-left:1px solid var(--line)}.stp button:disabled{color:var(--ink2);opacity:.4}
+.sl p{display:flex;justify-content:space-between;font-weight:600}
+@media(max-width:900px){.cards.n2,.cards.n4{grid-template-columns:1fr}.cards.n4 .lvl{min-height:160px}.split.bd{grid-template-rows:minmax(0,1.75fr) minmax(0,1fr)}}
+@media(max-width:560px){.stage{height:56vh}.wide .pile .kc{width:100%}.kc{font-size:15px;padding:6px 9px;min-width:44px}}
+.nb{white-space:nowrap}.fin .pile,.leer .pile{flex:0 0 auto;min-height:0;border:0;padding:0}.kc>span{display:block}
+.bts{display:flex;gap:10px;flex-wrap:wrap}.bts button{flex:1;min-height:48px;padding:10px 14px;border-radius:14px;background:var(--blueT);color:var(--blue);font-weight:600;font-size:17px}.bts button:active{opacity:.6}
+/* Zeichnungen */
+.tl{fill:var(--card);stroke:var(--figL);stroke-width:2.4}.tf{fill:var(--blue);fill-opacity:.78;stroke:var(--figL);stroke-width:2.4}.tr{fill:var(--or);fill-opacity:.3;stroke:var(--figL);stroke-width:2.4}
+.ax{stroke:var(--ink);stroke-width:3;stroke-linecap:round}.gr{stroke:var(--line);stroke-width:1.5}
+text.sm{font-size:16px;font-weight:500}text.big{font-size:30px}text.mut{fill:var(--ink2)}text.gn{fill:var(--ok)}text.rd{fill:var(--bad)}text.l{text-anchor:start}text.r{text-anchor:end}text.nk{stroke:none}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="over"></div>
+<script>
+{
+'use strict';
+// titel: Proportional oder nicht?
+// suche: Lern-App für das iPad im Mathematikunterricht, Klasse 6 bis 10. Lernende prüfen mit dem Verdopplungstest, ob ein Zusammenhang proportional, antiproportional oder keins von beidem ist, und untersuchen Flächen, Volumen, Winkel und Füllgraphen. Sie vermuten zuerst und probieren dann aus. Aussehen wie eine iOS-App, mit vier Stufen.
+const cap=(x,y,t,c='')=>tx(x,y,t,c);
+/* Balkenpaar: zwei Größen nebeneinander */
+const duo=(y,l,v,m,t,c='tf',b=0,bm='tr')=>tx(-232,y-20,l,'sm l mut')+(b?rc(-232,y,460*b/m,44,bm):'')+rc(-232+460*b/m,y,460*(v-b)/m,44,c)+tx(-232+460*v/m-8,y+22,t,'r nk');
+const tab=(x,y,w,r1,r2,rows,o={})=>{const n=rows.length,h=o.h||38;let s=rc(x,y,w,h*(n+1),'tl','rx="10"')+ln(x,y+h,x+w,y+h,'ed')+ln(x+w/2,y,x+w/2,y+h*(n+1),'ed')+tx(x+w/4,y+h/2,r1,'sm nk')+tx(x+w*3/4,y+h/2,r2,'sm nk');rows.forEach((r,i)=>s+=tx(x+w/4,y+h*(i+1.5),r[0],'nk')+tx(x+w*3/4,y+h*(i+1.5),r[1],'nk'));return s};
+const egg=(x,y)=>`<ellipse cx="${x}" cy="${y}" rx="19" ry="25" fill="#f3d9bd" stroke="var(--figL)" stroke-width="2.400"/>`;
+const uhr=(x,y,r,m,c='var(--or)')=>{const a=m/60*2*Math.PI;return ci(x,y,r,'','fill="var(--card)" stroke="var(--ink)" stroke-width="3.500"')+`<path d="M${x},${y}L${x},${y-r+5}A${r-5},${r-5} 0 ${m>30?1:0} 1 ${x+(r-5)*Math.sin(a)},${y-(r-5)*Math.cos(a)}Z" fill="${c}" fill-opacity=".55"/>`+rng(12).map(i=>{const w=i*Math.PI/6;return ln(x+(r-3)*Math.sin(w),y-(r-3)*Math.cos(w),x+(r-9)*Math.sin(w),y-(r-9)*Math.cos(w),'ed')}).join('')};
+const see=(...v)=>(X,k)=>{if(v.includes(X[k]))X.z=[...new Set([...X.z,X[k]])]};
+const wuerfel=(x,y,n,s)=>{const c=s*.42;let q='';const f=(a,k,p)=>`<polygon points="${a.map(p=>n1(p[0])+','+n1(p[1])).join(' ')}" fill="hsl(var(--h) var(--s) calc(var(--l0) + ${k}*var(--l1)))" stroke="var(--figL)" stroke-width="1.800"/>`;for(let i=0;i<n;i++)for(let j=0;j<n;j++){const a=x+i*s,b=y-j*s;q+=f([[a,b],[a+s,b],[a+s,b-s],[a,b-s]],.75);const t=x+i*s+j*c,u=y-n*s-j*c;q+=f([[t,u],[t+s,u],[t+s+c,u-c],[t+c,u-c]],1);const v=x+n*s+i*c,w=y-j*s-i*c;q+=f([[v,w],[v+c,w-c],[v+c,w-c-s],[v,w-s]],.35)}return q};
+/* Gefäße für Füllgraphen: Breite b(h) für h von 0 bis 1, Füllhöhe zur Zeit t */
+const GEF={zyl:h=>.6,keg:h=>h,vas:h=>1-.72*h,schale:h=>.3+.7*h};
+const fuell=(b,t)=>{const N=200;let ges=0;const v=rng(N).map(i=>{const w=b((i+.5)/N);return ges+=w*w});const z=t*ges;let i=v.findIndex(q=>q>=z);if(i<0)i=N-1;const u=i?v[i-1]:0;return(i+(z-u)/(v[i]-u))/N};
+const gef=(x,y,w,h,b,t,o={})=>{const r=v=>b(v)*w/2,k=fuell(b,t),P=(a,q)=>[...rng(21).map(i=>[x-r(a*i/20),y-h*a*i/20]),...rng(21).map(i=>[x+r(a*(20-i)/20),y-h*a*(20-i)/20])];return(t>0?pg(P(k),'','fill="var(--blue)" fill-opacity=".55"'):'')+pl([...rng(21).map(i=>[x-r(1-i/20),y-h*(1-i/20)]),...rng(21).map(i=>[x+r(i/20),y-h*i/20])],'','stroke="var(--ink)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"')};
+const mg=(x,y,b,n)=>{const G=gr({x,y,w:150,h:105,xm:1,ym:1,xs:2,ys:2,nl:1,xl:'Zeit',yl:'Höhe'});return G.s+G.f(typeof b==='function'&&b.length?t=>fuell(b,t):b,'bs')};
+
+const APP={key:'10-proportional',title:'Proportional oder nicht?',sub:'Nicht alles wächst gleichmäßig mit. Vermute, probiere aus und prüfe.',stages:[
+{t:'Der Verdopplungstest',s:'Klasse 6',d:'Prüfe bei Alltagssituationen, ob zum Doppelten das Doppelte gehört.',
+ thumb:()=>duo(-120,'',2,5,'')+duo(-64,'',2,5,'','tr')+duo(30,'',4,5,'')+duo(86,'',4,5,'','tr'),
+ w:[['proportional','Zum Doppelten gehört das Doppelte, zum Dreifachen das Dreifache, zur Hälfte die Hälfte.'],['Verdopplungstest','Verdopple die erste Größe. Verdoppelt sich die zweite Größe auch?'],['Zuordnung','Zu jedem Wert der ersten Größe gehört ein Wert der zweiten Größe.'],['Grundgebühr','Ein fester Betrag, den man immer bezahlt, auch für ganz kurze Strecken.']],
+ e:['Ein Zusammenhang ist proportional, wenn …','Die Taxifahrt ist nicht proportional, weil …','„Je mehr, desto mehr“ reicht nicht, weil …'],
+ a:[
+ {t:'Eier kochen',x:'Ein weiches Ei kocht 6 Minuten. Es passen mehrere Eier gleichzeitig in den Topf.',X:{n:1,z:[]},guess:1,q:'Wie lange kochen 3 Eier zusammen?',o:[['18 Minuten, weil es dreimal so viele Eier sind','Die Eier kochen gleichzeitig. Kein Ei muss warten.'],['6 Minuten, weil alle gleichzeitig kochen'],['9 Minuten, weil jedes weitere Ei etwas Zeit braucht','Schau auf die Uhr: Sie bleibt gleich, egal wie viele Eier im Topf sind.']],r:1,
+  sl:[{k:'n',min:1,max:5,n:'Anzahl der Eier',f:n=>n,l:'1 Ei',r:'5 Eier'}],on:X=>{X.z=[...new Set([...X.z,X.n])]},goal:X=>X.z.includes(3)&&X.z.length>=3?1:.5,tip:'Lege 3 und mehr Eier in den Topf',
+  pic:(X,D)=>rc(-215,-40,250,130,'','fill="var(--blue)" fill-opacity=".22"')+rng(X.n).map(i=>egg(-180+i*45,62)).join('')+pl([[-215,-75],[-215,90],[35,90],[35,-75]],'','stroke="var(--ink)" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"')+ln(-245,-50,-218,-50,'ax','style="stroke-width:7"')+ln(38,-50,65,-50,'ax','style="stroke-width:7"')+(D.ph==='guess'?uhr(160,-5,62,0)+tx(160,85,'? Minuten','or'):uhr(160,-5,62,6)+tx(160,85,'6 Minuten','or'))+tx(-90,125,X.n+(X.n===1?' Ei':' Eier'),'bl'),
+  good:'Doppelt so viele Eier brauchen nicht doppelt so lange. Die Kochzeit ist nicht proportional zur Anzahl.',cmp:'gleichzeitig',h:['Stelle dir vor, du legst drei Eier zur selben Zeit ins Wasser.']},
+ {t:'Äpfel kaufen',x:'2 kg Äpfel kosten 5 €. Der Preis pro Kilogramm ist immer gleich.',X:{n:2,z:[]},guess:1,q:'Was kosten 4 kg?',o:[['7 €, weil 2 kg mehr auch 2 € mehr sind','Für jedes weitere Paket mit 2 kg bezahlst du wieder 5 €, nicht 2 €.'],['10 €, weil es doppelt so viel ist'],['9 €, weil 4 + 5 = 9 ist','Kilogramm und Euro kannst du nicht zusammenzählen.']],r:1,
+  sl:[{k:'n',min:2,max:8,step:2,n:'Masse',f:n=>n+' kg',l:'2 kg',r:'8 kg'}],on:see(4,6),goal:X=>X.z.length/2,tip:'Schiebe auf 4 kg und auf 6 kg',
+  pic:(X,D)=>duo(-120,'Masse',X.n,8,X.n+' kg')+rng(X.n/2-1).map(i=>ln(-232+115*(i+1),-120,-232+115*(i+1),-76)).join('')+(D.ph==='guess'?duo(0,'Preis',2,8,'5 €','tr'):duo(0,'Preis',X.n,8,de(X.n*2.5)+' €','tr')+rng(X.n/2-1).map(i=>ln(-232+115*(i+1),0,-232+115*(i+1),44)).join('')),
+  good:'Zum Doppelten gehört das Doppelte, zum Dreifachen das Dreifache. Der Preis ist proportional zur Masse.',cmp:'doppelt',h:['4 kg sind zwei Beutel mit je 2 kg.']},
+ {t:'Mit dem Taxi fahren',x:'Eine Taxifahrt kostet 4 € Grundgebühr und 2 € für jeden Kilometer. Für 5 km bezahlst du 14 €.',X:{n:5,z:[5]},guess:1,q:'Was kosten 10 km?',o:[['28 €, weil 10 km doppelt so weit sind','Beim Verdoppeln würdest du die Grundgebühr zweimal bezahlen.'],['24 €'],['19 €, weil es 5 km mehr sind','Jeder Kilometer kostet 2 €, nicht 1 €.']],r:1,sl:[{k:'n',min:0,max:10,n:'Strecke',f:n=>n+' km',l:'0 km',r:'10 km'}],on:see(0,10),goal:X=>X.z.length/3,tip:'Fahre 10 km. Was kosten 0 km?',
+  pic:(X,D)=>duo(-120,'Strecke',X.n,12,X.n+' km')+duo(0,'Preis: Grundgebühr und Kilometer',D.ph==='guess'?14:4+2*X.n,28,(D.ph==='guess'?14:4+2*X.n)+' €','tf',4)+(D.ph==='guess'?'':ln(-232+460*28/28,-14,-232+460,58,'','stroke="var(--bad)" stroke-width="3" stroke-dasharray="7 6"')+tx(228,78,'doppelt wären 28 €','sm rd r')),
+  good:'10 · 2 € + 4 € = 24 €. Die Grundgebühr bezahlst du nur einmal. Deshalb ist der Preis nicht proportional zur Strecke.',cmp:'Grundgebühr',h:['Welcher Teil des Balkens bleibt immer gleich lang?']},
+ {t:'Besteht den Verdopplungstest?',x:'Verdopple in Gedanken die erste Größe. Verdoppelt sich die zweite auch? Ziehe die Karten.',wide:1,zones:['proportional','nicht proportional'],cards:[{t:'Anzahl Brötchen → Preis (jedes 0,50 €)',c:0,m:'Doppelt so viele Brötchen kosten doppelt so viel.'},{t:'Alter eines Kindes → Körpergröße',c:1,m:'Mit 16 Jahren ist man nicht doppelt so groß wie mit 8 Jahren.'},{t:'Zahl der Musiker → Dauer eines Lieds',c:1,m:'Das Lied dauert mit 10 Musikern genauso lange wie mit 5.'},{t:'Seitenlänge eines Quadrats → Umfang',c:0,m:'Doppelte Seite, doppelter Umfang: 4 · 3 cm = 12 cm, 4 · 6 cm = 24 cm.'},{t:'Kilometer → Taxipreis mit Grundgebühr',c:1,m:'Die Grundgebühr wird nicht mit verdoppelt.'},{t:'Liter Benzin → Preis an der Zapfsäule',c:0,m:'Doppelt so viele Liter kosten doppelt so viel.'}],
+  good:'Entscheidend ist nicht „je mehr, desto mehr“, sondern „doppelt so viel, doppelt so viel“.',cmp:'verdoppeln',h:['Setze einfache Zahlen ein, zum Beispiel 5 und 10.']},
+ {t:'Welche Tabelle ist proportional?',x:'Tippe die Tabelle an, die den Verdopplungstest besteht.',X:{},tip:'Tabelle antippen',seg:[{m:'In Tabelle 1 kommen immer 3 dazu. Zu 2 gehört 7, zum Doppelten (4) müsste aber 14 gehören.'},{ok:1},{m:'In Tabelle 3 gehört zu 1 die 1 und zu 2 die 4. Zum Doppelten gehört hier das Vierfache.'}],
+  pic:(X,D)=>[[[1,4],[2,7],[3,10],[4,13]],[[1,3],[2,6],[3,9],[4,12]],[[1,1],[2,4],[3,9],[4,16]]].map((r,i)=>{const x=-250+i*170;return`<g data-pick="${i}" style="cursor:pointer">${rc(x-3,-110,164,240,'',`rx="16" fill="transparent" stroke="var(--${D.sel===i?'or':'line'})" stroke-width="${D.sel===i?4:1.5}"`)}${tab(x+12,-75,134,'x','y',r)}</g>`+bdg(x+79,-110,i+1,D.sel===i,i)}).join(''),
+  good:'In Tabelle 2 gehört zu 2 die 6 und zu 4 die 12. Außerdem ist y immer das Dreifache von x.',cmp:'das Doppelte',h:['Vergleiche in jeder Tabelle die Zeilen mit 2 und 4.']},
+ {t:'Hefte kaufen',x:'3 Hefte kosten 4,50 €. Alle Hefte kosten gleich viel.',X:{},pic:(X,D)=>tab(-150,-110,300,'Hefte','Preis',D.hint||D.solved?[['3','4,50 €'],['1','1,50 €'],['5',D.solved?'7,50 €':'?']]:[['3','4,50 €'],['5','?']],{h:56}),q:'Was kosten 5 Hefte?',num:{a:7.5,unit:'€',err:v=>v===6.5?'Du hast 2 € addiert, weil es 2 Hefte mehr sind. Ein Heft kostet aber nicht 1 €.':v===22.5?'Du hast 4,50 € mit 5 multipliziert. 4,50 € ist aber schon der Preis für 3 Hefte.':'Berechne zuerst den Preis für 1 Heft.'},good:'1 Heft kostet 4,50 € : 3 = 1,50 €. 5 Hefte kosten 5 · 1,50 € = 7,50 €.',cmp:'pro Heft',h:['Was kostet ein Heft? In der Tabelle ist jetzt eine Zeile dafür frei.','Rechne vom Preis für 1 Heft hoch auf 5 Hefte.']},
+ {t:'Laufzeiten',x:'Emre läuft 100 m in 15 Sekunden. Wie lange braucht Emre für 1000 m?',X:{},pic:()=>`<ellipse cx="0" cy="0" rx="215" ry="125" fill="none" stroke="var(--or)" stroke-opacity=".45" stroke-width="42"/><ellipse cx="0" cy="0" rx="215" ry="125" fill="none" stroke="var(--card)" stroke-width="2.500"/>`+ln(0,104,0,146,'ax')+tx(0,0,'100 m in 15 s','big'),
+  o:[['genau 150 Sekunden','150 Sekunden wären es nur, wenn Emre das Tempo zehnmal so lange halten könnte.'],['länger als 150 Sekunden'],['kürzer als 150 Sekunden','Auf langen Strecken wird man langsamer, nicht schneller.']],r:1,good:'Beim Sprint läuft man schneller als auf 1000 m. Hier hilft der Dreisatz nicht, weil das Tempo nicht gleich bleibt.',cmp:'Tempo',h:['Kannst du 1000 m so schnell laufen wie 100 m?']},
+ {t:'Halte die Regel fest',x:'Tippe die passenden Wörter an. Zwei Wörter bleiben übrig.',X:{},pic:()=>duo(-170,'Masse',4,8,'4 kg')+duo(-80,'Preis',4,8,'10 €','tr')+duo(50,'Masse',8,8,'8 kg')+duo(140,'Preis',8,8,'20 €','tr'),
+  gap:{s:['Eine Zuordnung ist proportional, wenn zum Doppelten das ',' gehört. Zur Hälfte gehört dann die ','. Der Satz „je mehr, desto mehr“ reicht dafür ','.'],a:['Doppelte','Hälfte','nicht aus'],c:['Hälfte','aus','Doppelte','Gleiche','nicht aus']},good:'Prüfe also immer erst mit dem Verdopplungstest und rechne dann.',h:['Vergleiche die Balken im Bild.']}]},
+{t:'Drei Sorten unterscheiden',s:'Klasse 7',d:'Trenne proportional, antiproportional und keins von beidem.',
+ thumb:()=>{const G=gr({x:-190,y:140,w:380,h:270,xm:6,ym:6,xs:9,ys:9,nl:1});return G.s+G.f(x=>x,'bs')+G.f(x=>4.5/x,'ht',.7)},
+ w:[['antiproportional','Zum Doppelten gehört die Hälfte, zum Dreifachen ein Drittel. Eine feste Menge wird verteilt.'],['proportional','Zum Doppelten gehört das Doppelte.'],['Gesamtmenge','Das Produkt der beiden Größen. Bei antiproportionalen Zuordnungen bleibt es gleich, zum Beispiel 36 Arbeitsstunden.'],['keins von beidem','Weder das Doppelte noch die Hälfte. Oft hilft nur eine Tabelle oder eine Messung.']],
+ e:['Antiproportional erkenne ich daran, dass …','„Je mehr, desto weniger“ reicht nicht, weil …','Bevor ich rechne, prüfe ich …'],
+ a:[
+ {t:'Maler streichen eine Halle',x:'3 Maler brauchen 12 Stunden. Alle arbeiten gleich schnell und stören sich nicht.',X:{n:3,z:[3]},guess:1,q:'Wie lange brauchen 6 Maler?',o:[['24 Stunden, weil es doppelt so viele Maler sind','Mehr Maler schaffen die gleiche Arbeit schneller, nicht langsamer.'],['9 Stunden, weil 3 Maler mehr 3 Stunden sparen','Prüfe die Gesamtarbeit: 6 · 9 Stunden sind mehr als 3 · 12 Stunden.'],['6 Stunden, weil sich die Zeit halbiert']],r:2,sl:[{k:'n',min:1,max:12,n:'Anzahl der Maler',f:n=>n,l:'1',r:'12'}],on:see(6,12,4),goal:X=>X.z.length/3,tip:'Probiere 6 und noch eine andere Anzahl: 4 oder 12',
+  pic:(X,D)=>{const t=36/X.n,s=Math.min(27,320/t),w=s,h=t*s;return rng(X.n).map(i=>rc(-X.n*w/2+i*w,120-h,w,h,'tf')).join('')+tx(0,145,`${X.n} Maler`,'bl')+(D.ph==='guess'?tx(-X.n*w/2-12,120-h/2,'12 h','or r'):tx(-X.n*w/2-12,120-h/2,de(t,1)+' h','or r'))+tx(0,185,`${X.n} · ${de(t,1)} h = 36 Arbeitsstunden`,'sm mut')},
+  good:'Die Arbeit bleibt gleich: 36 Arbeitsstunden. Doppelt so viele Maler brauchen die halbe Zeit. Das heißt antiproportional.',cmp:'halb so lange',h:['Wie viele Arbeitsstunden sind es insgesamt? Rechne 3 · 12.']},
+ {t:'Futter für die Kühe',x:'Ein Futtervorrat reicht für 8 Kühe 15 Tage. Alle Kühe fressen gleich viel.',X:{},pic:(X,D)=>tab(-160,-110,320,'Kühe','Tage',D.hint||D.solved?[['8','15'],['1','120'],['12',D.solved?'10':'?']]:[['8','15'],['12','?']],{h:56}),q:'Wie lange reicht das Futter für 12 Kühe?',num:{a:10,unit:'Tage',err:v=>v===22.5?'22,5 Tage wären länger als bei 8 Kühen. Mehr Kühe fressen den Vorrat aber schneller auf.':v===11?'Du hast 4 Tage abgezogen, weil es 4 Kühe mehr sind. Rechne über eine Kuh.':v===19?'Mehr Kühe brauchen den Vorrat schneller auf. Es müssen also weniger als 15 Tage sein.':'Wie lange würde der Vorrat für eine einzige Kuh reichen?'},good:'Für 1 Kuh reicht der Vorrat 8 · 15 = 120 Tage. Für 12 Kühe sind es 120 : 12 = 10 Tage.',cmp:'Vorrat',h:['Reicht das Futter länger oder kürzer als 15 Tage?','In der Tabelle siehst du jetzt, wie lange es für 1 Kuh reicht.']},
+ {t:'Sortiere in drei Felder',x:'Verdopple in Gedanken die erste Größe. Was passiert mit der zweiten?',wide:1,zones:['proportional','antipropor&shy;tional','keins von beidem'],cards:[{t:'Tempo → Fahrzeit für 100 km',c:1,m:'Doppeltes Tempo, halbe Fahrzeit.'},{t:'Arbeitsstunden → Lohn bei 14 € pro Stunde',c:0,m:'Doppelt so viele Stunden, doppelter Lohn.'},{t:'Kerze: Brenndauer → Resthöhe',c:2,m:'Die Kerze wird kleiner, aber nicht halb so hoch in der doppelten Zeit.'},{t:'Kinder → Bonbons für jedes bei 60 Bonbons',c:1,m:'Doppelt so viele Kinder, für jedes die Hälfte.'},{t:'Monate → Handykosten mit einmaliger Anschlussgebühr',c:2,m:'Die Anschlussgebühr wird nicht verdoppelt.'},{t:'Liter Farbe → gestrichene Fläche',c:0,m:'Doppelt so viel Farbe reicht für die doppelte Fläche.'}],
+  good:'„Je mehr, desto weniger“ ist noch nicht antiproportional. Bei der Kerze gehört zum Doppelten nicht die Hälfte.',cmp:'die Hälfte',h:['Setze Zahlen ein, zum Beispiel 50 km/h und 100 km/h.','Gibt es einen festen Betrag am Anfang? Dann passt keins von beidem.']},
+ {t:'Welcher Graph ist proportional?',x:'Tippe den passenden Graphen an.',X:{},tip:'Graph antippen',seg:[{m:'Graph 1 beginnt nicht bei 0. Hier gibt es schon am Anfang einen festen Betrag.'},{m:'Graph 2 fällt. Zum Doppelten gehört hier die Hälfte, das ist antiproportional.'},{ok:1},{m:'Graph 4 beginnt zwar bei 0, wird aber immer steiler. Zum Doppelten gehört mehr als das Doppelte.'}],
+  pic:(X,D)=>[x=>2+.6*x,x=>4/x,x=>x,x=>x*x/6].map((f,i)=>{const x=-235+(i%2)*245,y=-15+(i>1?205:0),G=gr({x,y,w:190,h:140,xm:6,ym:6,xs:1,ys:1,nl:1});return`<g data-pick="${i}" style="cursor:pointer">${rc(x-16,y-165,232,185,'',`rx="16" fill="transparent" stroke="var(--${D.sel===i?'or':'line'})" stroke-width="${D.sel===i?4:1.5}"`)}${G.s}${G.f(f,'bs',i===1?.7:0)}</g>`+bdg(x+190,y-145,i+1,D.sel===i,i)}).join(''),
+  good:'Der Graph einer proportionalen Zuordnung ist eine Gerade durch den Nullpunkt.',cmp:'Nullpunkt',h:['Zu 0 muss 0 gehören.','Zum Doppelten muss überall das Doppelte gehören. Deshalb ist der Graph gerade.']},
+ {t:'Widerlege den Satz',x:'Leo sagt: „Wenn etwas mehr wird und das andere auch mehr wird, ist es proportional.“',X:{},pic:()=>{const G=gr({x:-190,y:150,w:380,h:260,xm:10,ym:30,xs:2,ys:5,xl:'km',yl:'Preis in €'});return G.s+G.f(x=>4+2*x,'bs')+ci(G.X(4),G.Y(12),8,'kn')+ci(G.X(8),G.Y(20),8,'kn')+tx(G.X(4)+34,G.Y(12)+14,'12 €','or')+tx(G.X(8)+34,G.Y(20)+14,'20 €','or')},q:'Welches Beispiel zeigt, dass der Satz falsch ist?',
+  o:[['2 kg Mehl kosten 1,80 €, 4 kg kosten 3,60 €','Dieses Beispiel ist wirklich proportional. Es widerlegt den Satz nicht.'],['4 km Taxi kosten 12 €, 8 km kosten 20 €'],['4 Arbeiter brauchen 6 Tage, 8 Arbeiter 3 Tage','Hier wird eine Größe kleiner. Leo spricht aber von zwei Größen, die beide mehr werden.']],r:1,good:'Der Preis steigt mit der Strecke, aber 20 € ist nicht das Doppelte von 12 €. Ein Gegenbeispiel genügt.',cmp:'Gegenbeispiel',h:['Du suchst ein Beispiel, bei dem beide Größen wachsen, der Verdopplungstest aber scheitert.']},
+ {t:'Wie weit reicht das Modell?',x:'3 Maler brauchen 12 Stunden für eine Halle. Rechnerisch brauchen 720 Maler dann 3 Minuten.',X:{},pic:()=>{const G=gr({x:-190,y:150,w:380,h:260,xm:40,ym:36,xs:10,ys:12,xl:'Maler',yl:'Stunden'});return G.s+G.f(x=>36/x,'ht',1)},q:'Was sagst du dazu?',
+  o:[['Das stimmt, denn die Zuordnung ist antiproportional','Rechnerisch ja. Stelle dir aber 720 Menschen mit Farbrollen in einer Halle vor.'],['Das Modell passt nur, solange sich die Maler nicht im Weg stehen'],['Antiproportionale Rechnungen stimmen nie','Bei wenigen Malern passt die Rechnung gut. Ungeeignet wird sie erst bei sehr vielen.']],r:1,good:'Ein Modell gilt nur in einem sinnvollen Bereich. Prüfe dein Ergebnis immer an der Wirklichkeit.',cmp:'sinnvoll',h:['Wie viel Platz hat jeder Maler?']},
+ {t:'Halte die Regeln fest',x:'Tippe die passenden Wörter an. Zwei Wörter bleiben übrig.',X:{},pic:()=>tab(-240,-90,220,'Maler','Stunden',[['3','12'],['6','6'],['12','3']],{h:46})+tab(20,-90,220,'kg','€',[['2','5'],['4','10'],['8','20']],{h:46}),
+  gap:{s:['Antiproportional heißt: Zum Doppelten gehört die ','. Das ',' beider Größen bleibt gleich. Proportional heißt: Der Graph ist eine Gerade durch den ','.'],a:['Hälfte','Produkt','Nullpunkt'],c:['Summe','Nullpunkt','Hälfte','Produkt','das Doppelte']},good:'Wenn beides nicht passt, ist es keins von beidem. Dann darfst du nicht mit dem Dreisatz rechnen.',h:['Rechne in der linken Tabelle Maler mal Stunden.']}]},
+{t:'Größer machen',s:'Klasse 9',d:'Untersuche, wie Längen, Flächen und Volumen beim Vergrößern wachsen.',
+ thumb:()=>wuerfel(-190,110,1,70)+wuerfel(-40,110,2,70),
+ w:[['Streckfaktor k','Die Zahl, mit der alle Längen multipliziert werden.'],['Länge','Wächst mit dem Faktor k. Dazu gehören auch Umfang und Diagonale.'],['Flächeninhalt','Wächst mit dem Faktor k · k = k².'],['Volumen','Wächst mit dem Faktor k · k · k = k³.']],
+ e:['Beim Verdoppeln der Seite vervierfacht sich die Fläche, weil …','Das Volumen wächst schneller als die Oberfläche, weil …','Der Umfang ist anders als die Fläche, weil …'],
+ a:[
+ {t:'Verdopple die Seite',x:'Ein Quadrat wird vergrößert. Alle Seiten werden doppelt so lang.',X:{k:1,z:[]},guess:1,q:'Wie verändert sich der Flächeninhalt?',o:[['Er verdoppelt sich, weil die Seite doppelt so lang ist','Zähle die blauen Quadrate, die in das große Quadrat passen.'],['Er vervierfacht sich'],['Er wird achtmal so groß','Achtmal so groß wird das Volumen eines Würfels.']],r:1,sl:[{k:'k',min:1,max:4,n:'Seitenlänge mal',f:k=>k,l:'1',r:'4'}],on:see(2,3),goal:X=>X.z.length/2,tip:'Probiere die Faktoren 2 und 3',
+  pic:(X,D)=>{const s=X.k>3?76:92,k=X.k,o=-k*s/2;let q='';for(let i=0;i<k;i++)for(let j=0;j<k;j++)q+=rc(o+i*s,o+j*s-10,s,s,i||j?'tr':'tf');return q+tx(0,o+k*s+16,`${k} · ${k} = ${k*k} ${k===1?'Quadrat':'Quadrate'}`,'bl')},
+  good:'Das Quadrat wächst in zwei Richtungen: 2 · 2 = 4. Beim Faktor 3 sind es 3 · 3 = 9.',cmp:'in zwei Richtungen',h:['Wie oft passt das kleine Quadrat nebeneinander und wie oft übereinander?']},
+ {t:'Verdopple die Kante',x:'Jetzt wird ein Würfel vergrößert. Alle Kanten werden doppelt so lang.',X:{k:1,z:[]},guess:1,q:'Wie verändert sich das Volumen?',o:[['Es verdoppelt sich','Baue den großen Würfel in Gedanken aus kleinen. In einer Schicht liegen schon 4.'],['Es vervierfacht sich','Vier kleine Würfel sind nur die untere Schicht.'],['Es wird achtmal so groß']],r:2,sl:[{k:'k',min:1,max:4,n:'Kantenlänge mal',f:k=>k,l:'1',r:'4'}],on:see(2,3),goal:X=>X.z.length/2,tip:'Probiere die Faktoren 2 und 3',
+  pic:X=>{const s=[0,90,80,66,54][X.k],w=X.k*s*1.42;return wuerfel(-w/2,110,X.k,s)+tx(0,140,`${X.k} · ${X.k} · ${X.k} = ${X.k**3} ${X.k===1?'Würfel':'Würfel'}`,'bl')},
+  good:'In einer Schicht liegen 2 · 2 = 4 Würfel, und es gibt 2 Schichten: 2 · 2 · 2 = 8.',cmp:'Schicht',h:['Wie viele kleine Würfel liegen in der untersten Schicht? Wie viele Schichten gibt es?']},
+ {t:'Pizza vergleichen',x:'Eine kleine Pizza hat 20 cm Durchmesser, eine große 40 cm. Beide sind gleich dick.',X:{},pic:(X,D)=>{const p=(x,r)=>ci(x,0,r,'','fill="#e9b35f" stroke="var(--figL)" stroke-width="2.500"')+ci(x,0,r*.86,'','fill="#d9573b"')+rng(7).map(i=>ci(x+r*.55*Math.cos(i*.9+x),r*.55*Math.sin(i*.9+x)*(i%3?1:.3),r*.1,'','fill="#f6e3b4"')).join('');return p(-170,62)+p(90,124)+tx(-170,-90,'20 cm')+tx(90,-152,'40 cm')},
+  q:'Wie viele kleine Pizzen sind so viel wie eine große?',num:{a:4,unit:'kleine',err:v=>v===2?'Der Durchmesser ist doppelt so groß. Die Pizza wächst aber in zwei Richtungen.':v===8?'8 wäre richtig, wenn auch die Dicke doppelt so groß wäre.':'Zeichne ein Quadrat um jede Pizza und vergleiche die Quadrate.'},good:'Doppelter Durchmesser, vierfache Fläche. Kostet die große Pizza weniger als das Vierfache, lohnt sie sich.',cmp:'Fläche',h:['Denke an das Quadrat aus Aufgabe 1.']},
+ {t:'Dreimal so groß',x:'Eine Schachtel wird mit dem Faktor 3 vergrößert. Alle Kanten werden dreimal so lang.',X:{},pic:(X,D)=>wuerfel(-215,100,1,42)+wuerfel(-40,100,3,42),q:'Wievielmal so viel passt hinein?',num:{a:27,unit:'mal so viel',err:v=>v===3?'3 ist der Faktor für die Längen.':v===9?'9 ist der Faktor für die Flächen, zum Beispiel für den Karton.':v===6?'3 + 3 ist nicht der richtige Weg. Vergrößert wird in drei Richtungen, also 3 · 3 · 3.':'Wie viele Schichten gibt es und wie viele kleine Schachteln liegen in einer Schicht?'},good:'3 · 3 · 3 = 27. Für den Karton brauchst du aber nur 3 · 3 = 9-mal so viel.',cmp:'Volumen',h:['In einer Schicht liegen 3 · 3 kleine Schachteln.']},
+ {t:'Alles wird verdoppelt',x:'Alle Längen einer Figur werden doppelt so lang. Mit welchem Faktor wächst die Größe auf der Karte?',zones:['mal 2','mal 4','mal 8'],wide:1,cards:[{t:'Umfang eines Quadrats',c:0,m:'Der Umfang besteht aus Längen. Jede Seite wird doppelt so lang.'},{t:'Oberfläche eines Würfels',c:1,m:'Die Oberfläche besteht aus Flächen, jede wird viermal so groß.'},{t:'Volumen eines Würfels',c:2,m:'Das Volumen wächst in drei Richtungen: 2 · 2 · 2.'},{t:'Umfang eines Kreises',c:0,m:'Der Kreisumfang ist eine Länge: U = π · d.'},{t:'Flächeninhalt eines Kreises',c:1,m:'A = π · r². Aus r wird 2r, und (2r)² = 4r².'},{t:'Diagonale eines Rechtecks',c:0,m:'Die Diagonale ist eine Länge.'}],
+  good:'Längen wachsen mit k, Flächen mit k², Volumen mit k³.',cmp:'Länge',h:['Ist die Größe eine Länge, eine Fläche oder ein Volumen? Achte auf die Einheit: cm, cm² oder cm³.']},
+ {t:'Und umgekehrt?',x:'Ein quadratisches Beet hat 100 m². Es soll doppelt so groß werden und quadratisch bleiben.',X:{},pic:(X,D)=>{const a=D.solved?226:160;return rc(-150,-115+226-160,160,160,'tf')+(D.solved?rc(-150,-115,226,226,'','fill="none" stroke="var(--or)" stroke-width="4"')+tx(-37,-140,'14,1 m','or'):'')+tx(-70,31,'100 m²','nk')+tx(-70,134,'10 m','')},q:'Wie lang wird die neue Seite?',
+  o:[['20 m, also doppelt so lang','20 m · 20 m = 400 m². Das ist viermal so groß.'],['etwa 14,1 m'],['50 m','50 m · 50 m sind 2500 m². Prüfe durch Einsetzen.']],r:1,good:'14,1 · 14,1 ≈ 199. Genau ist die Seite √200 m lang, also 10 m mal √2.',cmp:'einsetzen',h:['Berechne die Fläche mit jeder vorgeschlagenen Seite.']},
+ {t:'Halte die Regeln fest',x:'Tippe die passenden Wörter an. Zwei Wörter bleiben übrig.',X:{},pic:()=>wuerfel(-210,95,1,62)+wuerfel(-60,95,2,62)+tx(-165,125,'k = 1','mut')+tx(30,125,'k = 2','mut'),
+  gap:{s:['Werden alle Längen mit k multipliziert, wächst der Umfang mit dem Faktor ',', der Flächeninhalt mit ',' und das Volumen mit ','.'],a:['k','k²','k³'],c:['k²','2k','k','3k','k³']},good:'Nur die Längen wachsen proportional zum Streckfaktor.',h:['Setze k = 2 ein und vergleiche: 2, 4 und 8.']}]},
+{t:'Winkel und Füllhöhen',s:'Klasse 10',d:'Entscheide, wo es gleichmäßig wächst und wo nicht.',
+ thumb:()=>gef(-95,130,190,250,GEF.keg,.45)+(()=>{const G=gr({x:40,y:120,w:150,h:210,xm:1,ym:1,xs:2,ys:2,nl:1});return G.s+G.f(t=>fuell(GEF.keg,t))})(),
+ w:[['gleichmäßiger Zufluss','In jeder Sekunde fließt gleich viel Wasser hinein.'],['Füllgraph','Zeigt, wie hoch das Wasser zu jeder Zeit steht.'],['Kreisbogen','Ein Stück vom Rand des Kreises. Er ist proportional zum Mittelpunktswinkel.'],['Sinus','Das Verhältnis Gegenkathete zu Hypotenuse. Er ist nicht proportional zum Winkel.']],
+ e:['Beim Kegel steigt das Wasser immer langsamer, weil …','Der doppelte Winkel gibt nicht die doppelte Seite, weil …','Bei einem Zylinder ist der Füllgraph …'],
+ a:[
+ {t:'Doppelter Winkel, doppelte Seite?',x:'Eine 10 m lange Leiter lehnt an der Wand. Bei α = 30° reicht sie 5 m hoch.',X:{w:30,z:[30]},guess:1,q:'Wie hoch reicht sie bei α = 60°?',o:[['10 m, weil der Winkel doppelt so groß ist','10 m erreicht die Leiter erst, wenn sie senkrecht steht.'],['etwa 8,7 m'],['7,5 m, weil es die Hälfte mehr ist','Miss im Bild nach oder rechne 10 m · sin 60°.']],r:1,sl:[{k:'w',min:10,max:85,step:5,n:'Winkel α',f:w=>w+'°',l:'flach',r:'steil'}],on:see(60,45),goal:X=>X.z.length/3,tip:'Stelle 45° und 60° ein',
+  pic:(X,D)=>{const w=(D.ph==='guess'?30:X.w)*Math.PI/180,L=300,x=120,y=140,c=L*Math.cos(w),s=L*Math.sin(w);return ln(x-c-30,y,x+30,y,'ax')+ln(x,y+0,x,y-320,'ax')+ln(x-c,y,x,y-s,'cd','style="stroke-width:7"')+ln(x,y,x,y-s,'ht')+tx(x+14,y-s/2,de(10*Math.sin(w),1)+' m','or l')+tx(x-c/2-26,y-s/2-14,'10 m')+tx(x-c+52,y-14,'α','bl')+`<path d="M${x-c+36},${y}A36,36 0 0 0 ${x-c+36*Math.cos(w)},${y-36*Math.sin(w)}" fill="none" stroke="var(--blue)" stroke-width="3"/>`},vb:'-275 -232 530 464',
+  good:'sin 60° ≈ 0,87, also etwa 8,7 m. Die Höhe wächst zuerst schnell und dann immer langsamer.',cmp:'Sinus',h:['Wie hoch kann eine 10 m lange Leiter höchstens reichen?']},
+ {t:'Ein Kegel wird gefüllt',x:'Wasser fließt gleichmäßig in einen Kegel mit der Spitze nach unten.',X:{t:0},guess:1,q:'Wie steigt das Wasser?',o:[['gleichmäßig, weil gleich viel hineinfließt','Es fließt gleich viel hinein. Oben braucht das Wasser aber mehr Platz.'],['erst schnell, dann immer langsamer'],['erst langsam, dann immer schneller','Unten ist der Kegel eng. Dort steigt das Wasser besonders schnell.']],r:1,sl:[{k:'t',min:0,max:100,n:'Zeit',f:t=>de(t/10,1)+' s',l:'leer',r:'voll'}],goal:X=>X.t/98,tip:'Fülle den Kegel ganz',
+  pic:(X,D)=>{const t=X.t/100,G=gr({x:10,y:140,w:215,h:260,xm:1,ym:1,xs:.25,ys:.25,nl:1,xl:'Zeit',yl:'Füllhöhe'});return gef(-140,140,200,260,GEF.keg,t)+G.s+(D.ph==='guess'?'':G.f(u=>fuell(GEF.keg,u),'bs',0,Math.max(t,.001))+ci(G.X(t),G.Y(t?fuell(GEF.keg,t):0),8,'kn'))},
+  good:'Je höher das Wasser steht, desto breiter ist der Kegel. Für jeden Zentimeter braucht es dann mehr Wasser.',cmp:'breiter',h:['Vergleiche den ersten und den letzten Zentimeter. Wo passt mehr Wasser hinein?']},
+ {t:'Welcher Graph gehört zur Vase?',x:'Die Vase wird nach oben immer enger. Das Wasser fließt gleichmäßig.',X:{},tip:'Graph antippen',seg:[{m:'Graph 1 gehört zu einem Zylinder. Dort ist es überall gleich breit.'},{m:'Graph 2 gehört zu einem Gefäß, das nach oben breiter wird.'},{ok:1}],
+  pic:(X,D)=>gef(-165,100,150,230,GEF.vas,.35)+[t=>t,t=>fuell(GEF.keg,t),t=>fuell(GEF.vas,t)].map((f,i)=>{const x=[-40,115,40][i],y=[-25,-25,170][i],G=gr({x,y,w:115,h:120,xm:1,ym:1,xs:2,ys:2,nl:1,xl:'Zeit',yl:''});return`<g data-pick="${i}" style="cursor:pointer">${rc(x-14,y-140,146,172,'',`rx="14" fill="transparent" stroke="var(--${D.sel===i?'or':'line'})" stroke-width="${D.sel===i?4:1.5}"`)}${G.s}${G.f(f,'bs')}</g>`+bdg(x+10,y-128,i+1,D.sel===i,i)}).join(''),
+  good:'Oben ist die Vase eng. Dort steigt das Wasser immer schneller, der Graph wird steiler. Der Graph ist kein Bild der Vase.',cmp:'eng',h:['Wo steigt das Wasser schneller, im weiten oder im engen Teil?','Schnell steigen heißt: Der Graph ist steil.']},
+ {t:'Gleichmäßig oder nicht?',x:'Sortiere: Ist die zweite Größe proportional zur ersten?',wide:1,zones:['proportional','nicht proportional'],cards:[{t:'Mittelpunktswinkel → Länge des Kreisbogens',c:0,m:'Doppelter Winkel, doppelter Bogen. Der Rand des Kreises ist überall gleich gekrümmt.'},{t:'Winkel α → sin α',c:1,m:'sin 30° = 0,5, aber sin 60° ≈ 0,87 und nicht 1.'},{t:'Zeit → Füllhöhe im Zylinder',c:0,m:'Der Zylinder ist überall gleich breit. Das Wasser steigt gleichmäßig.'},{t:'Zeit → Füllhöhe im Kegel',c:1,m:'Der Kegel ist nicht überall gleich breit.'},{t:'Radius → Fläche des Kreises',c:1,m:'Doppelter Radius, vierfache Fläche.'},{t:'Mittelpunktswinkel → Fläche des Kreisausschnitts',c:0,m:'Doppelter Winkel, doppeltes Kuchenstück.'}],
+  good:'Auch bei Winkeln gibt es beides: Der Bogen ist proportional zum Winkel, der Sinus nicht.',cmp:'verdoppeln',h:['Nutze den Verdopplungstest mit 30° und 60°.']},
+ {t:'Bogenlänge berechnen',x:'Zu einem Winkel von 45° gehört ein Kreisbogen von 6 cm. Der Kreis bleibt gleich.',X:{},pic:(X,D)=>{const s=(a,c,r=140)=>{const w=a*Math.PI/180;return`<path d="M0,0L${r},0A${r},${r} 0 ${a>180?1:0} 0 ${r*Math.cos(w)},${-r*Math.sin(w)}Z" class="${c}"/>`};return`<g transform="translate(-20 20)">`+ci(0,0,140,'tl')+s(120,'tr')+s(45,'tf')+tx(172,-62,'6 cm','bl')+tx(-10,-166,D.solved?'16 cm':'? cm','or')+tx(48,-20,'45°','nk')+`</g>`},q:'Wie lang ist der Bogen bei 120°?',num:{a:16,unit:'cm',err:v=>v===81?'Du hast 75 addiert. Winkel und Zentimeter kannst du nicht zusammenzählen.':v===18?'Das wäre der Bogen für 135°, also dreimal 45°.':'Berechne zuerst den Bogen für 15°. 15° ist ein Drittel von 45°.'},good:'Für 15° sind es 2 cm, für 120° sind es 8 · 2 cm = 16 cm. Hier darfst du den Dreisatz benutzen.',cmp:'proportional',h:['Ist der Bogen proportional zum Winkel? Dann hilft der Dreisatz.','45° : 3 = 15° und 6 cm : 3 = 2 cm.']},
+ {t:'Halb hoch, halb voll?',x:'Ein kegelförmiges Glas ist bis zur halben Höhe gefüllt.',X:{},pic:(X,D)=>gef(0,120,260,260,GEF.keg,.125)+ln(-150,-10,150,-10,'ext')+tx(168,-10,'½ h','bl')+(D.solved?tx(0,75,'1/8','nk'):''),q:'Welcher Anteil des ganzen Glases ist gefüllt?',o:[['{1/2}, weil es halb hoch gefüllt ist','Unten ist das Glas viel schmaler als oben. In die untere Hälfte passt weniger.'],['{1/4}, weil Höhe und Breite halb so groß sind','Der gefüllte Teil ist in drei Richtungen halb so groß, nicht in zwei.'],['{1/8}'],['{1/3}, weil es ein Kegel ist','{1/3} gehört zum Vergleich von Kegel und Zylinder. Hier vergleichst du zwei Kegel.']],r:2,good:'Der kleine Kegel ist in alle drei Richtungen halb so groß: {1/2} · {1/2} · {1/2} = {1/8}.',cmp:'in drei Richtungen',h:['Vergleiche den gefüllten Kegel mit dem ganzen Kegel. Mit welchem Faktor ist er verkleinert?']},
+ {t:'Halte die Regeln fest',x:'Tippe die passenden Wörter an. Zwei Wörter bleiben übrig.',X:{},pic:()=>gef(-150,120,150,200,GEF.keg,.4)+gef(90,120,250,200,GEF.zyl,.4),
+  gap:{s:['In einem Zylinder steigt das Wasser ','. In einem Kegel mit der Spitze nach unten steigt es immer ','. Der doppelte Winkel gibt ',' den doppelten Sinus.'],a:['gleichmäßig','langsamer','nicht'],c:['schneller','gleichmäßig','nicht','langsamer','immer']},good:'Prüfe auch in Klasse 10 zuerst: Gehört zum Doppelten wirklich das Doppelte?',h:['Vergleiche die Breite der Gefäße von unten nach oben.']}]}
+]};
+
+/* Gemeinsamer Kern der Lern-Apps: Startseite, Aufgabenablauf, Rückmeldung, Finger.
+   Eine App liefert APP={key,title,sub,stages:[{t,s,d,thumb,w,e,a:[Aufgaben]}]}.
+   Ablauf einer Aufgabe: vermuten (guess) > ausprobieren (goal) > prüfen > mit dem ersten Versuch vergleichen. */
+const URHEBER='';
+const $=s=>document.querySelector(s), app=$('#app'), over=$('#over');
+const I={back:'<svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg>',ok:'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.6 4.6L19 7.5"/></svg>',
+ say:'<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4.200 4.200 0 010 6M18 6.500a8 8 0 010 11"/></svg>',
+ book:'<svg viewBox="0 0 24 24"><path d="M12 6.500C10 5 7 4.500 4 5v13c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500V5c-3-.5-6 0-8 1.500zM12 6.500v13"/></svg>'};
+/* Zeichenhilfen */
+const de=(x,n=2)=>String(+(+x).toFixed(n)).replace('.',',').replace('-','−');
+const fr=(a,b)=>`<span class="fr" role="img" aria-label="${a}/${b}"><i>${a}</i><i>${b}</i></span>`;
+const md=s=>String(s).replace(/(\d) (?=(%|€|°|[cdk]?m[²³]?|kg|t|h|min|Uhr)(?![\wäöüß]))/g,'$1\u00a0').replace(/ · /g,'\u00a0· ').replace(/\{([^{}\/]+)\/([^{}\/]+)\}/g,(_,a,b)=>fr(a,b));
+const plain=s=>String(s).replace(/<[^>]+>/g,' ').replace(/[{}]/g,'').replace(/\s+/g,' ');
+const n1=x=>(+x).toFixed(1);
+const ln=(x1,y1,x2,y2,c='ed',x='')=>`<line x1="${n1(x1)}" y1="${n1(y1)}" x2="${n1(x2)}" y2="${n1(y2)}" class="${c}" ${x}/>`;
+const rc=(x,y,w,h,c='tl',x2='')=>`<rect x="${n1(x)}" y="${n1(y)}" width="${n1(Math.max(0,w))}" height="${n1(Math.max(0,h))}" class="${c}" ${x2}/>`;
+const ci=(x,y,r,c='',x2='')=>`<circle cx="${n1(x)}" cy="${n1(y)}" r="${n1(r)}" class="${c}" ${x2}/>`;
+const tx=(x,y,t,c='',x2='')=>`<text x="${n1(x)}" y="${n1(y)}" class="${c}" ${x2}>${t}</text>`;
+const pg=(ps,c='',x='')=>`<polygon points="${ps.map(p=>n1(p[0])+','+n1(p[1])).join(' ')}" class="${c}" ${x}/>`;
+const pl=(ps,c='',x='')=>`<polyline points="${ps.map(p=>n1(p[0])+','+n1(p[1])).join(' ')}" fill="none" class="${c}" ${x}/>`;
+const frS=(x,y,a,b,c='',s=24)=>`<g>${tx(x,y-s*.62,a,c,`style="font-size:${s}px"`)}<line x1="${x-s*.32*String(b).length-3}" x2="${x+s*.32*String(b).length+3}" y1="${y}" y2="${y}" stroke="${c.includes('or')?'var(--or)':c.includes('bl')?'var(--blue)':'var(--ink)'}" stroke-width="2.500"/>${tx(x,y+s*.68,b,c,`style="font-size:${s}px"`)}</g>`;
+const bdg=(x,y,n,on,d)=>`<g data-pick="${d}" style="cursor:pointer">${ci(x,y,17,'',`fill="var(--${on?'or':'card'})" stroke="var(--${on?'or':'ink'})" stroke-width="2.500"`)}<text x="${n1(x)}" y="${n1(y)}" style="stroke:none;fill:var(--${on?'on':'ink'})">${n}</text></g>`;
+/* Koordinatensystem: G.s = Achsen, G.X/G.Y = Umrechnung, G.f = Funktionsgraph */
+const gr=o=>{const X=v=>o.x+v/o.xm*o.w,Y=v=>o.y-v/o.ym*o.h;let s='';for(let v=o.xs;v<=o.xm+1e-9;v+=o.xs)s+=ln(X(v),o.y,X(v),o.y-o.h,'gr')+(o.nl?'':tx(X(v),o.y+17,de(v),'sm mut'));for(let v=o.ys;v<=o.ym+1e-9;v+=o.ys)s+=ln(o.x,Y(v),o.x+o.w,Y(v),'gr')+(o.nl?'':tx(o.x-9,Y(v),de(v),'sm mut r'));
+  s+=ln(o.x,o.y,o.x+o.w+12,o.y,'ax')+ln(o.x,o.y,o.x,o.y-o.h-12,'ax')+(o.xl?tx(o.x+o.w+12,o.y+(o.nl?20:38),o.xl,'sm r'):'')+(o.yl?tx(o.x-(o.nl?6:30),o.y-o.h-28,o.yl,'sm l'):'');
+  return{s,X,Y,f:(g,c='bs',a=0,b=o.xm,x='')=>pl(rng(81).map(i=>a+(b-a)*i/80).map(v=>[X(v),Y(g(v))]).filter(p=>p[1]>=o.y-o.h-8&&p[1]<=o.y+1),c,x)}};
+const svg=(inner,vb='-260 -200 520 400')=>`<svg viewBox="${vb}" aria-hidden="true">${inner}</svg>`;
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)), rng=n=>Array.from({length:n},(_,i)=>i);
+
+let ST,S,X,D;
+const Q=()=>ST[S.st].a[S.i], KEY='lernapp-'+APP.key;
+ST=APP.stages;S={v:'home',st:0,i:0,done:ST.map(()=>[])};
+try{const d=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(d)&&d.length===ST.length&&d.every(Array.isArray))S.done=d}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S.done))}catch(e){}};
+const hush=()=>{try{speechSynthesis.cancel()}catch(e){}};
+const copy=o=>typeof o==='function'?o():o===undefined?{}:JSON.parse(JSON.stringify(o));
+function start(st,i){S.v='task';S.st=st;S.i=i;const a=Q();X=copy(a.X);
+  D={sel:null,fb:null,solved:false,hint:0,ph:a.guess?'guess':a.goal?'try':'ask',g:null,first:null,gaps:a.gap?Array(a.gap.a.length).fill(null):null,wr:[],val:'',pl:a.cards?a.cards.map(()=>-1):null,cs:null,bad:0};
+  hush();render()}
+
+/* Ansichten */
+function home(){S.v='home';hush();const n=ST.length;app.innerHTML=`<main class="home pad"><h1>${APP.title}</h1><p>${APP.sub}</p><div class="cards ${n===2?'n2':n===4?'n4':''}">${ST.map((s,i)=>{const d=new Set(S.done[i]).size,m=s.a.length;return`<button class="lvl" data-open="${i}">${svg(s.thumb())}<div><b>${s.t}</b><span>${s.s}</span><span>${s.d}</span><span>${d?`${d} von ${m} Aufgaben gelöst`:`${m} Aufgaben`}</span><div class="prog" style="padding:0"><i style="width:${d/m*100}%"></i></div></div></button>`}).join('')}</div>${URHEBER?`<footer class="urh">${URHEBER}</footer>`:''}</main>`}
+const optList=o=>`<div class="list" role="radiogroup">${o.map((q,i)=>D.solved&&i!==D.sel?'':`<button role="radio" aria-checked="${D.sel===i}" class="${D.sel===i?'on':''}" data-opt="${i}"><i class="o">${I.ok}</i><span>${md(q[0])}</span></button>`).join('')}</div>`;
+const slider=s=>`<div class="sl">${s.n?`<p><span>${s.n}</span><span id="v-${s.k}">${s.f?md(s.f(X[s.k],X)):''}</span></p>`:''}<input type="range" id="r-${s.k}" data-k="${s.k}" aria-label="${s.n||s.l}" min="${s.min}" max="${s.max}" step="${s.step||1}" value="${X[s.k]}" style="--p:${(X[s.k]-s.min)/(s.max-s.min)*100}%"><div><span>${s.l||''}</span><span>${s.r||''}</span></div></div>`;
+const stepper=s=>`<div class="stp"><span>${md(s.n)}</span><b>${s.f?md(s.f(X[s.k])):X[s.k]}</b><div><button data-step="${s.k}|-1" aria-label="${plain(s.n)} weniger" ${X[s.k]<=s.min?'disabled':''}>−</button><button data-step="${s.k}|1" aria-label="${plain(s.n)} mehr" ${X[s.k]>=s.max?'disabled':''}>+</button></div></div>`;
+function body(a){let s='';
+  if(D.ph==='guess')return`<p class="q">${md(a.q)}</p>`+optList(a.o)+`<p style="color:var(--ink2)">Noch gibt es kein Richtig oder Falsch. Lege dich fest.</p>`;
+  if(a.sl)s+=a.sl.map(slider).join('');if(a.st)s+=a.st.map(stepper).join('');if(a.bt)s+=`<div class="bts">${a.bt.map(b=>`<button data-tap="${b[0]}">${md(b[1])}</button>`).join('')}</div>`;
+  if(D.ph==='try')return s;
+  if(a.seg)s+=`<div class="seg" role="radiogroup" aria-label="Auswahl">${a.seg.map((q,i)=>`<button role="radio" aria-checked="${D.sel===i}" class="${D.sel===i?'on':''}" data-opt="${i}">${q.n||i+1}</button>`).join('')}</div>`;
+  if(a.o)s+=(a.q?`<p class="q">${md(a.q)}</p>`:'')+optList(a.o);
+  if(a.num)s+=(a.q?`<p class="q">${md(a.q)}</p>`:'')+`<div class="num"><output aria-live="polite"><span>${md(a.num.pre||'')}</span><i>${D.val}</i><span>${md(a.num.unit||'')}</span></output>${D.solved?'':`<div class="keys">${['1','2','3','⌫','4','5','6',a.num.neg?'−':',','7','8','9','0'].map(k=>`<button data-key="${k}" aria-label="${k==='⌫'?'Löschen':k}">${k}</button>`).join('')}</div>`}</div>`;
+  if(a.gap){const g=a.gap;s+=`<div class="satz">${g.s.map((t,j)=>{const m=j?/^\s?[.,;:!?]+/.exec(t):null,p=m?m[0].trim():'';return(m?p+'</span>':j?'</span>':'')+md(m?t.slice(m[0].length):t)+(j<g.a.length?`<span class="nb"><button class="gap ${D.gaps[j]!=null?'f':''} ${D.wr.includes(j)?'x':''}" data-gap="${j}" aria-label="Lücke ${j+1}">${D.gaps[j]!=null?md(g.c[D.gaps[j]]):'…'}</button>`:'')}).join('')}</div>${D.solved?'':`<div class="chips">${g.c.map((c,j)=>`<button data-word="${j}" ${D.gaps.includes(j)||D.solved?'disabled':''}>${md(c)}</button>`).join('')}</div>`}`}
+  return s}
+function board(a){const z=a.zones,card=i=>{const c=a.cards[i],h=c.h?(typeof c.h==='function'?c.h(D):c.h):md(c.t);return`<button class="kc ${D.cs===i?'s':''} ${D.solved?'g':D.wr.includes(i)?'w':''}" data-c="${i}"><span>${h}</span></button>`};
+  const inz=k=>a.cards.map((_,i)=>i).filter(i=>D.pl[i]===k).map(card).join('');
+  return`<div class="board ${a.order?'ord':''} ${a.wide?'wide':''} ${D.cs!=null?'sel':''} ${D.solved&&!a.after?'fin':!D.solved&&D.pl.every(p=>p>=0)?'leer':''}"><div class="zones">${z.map((l,k)=>`<div class="zone" data-z="${k}"><b><span>${md(l)}</span></b><div class="in">${inz(k)}</div></div>`).join('')}</div><div class="pile" data-z="-1">${inz(-1)||(D.solved&&a.after?md(a.after):'')}</div></div>`}
+function draw(){const e=$('#pic');if(e)e.innerHTML=Q().pic(X,D);(Q().sl||[]).forEach(s=>{const v=$('#v-'+s.k);if(v&&s.f)v.innerHTML=md(s.f(X[s.k],X))})}
+function ready(a){if(D.ph==='try')return false;if(D.ph==='guess')return D.sel!=null;if(a.gap)return D.gaps.every(g=>g!=null);if(a.num)return/\d/.test(D.val);if(a.cards)return D.pl.every(p=>p>=0);if(a.check&&!a.o)return a.ready?a.ready(X,D):true;return D.sel!=null}
+function render(){
+  if(S.v==='home')return home();const st=ST[S.st];
+  if(S.v==='end'){app.innerHTML=`<main class="task pad"><div class="end"><div class="big">${I.ok}</div><h1>${new Set(S.done[S.st]).size===st.a.length?'Stufe geschafft':'Ende der Stufe'}</h1><div class="satz"><b>Erkläre es jetzt jemandem.</b> Benutze dabei einen dieser Satzanfänge:<ul>${st.e.map(x=>`<li>${md(x)}</li>`).join('')}</ul></div><div class="row"><button class="sec" data-act="again">Nochmal üben</button><button class="go" data-act="home">Zur Übersicht</button></div></div></main>`;return}
+  const a=Q(),keep=$('.scroll')?.scrollTop||0,tip=D.ph==='guess'?'Erst vermuten':D.solved?'':typeof a.tip==='function'?a.tip(X):a.tip||'';
+  const xt=typeof a.x==='function'?a.x(X,D):a.x;
+  app.innerHTML=`<main class="task"><nav class="pad"><button data-act="home" aria-label="Zur Übersicht">${I.back}<span class="t">Übersicht</span></button><strong>${st.t}</strong><span class="r"><button data-act="say" aria-label="Aufgabe vorlesen">${I.say}<span class="t">Vorlesen</span></button><button data-act="words" aria-label="Wörter nachschlagen">${I.book}<span class="t">Wörter</span></button></span></nav>
+  <div class="dots pad">${st.a.map((_,i)=>`<button data-go="${i}" aria-label="Aufgabe ${i+1}" class="${i===S.i?'c':S.done[S.st].includes(i)?'d':''}"><i></i></button>`).join('')}</div>
+  <div class="split pad${a.cards?' bd':''}"><section class="stage">${a.cards?board(a):`<svg viewBox="${a.vb||'-265 -232 530 464'}" id="pic" role="group" aria-label="Zeichnung zur Aufgabe"></svg><div class="tip">${tip}</div>`}</section>
+  <section class="panel"><div class="scroll"><div><h2>${md(a.t)}</h2><p>${md(xt)}</p></div>${body(a)}${D.hint?`<div class="box hint"><b>Tipp</b>${md(a.h.slice(0,D.hint).join(' '))}</div>`:''}${D.fb?`<div class="box ${D.fb.ok?'good':'bad'}" role="status"><b>${D.fb.ok?'Richtig':'Noch nicht'}</b>${md(D.fb.m)}</div>`:''}</div>
+  <div class="row">${D.solved||D.ph==='guess'?'':`<button class="sec" data-act="hint" ${D.hint>=a.h.length?'disabled':''}>Tipp</button>`}${D.solved?`<button class="go next" data-act="next">Weiter</button>`:`<button class="go" data-act="check" ${ready(a)?'':'disabled'}>${D.ph==='guess'?'Vermutung festhalten':D.ph==='try'?'Erst ausprobieren':'Prüfen'}</button>`}</div></section></div></main>`;
+  if(!a.cards)draw();const sc=$('.scroll');sc.scrollTop=D.fb||D.ph==='ask'&&a.goal?sc.scrollHeight:keep;
+}
+/* Prüfen */
+function solve(m){const a=Q();D.solved=true;let v='';const w=a.cmp?` Benutze das Wort „${a.cmp}“.`:'';
+  if(D.g!=null)v=`<b style="margin-top:8px;color:inherit">Deine Vermutung war: ${a.o[D.g][0]}</b>${D.g===a.r?'Womit kannst du sie jetzt begründen?':'Was hast du gesehen, das dagegen spricht?'}${w}`;
+  else if(D.bad){const f=D.first;v=`<b style="margin-top:8px;color:inherit">Vergleiche mit deinem ersten Versuch${a.o&&f!=null?`: ${a.o[f][0]}`:a.num?`: ${f}`:a.seg?`: ${a.seg[f].n||'Bild '+(f+1)}`:'.'}</b>${a.cards?'Welche Karte hast du umgelegt? Erkläre, warum.':'Was war daran anders?'}${w}`}
+  if(a.gap)v='';D.fb={ok:1,m:(typeof m==='function'?m(X,D):m)+v};if(!S.done[S.st].includes(S.i))S.done[S.st].push(S.i);save();render()}
+function fail(m,f){if(!D.bad)D.first=f??null;D.bad++;D.fb={ok:0,m};render()}
+function check(){const a=Q();
+  if(D.ph==='guess'){D.g=D.sel;D.sel=null;D.ph=a.goal?'try':'ask';return render()}
+  if(a.gap){D.wr=a.gap.a.map((w,i)=>a.gap.c[D.gaps[i]].trim()===w.trim()?-1:i).filter(i=>i>=0);return D.wr.length?fail('Die rot markierten Wörter passen noch nicht. Tippe sie an, um sie zu entfernen.'):solve(a.good)}
+  if(a.num){const v=parseFloat(D.val.replace('−','-').replace(',','.'));return Math.abs(v-a.num.a)<=(a.num.tol||1e-9)?solve(a.good):fail((a.num.err&&a.num.err(v))||a.num.m||'Prüfe deine Rechnung am Bild.',D.val)}
+  if(a.cards){
+    if(a.order){const s=a.zones.map((_,k)=>D.pl.indexOf(k)),j=s.findIndex((c,k)=>k+1<s.length&&a.cards[c].v>a.cards[s[k+1]].v);D.wr=j<0?[]:[s[j],s[j+1]];return j<0?solve(a.good):fail(a.err(a.cards[s[j]],a.cards[s[j+1]]))}
+    D.wr=a.cards.map((c,i)=>c.c===D.pl[i]?-1:i).filter(i=>i>=0);return D.wr.length?fail((D.wr.length>1?`${D.wr.length} Karten liegen noch falsch. `:'')+a.cards[D.wr[0]].m):solve(a.good)}
+  if(a.seg){const q=a.seg[D.sel];return q.ok?solve(a.good):fail(q.m,D.sel)}
+  if(a.o)return D.sel===a.r?solve(a.good):fail(a.o[D.sel][1],D.sel);
+  const r=a.check(X,D);return r===true?solve(a.good):fail(r,a.snap?a.snap(X):null)}
+const pick=i=>{if(!D.solved){D.sel=i;D.fb=null;render()}};
+const met=()=>{const a=Q();if(D.ph==='try'&&a.goal(X)>=1){D.ph='ask';return true}return false};
+const put=(c,z)=>{const a=Q();if(D.solved)return;if(z>=0&&a.order){const o=D.pl.indexOf(z);if(o>=0&&o!==c)D.pl[o]=D.pl[c]}D.pl[c]=z;D.cs=null;D.wr=[];D.fb=null;render()};
+
+app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.c!=null)return;const d=b.dataset,a=S.v==='task'?Q():null;
+  if(d.open!=null){const i=+d.open,f=ST[i].a.findIndex((_,j)=>!S.done[i].includes(j));return start(i,f<0?0:f)}
+  if(d.go!=null)return start(S.st,+d.go);if(d.opt!=null)return pick(+d.opt);
+  if(d.step){const[k,n]=d.step.split('|'),s=a.st.find(s=>s.k===k);X[k]=clamp(X[k]+ +n*(s.by||1),s.min,s.max);a.on?.(X,k);if(!D.solved)D.fb=null;met();return render()}
+  if(d.tap!=null){a.tap(X,d.tap,D);if(!D.solved)D.fb=null;met();return render()}
+  if(d.key){if(D.solved)return;const k=d.key;if(k==='⌫')D.val=D.val.slice(0,-1);else if(k==='−')D.val=D.val[0]==='−'?D.val.slice(1):'−'+D.val;else if(k===','){if(!D.val.includes(','))D.val=(D.val||'0')+','}else if(D.val.length<7)D.val=(D.val==='0'?'':D.val)+k;D.fb=null;return render()}
+  if(d.word!=null){const g=D.gaps.indexOf(null);if(g>=0){D.gaps[g]=+d.word;D.fb=null;render()}return}
+  if(d.gap!=null){if(!D.solved){D.gaps[+d.gap]=null;D.wr=D.wr.filter(i=>i!==+d.gap);D.fb=null;render()}return}
+  switch(d.act){
+   case'home':return home();case'again':S.done[S.st]=[];save();return start(S.st,0);
+   case'hint':D.hint++;D.fb=null;return render();case'check':return check();
+   case'next':if(S.i+1<ST[S.st].a.length)return start(S.st,S.i+1);S.v='end';hush();return render();
+   case'words':over.innerHTML=`<div class="dim"><div class="sheet" role="dialog" aria-label="Wörter"><div class="grab"></div><header><b>Wörter</b><button id="zu">Fertig</button></header><dl>${ST[S.st].w.map(w=>`<dt>${md(w[0])}</dt><dd>${md(w[1])}</dd>`).join('')}</dl></div></div>`;return $('#zu').focus();
+   case'say':try{hush();const u=new SpeechSynthesisUtterance(plain([a.t,typeof a.x==='function'?a.x(X,D):a.x,D.ph!=='try'&&a.q||'',D.hint?a.h.slice(0,D.hint).join(' '):'',D.fb?D.fb.m:''].filter(Boolean).join('. ')));u.lang='de-DE';u.rate=.95;speechSynthesis.speak(u)}catch(e){}
+  }});
+over.addEventListener('click',e=>{if(e.target.id==='zu'||e.target.className==='dim')over.innerHTML=''});
+addEventListener('keydown',e=>{if(e.key==='Escape')over.innerHTML='';if(S.v==='task'&&Q().num&&!D.solved&&D.ph==='ask'&&!e.metaKey&&!e.ctrlKey){const k={Backspace:'⌫','.':',','-':'−'}[e.key]||e.key;const b=[...document.querySelectorAll('[data-key]')].find(b=>b.dataset.key===k);if(b){e.preventDefault();b.click()}}});
+app.addEventListener('input',e=>{const k=e.target.dataset?.k;if(!k)return;const r=e.target;X[k]=+r.value;r.style.setProperty('--p',(r.value-r.min)/(r.max-r.min)*100+'%');Q().on?.(X,k);draw()});
+app.addEventListener('change',e=>{if(e.target.dataset?.k){if(met()||(D.fb&&!D.solved&&!(D.fb=null)))render()}});
+
+/* Finger */
+let P=null;
+const pt=(el,e)=>{const m=el.getScreenCTM();return[(e.clientX-m.e)/m.a,(e.clientY-m.f)/m.d]};
+app.addEventListener('pointerdown',e=>{if(S.v!=='task'||P)return;
+  const c=e.target.closest('.kc');if(c){if(D.solved)return;P={c:+c.dataset.c,el:c,id:e.pointerId,s:[e.clientX,e.clientY],mv:0};try{c.setPointerCapture(e.pointerId)}catch(x){}return}
+  const z=e.target.closest('.zone');if(z&&D.cs!=null)return put(D.cs,+z.dataset.z);
+  const el=e.target.closest('#pic');if(!el||D.ph==='guess')return;e.preventDefault();const t=e.target.closest('[data-pick],[data-t],[data-d]'),q=pt(el,e);
+  P={el,id:e.pointerId,t:t?{...t.dataset}:{},s:q,l:q,mv:0};try{el.setPointerCapture(e.pointerId)}catch(x){}});
+const zoneAt=e=>document.elementsFromPoint(e.clientX,e.clientY).map(x=>x.closest?.('[data-z]')).find(Boolean);
+app.addEventListener('pointermove',e=>{if(!P||e.pointerId!==P.id)return;const a=Q();
+  if(P.c!=null){const x=e.clientX-P.s[0],y=e.clientY-P.s[1];P.mv=Math.max(P.mv,Math.hypot(x,y));if(P.mv<8)return;P.el.classList.add('mv');P.el.style.transform=`translate(${x}px,${y}px) scale(1.05)`;document.querySelectorAll('.zone').forEach(z=>z.classList.toggle('over',z===zoneAt(e)));P.el.closest('.zone')&&(P.el.closest('.zone').style.overflow='visible');return}
+  const q=pt(P.el,e);P.mv=Math.max(P.mv,Math.hypot(q[0]-P.s[0],q[1]-P.s[1]));if(P.mv<5)return;
+  if(a.drag&&(P.t.d!=null||a.any)&&!D.solved){a.drag(X,q,P.t.d,[q[0]-P.l[0],q[1]-P.l[1]]);if(D.fb){D.fb=null;P.dirty=1}draw()}P.l=q});
+const up=e=>{if(!P||e.pointerId!==P.id)return;const p=P;P=null;const a=Q(),tap=e.type==='pointerup';
+  if(p.c!=null){if(p.mv>=8){const z=tap&&zoneAt(e);return put(p.c,z?+z.dataset.z:D.pl[p.c])}
+    if(!tap)return;if(a.order){if(D.pl[p.c]>=0)return put(p.c,-1);const f=a.zones.findIndex((_,k)=>!D.pl.includes(k));return put(p.c,f)}
+    D.cs=D.cs===p.c?null:p.c;return render()}
+  if(p.mv<8&&tap){if(p.t.pick!=null&&(a.seg||a.o)&&D.ph==='ask')return pick(+p.t.pick);
+    if(p.t.t!=null&&a.tap&&!D.solved){a.tap(X,p.t.t,D);D.fb=null;met();return render()}}
+  if(met()||p.dirty||a.drag&&p.mv>=5)render()};
+app.addEventListener('pointerup',up);app.addEventListener('pointercancel',up);
+
+const boot=d=>{if(d&&d.v==='task'&&ST[d.st]?.a[d.i])start(d.st,d.i);else home()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({v:S.v,st:S.st,i:S.i}));hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script>
+</body>
+</html>

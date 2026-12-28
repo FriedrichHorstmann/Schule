@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Wo ist die Höhe?</title>
+<meta name="claude:search" content="Lern-App für das iPad im Mathematikunterricht, Klasse 7 bis 10. Lernende finden die Höhe im drehbaren Dreieck, im Prisma in jeder Lage sowie in Pyramide und Kegel. Sie drehen Figuren mit dem Finger, tippen Linien und Flächen an und bekommen passende Rückmeldungen. Aussehen wie eine iOS-App, mit drei Stufen.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Höhe">
+<style>
+:root{color-scheme:light;--bg:#f2f2f7;--card:#fff;--ink:#111114;--ink2:#5f5f68;--line:#d9d9e0;--fill:#e9e9ef;--blue:#0067d6;--blueT:#e3effd;--or:#d65a00;--orT:#ffeddd;--ok:#1b7f3b;--okT:#e2f5e7;--bad:#c4231a;--badT:#fdeae8;--bar:rgba(242,242,247,.86);--fig:#dfe4f3;--figL:#46506e;--on:#fff;--sh:0 1px 2px rgba(0,0,0,.05),0 8px 28px rgba(20,20,50,.07);--h:226;--s:34%;--l0:66%;--l1:26%}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#000;--card:#1c1c1e;--ink:#f5f5f7;--ink2:#a9a9b2;--line:#3a3a3e;--fill:#2c2c30;--blue:#4da3ff;--blueT:#10294a;--or:#ff9f45;--orT:#43270c;--ok:#4cd471;--okT:#12331c;--bad:#ff7a70;--badT:#43191a;--bar:rgba(0,0,0,.8);--fig:#2d3550;--figL:#b4bfe0;--on:#08111d;--sh:none;--sel:#5b5b61;--l0:22%;--l1:22%}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#000;--card:#1c1c1e;--ink:#f5f5f7;--ink2:#a9a9b2;--line:#3a3a3e;--fill:#2c2c30;--blue:#4da3ff;--blueT:#10294a;--or:#ff9f45;--orT:#43270c;--ok:#4cd471;--okT:#12331c;--bad:#ff7a70;--badT:#43191a;--bar:rgba(0,0,0,.8);--fig:#2d3550;--figL:#b4bfe0;--on:#08111d;--sh:none;--sel:#5b5b61;--l0:22%;--l1:22%}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.42 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%;overflow-x:hidden}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button:focus-visible,input:focus-visible,svg:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+h1,h2,p{margin:0}
+#app{height:100%}
+.pad{padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}
+/* Start */
+.home{min-height:100%;padding-top:calc(40px + env(safe-area-inset-top,0px));padding-bottom:40px;max-width:1240px;margin:auto;display:flex;flex-direction:column}
+.home h1{font-size:40px;line-height:1.08;font-weight:700;letter-spacing:-.02em}
+.home>p{font-size:20px;color:var(--ink2);margin:8px 0 28px;max-width:36em}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;flex:1;max-height:600px}
+.lvl{background:var(--card);border-radius:26px;box-shadow:var(--sh);text-align:left;overflow:hidden;display:flex;flex-direction:column;transition:transform .2s}
+.lvl:active{transform:scale(.975)}
+.lvl svg{width:100%;flex:1;min-height:180px;background:var(--fig0,var(--blueT))}
+.lvl:nth-child(2) svg{--fig0:var(--orT)}.lvl:nth-child(3) svg{--fig0:var(--okT)}
+.lvl div{padding:18px 20px 20px;min-height:224px}.lvl .prog{min-height:0}
+.lvl b{display:block;font-size:22px;line-height:1.2;letter-spacing:-.01em}
+.lvl span{color:var(--ink2);display:block;margin-top:4px}
+.prog{height:6px;border-radius:3px;background:var(--fill);margin-top:14px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--ok);border-radius:3px}
+/* Aufgabe */
+.task{height:100%;display:flex;flex-direction:column}
+nav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding-top:calc(6px + env(safe-area-inset-top,0px));padding-bottom:6px;background:var(--bar);flex:none}
+nav button{min-height:44px;color:var(--blue);display:inline-flex;align-items:center;gap:4px;justify-self:start}
+nav .r{justify-self:end;display:flex;gap:18px}
+nav strong{font-weight:600}
+nav svg,.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.dots{display:flex;gap:6px;padding-top:4px;padding-bottom:12px;flex:none}
+.dots button{flex:1;height:28px;display:flex;align-items:center}
+.dots i{display:block;width:100%;height:5px;border-radius:3px;background:var(--fill)}
+.dots .d i{background:var(--ok)}.dots .c i{background:var(--blue)}
+.split{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(330px,1fr);gap:20px;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+.stage{background:var(--card);border-radius:26px;box-shadow:var(--sh);position:relative;overflow:hidden;min-height:0}
+.stage>svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;-webkit-user-select:none;user-select:none}
+.tip{position:absolute;left:18px;bottom:14px;color:var(--ink2);font-size:15px;pointer-events:none}
+.geo{position:absolute;right:14px;top:14px;min-height:44px;border-radius:22px;padding:0 16px;background:var(--fill);font-weight:500;font-size:16px}
+.geo[aria-pressed=true]{background:var(--blue);color:var(--on)}
+.panel{display:flex;flex-direction:column;gap:14px;min-height:0}
+.scroll{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:14px;-webkit-overflow-scrolling:touch}
+.panel h2{font-size:26px;line-height:1.15;font-weight:700;letter-spacing:-.015em;margin-bottom:6px}
+.list{background:var(--card);border-radius:18px;box-shadow:var(--sh);overflow:hidden;flex:none}
+.list button{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:10px 16px;text-align:left}
+.list button+button{border-top:1px solid var(--line)}
+.list button span{flex:1}
+.list .o{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center}
+.list .on .o{background:var(--blue);border-color:var(--blue);color:var(--on)}
+.o svg,.big svg{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}.list .o svg{width:15px;height:15px;stroke-width:3.4;opacity:0}.list .on .o svg{opacity:1}
+.seg{display:flex;background:var(--fill);border-radius:14px;padding:3px;flex:none}
+.seg button{flex:1;min-height:44px;border-radius:11px;font-weight:600}
+.seg .on{background:var(--sel,var(--card));box-shadow:0 1px 5px rgba(0,0,0,.16);color:var(--or)}
+.box{border-radius:18px;padding:14px 16px;flex:none}
+.box b{display:block}
+.good{background:var(--okT)}.good b{color:var(--ok)}
+.bad{background:var(--badT)}.bad b{color:var(--bad)}
+.hint{background:var(--orT)}.hint b{color:var(--or)}
+.go{min-height:52px;border-radius:26px;background:var(--blue);color:var(--on);font-weight:600;font-size:18px;flex:1;transition:transform .15s}
+.go:active{transform:scale(.97)}.go:disabled{background:var(--fill);color:var(--ink2);cursor:default}
+.go.next{background:var(--ok)}
+.sec{min-height:52px;border-radius:26px;padding:0 22px;background:var(--fill);color:var(--blue);font-weight:600}
+.sec:disabled{color:var(--ink2)}
+.row{display:flex;gap:10px;flex:none}
+.sl{background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:14px 18px 10px;flex:none}
+.sl div{display:flex;justify-content:space-between;color:var(--ink2);font-size:15px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:none;margin:0;display:block}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(var(--blue),var(--blue)) 0/var(--p,0%) 100% no-repeat,var(--fill)}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--fill)}
+input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:var(--blue)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-12px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3),0 4px 12px rgba(0,0,0,.16)}
+input[type=range]::-moz-range-thumb{width:30px;height:30px;border:0;border-radius:50%;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.35)}
+.satz{background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:18px;font-size:20px;line-height:2.25;flex:none}
+.gap{display:inline-block;min-width:104px;min-height:44px;line-height:1.3;padding:8px 14px;border-radius:12px;background:var(--fill);color:var(--ink2);font-weight:600;vertical-align:middle;text-align:center}
+.gap.f{background:var(--blueT);color:var(--blue)}.gap.x{background:var(--badT);color:var(--bad)}
+.chips{display:flex;flex-wrap:wrap;gap:10px;flex:none}
+.chips button{min-height:46px;padding:0 18px;border-radius:23px;background:var(--card);box-shadow:var(--sh);font-weight:600}
+.chips button:disabled{opacity:.35;box-shadow:none}
+.end{margin:auto;max-width:620px;text-align:center;padding:24px}
+.end .big{width:84px;height:84px;border-radius:50%;background:var(--ok);color:var(--on);display:grid;place-items:center;margin:0 auto 20px}
+.end .big svg{width:46px;height:46px;stroke-width:3}
+.end h1{font-size:34px;letter-spacing:-.02em;line-height:1.1}
+.end .satz{text-align:left;line-height:1.5;margin:24px 0;font-size:18px}
+.end ul{margin:10px 0 0;padding-left:20px}
+.dim{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;justify-content:center;z-index:9}
+.sheet{background:var(--bg);width:min(620px,100%);max-height:86%;overflow:auto;border-radius:26px 26px 0 0;padding:10px 22px calc(26px + env(safe-area-inset-bottom,0px));animation:up .32s cubic-bezier(.2,.9,.3,1)}
+.sheet .grab{width:38px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 6px}
+.sheet header{display:flex;justify-content:space-between;align-items:center;min-height:48px}
+.sheet header b{font-size:22px}.sheet header button{color:var(--blue);font-weight:600;min-height:44px;padding-left:20px}
+.sheet dl{margin:8px 0 0;background:var(--card);border-radius:18px;padding:4px 18px}
+.sheet dt{font-weight:600;padding-top:12px}.sheet dd{margin:0;padding-bottom:12px;color:var(--ink2)}.sheet dd+dt{border-top:1px solid var(--line)}
+@keyframes up{from{transform:translateY(100%)}}
+@media(max-width:900px){
+ .cards{grid-template-columns:1fr;max-height:none}.lvl{flex-direction:row;min-height:190px;align-items:center}.lvl svg{flex:0 0 42%;align-self:stretch;height:auto}.lvl div{flex:1;min-height:0}.lvl .prog{flex:none}
+ .split{grid-template-columns:1fr;grid-template-rows:minmax(0,1.12fr) minmax(0,1fr)}}
+@media(max-width:560px){body{font-size:16px}.pad{padding-left:16px;padding-right:16px}.home h1{font-size:32px}.lvl{min-height:140px}.lvl svg{min-height:140px;flex-basis:36%}.lvl b{font-size:19px}.task{height:auto;min-height:100%}.split{display:flex;flex-direction:column}.stage{height:44vh;flex:none}.scroll{overflow:visible}nav span.t{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* Zeichnung */
+svg text{font:600 19px -apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",sans-serif;fill:var(--ink);text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:var(--card);stroke-width:5px;stroke-linejoin:round}
+.lvl svg text{display:none}
+.bs{stroke:var(--blue);stroke-width:6;stroke-linecap:round}.ht{stroke:var(--or);stroke-width:5.5;stroke-linecap:round}
+.cd{stroke:var(--ink);stroke-width:4;stroke-linecap:round}
+.ed{stroke:var(--figL);stroke-width:2.6;stroke-linecap:round}.hid{stroke-dasharray:3 8;opacity:.65}
+.ra{fill:none;stroke:var(--or);stroke-width:2.6}
+.ext{stroke:var(--blue);stroke-width:2.6;stroke-dasharray:9 8}
+.hit{stroke:transparent;stroke-width:34;stroke-linecap:round;cursor:pointer}
+text.bl{fill:var(--blue)}text.or{fill:var(--or)}
+.old{stroke:var(--bad);stroke-width:7;stroke-dasharray:12 9}
+.kn{fill:var(--card);stroke:var(--or);stroke-width:4}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="over"></div>
+<script>
+{
+'use strict';
+const $=s=>document.querySelector(s), app=$('#app'), over=$('#over');
+const I={back:'<svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg>',ok:'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.6 4.6L19 7.5"/></svg>',
+ say:'<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500zM15.500 9a4.200 4.200 0 010 6M18 6.500a8 8 0 010 11"/></svg>',
+ book:'<svg viewBox="0 0 24 24"><path d="M12 6.500C10 5 7 4.500 4 5v13c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500V5c-3-.5-6 0-8 1.500zM12 6.500v13"/></svg>'};
+const rad=d=>d*Math.PI/180, f1=x=>x.toFixed(1).replace('.',',');
+
+/* ---------- Ebene ---------- */
+const add=(a,b,k=1)=>a.map((x,i)=>x+k*b[i]), sub=(a,b)=>a.map((x,i)=>x-b[i]), dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0), len=a=>Math.hypot(...a), unit=a=>{const l=len(a)||1;return a.map(x=>x/l)}, mid=(a,b)=>a.map((x,i)=>(x+b[i])/2);
+const rot=(p,d)=>{const c=Math.cos(rad(d)),s=Math.sin(rad(d));return[p[0]*c-p[1]*s,p[0]*s+p[1]*c]};
+const ln=(p,q,c,x='')=>`<line x1="${p[0].toFixed(1)}" y1="${p[1].toFixed(1)}" x2="${q[0].toFixed(1)}" y2="${q[1].toFixed(1)}" class="${c}" ${x}/>`;
+const pg=(ps,x)=>`<polygon points="${ps.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}" ${x}/>`;
+const tx=(p,t,c='')=>`<text x="${p[0].toFixed(1)}" y="${p[1].toFixed(1)}" class="${c}">${t}</text>`;
+const badge=(p,n,on)=>`<g data-pick="${n-1}" style="cursor:pointer"><circle cx="${p[0]}" cy="${p[1]}" r="17" fill="var(--${on?'or':'card'})" stroke="var(--${on?'or':'ink'})" stroke-width="2.500"/><text x="${p[0]}" y="${p[1]}" style="stroke:none;fill:var(--${on?'on':'ink'})">${n}</text></g>`;
+function tri(X){
+  const P=X.p.map(p=>rot(p,X.r)), b=X.b, A=P[b], B=P[(b+1)%3], C=P[(b+2)%3], u=unit(sub(B,A)), t=dot(sub(C,A),u), F=add(A,u,t), L=len(sub(B,A));
+  return{P,A,B,C,u,t,F,L,n:unit(sub(C,F)),h:len(sub(C,F)),out:t<-1||t>L+1};
+}
+function raMark(F,u,n,s=20){const a=add(F,u,s),c=add(F,n,s),m=add(a,n,s);return`<path class="ra" d="M${a}L${m}L${c}"/><circle cx="${add(add(F,u,s*.42),n,s*.42)[0]}" cy="${add(add(F,u,s*.42),n,s*.42)[1]}" r="2.600" fill="var(--or)"/>`}
+function geo(F,u,n){ // Geodreieck: lange Seite auf der Grundseite, Mittellinie senkrecht
+  const w=150,a=add(F,u,-w),b=add(F,u,w),c=add(F,n,w);let s=pg([a,b,c],'fill="var(--ok)" fill-opacity=".13" stroke="var(--ok)" stroke-width="2.500" stroke-linejoin="round"');
+  for(let i=-13;i<=13;i++){const p=add(F,u,i*10);s+=ln(p,add(p,n,i%5?6:11),'','stroke="var(--ok)" stroke-width="1.500"')}
+  return s+ln(F,c,'','stroke="var(--ok)" stroke-width="2.500"');
+}
+function triBase(X,T,o={}){
+  const ext=o.ext??T.out, side=(k)=>ln(T.P[k],T.P[(k+1)%3],k===X.b?'bs':'ed');
+  let s='';
+  if(ext)s+=ln(add(T.A,T.u,-600),add(T.A,T.u,600),'ext');
+  s+=pg(T.P,'fill="var(--fig)"')+[0,1,2].filter(k=>k!==X.b).map(side).join('')+side(X.b);
+  const ce=T.P.reduce((a,p)=>add(a,p,1/3),[0,0]);
+  T.P.forEach((p,i)=>s+=tx(add(p,unit(sub(p,ce)),25),'ABC'[i]));
+  if(o.lab!==0)s+=tx(add(mid(T.A,T.B),T.n,-24-Math.abs(T.n[0])*44),'Grundseite','bl');
+  return s;
+}
+const hLine=(T,l='h')=>ln(T.C,T.F,'ht')+raMark(T.F,T.t>T.L/2?T.u.map(x=>-x):T.u,T.n)+tx(add(add(T.F,T.n,T.h*.52),T.u,T.t>T.L/2?-20:20),l,'or');
+
+/* ---------- Raum ---------- */
+function solid(X){
+  let V=[],F=[],o={};const h=X.h,k=X.k??1;
+  if(X.kind==='prism'){const n=X.poly.length;V=[...X.poly.map(p=>[p[0],-h/2,p[1]]),...X.poly.map(p=>[p[0],-h/2+h*k,p[1]])];
+    F=[X.poly.map((_,i)=>i),X.poly.map((_,i)=>i+n),...X.poly.map((_,i)=>[i,(i+1)%n,(i+1)%n+n,i+n])];o.bases=[0,1]}
+  else{const n=X.kind==='cone'?60:4,R=X.kind==='cone'?X.a:X.a/Math.SQRT2;
+    for(let i=0;i<n;i++){const w=2*Math.PI*i/n+Math.PI/4;V.push([R*Math.cos(w),-h/2,R*Math.sin(w)])}V.push([0,h/2,0]);
+    F=[V.slice(0,n).map((_,i)=>i),...V.slice(0,n).map((_,i)=>[i,(i+1)%n,n])];o.bases=[0];o.smooth=X.kind==='cone'}
+  const th=rad(X.th||0),tf=([x,y,z])=>[x,y*Math.cos(th)+z*Math.sin(th),z*Math.cos(th)-y*Math.sin(th)];
+  const ya=rad(X.ya),pi=rad(X.pi),cam=([x,y,z])=>{const a=x*Math.cos(ya)+z*Math.sin(ya),b=z*Math.cos(ya)-x*Math.sin(ya);return[a,-(y*Math.cos(pi)-b*Math.sin(pi)),y*Math.sin(pi)+b*Math.cos(pi)]};
+  o.pr=p=>cam(tf(p));o.V=V.map(o.pr);const ce=o.V.reduce((a,p)=>add(a,p,1/V.length),[0,0,0]);
+  o.F=F.map(ix=>{const q=ix.map(i=>o.V[i]);let N=[0,0,0];q.forEach((p,i)=>{const r=q[(i+1)%q.length];N=add(N,[(p[1]-r[1])*(p[2]+r[2]),(p[2]-r[2])*(p[0]+r[0]),(p[0]-r[0])*(p[1]+r[1])])});
+    const c=q.reduce((a,p)=>add(a,p,1/q.length),[0,0,0]);N=unit(N);if(dot(N,sub(c,ce))<0)N=N.map(x=>-x);return{ix,q,N,c,vis:N[2]>.001}});
+  return o;
+}
+function drawSolid(X,o,op={}){
+  let s='';const al=op.al??1,E={};
+  o.F.forEach((f,i)=>{f.ix.forEach((a,j)=>{const b=f.ix[(j+1)%f.ix.length],k=Math.min(a,b)+'_'+Math.max(a,b);(E[k]=E[k]||[a,b,[]])[2].push(i)});
+    if(!f.vis||(o.smooth&&i))return;const br=Math.max(0,dot(f.N,unit([-.4,-.75,.55]))),blue=op.sel===i||(op.base&&o.bases.includes(i));
+    const fill=blue?'var(--blue)':`hsl(var(--h) var(--s) calc(var(--l0) + ${br.toFixed(2)}*var(--l1)))`;
+    s+=pg(f.q,`data-face="${i}" fill="${fill}" fill-opacity="${blue?.55*al+.12:al}" ${op.pick?'style="cursor:pointer"':''}`)});
+  if(o.smooth){const ps=[...o.V].sort((a,b)=>a[0]-b[0]||a[1]-b[1]),h=[];for(const L of[ps,[...ps].reverse()]){const m=h.length;for(const p of L){while(h.length>=m+2){const a=h[h.length-2],b=h[h.length-1];if((b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0])<=0)h.pop();else break}h.push(p)}h.pop()}
+    s=pg(h,`fill="hsl(var(--h) var(--s) calc(var(--l0) + .45*var(--l1)))" fill-opacity="${al}"`)+(op.base?pg(o.F[0].q,`fill="var(--blue)" fill-opacity="${.55*al+.05}"`):'')}
+  let hid='',vis='';
+  for(const k in E){const[a,b,fs]=E[k],v=fs.map(i=>o.F[i].vis),lat=o.smooth&&!fs.includes(0);if(lat&&v[0]===v[1])continue;
+    if(v.some(x=>x))vis+=ln(o.V[a],o.V[b],'ed','pointer-events="none"');else hid+=ln(o.V[a],o.V[b],'ed hid','pointer-events="none"')}
+  return s+hid+vis;
+}
+const ra3=(o,M,u,v,s=18)=>{const a=o.pr(add(M,u,s)),b=o.pr(add(add(M,u,s),v,s)),c=o.pr(add(M,v,s));return`<path class="ra" d="M${a.slice(0,2)}L${b.slice(0,2)}L${c.slice(0,2)}"/>`};
+
+/* ---------- Aufgaben ---------- */
+const TRI=[[-150,30],[150,30],[0,-190]], ZELT=[[-85,-65],[85,-65],[0,85]], TRAP=[[-100,-55],[100,-55],[50,60],[-50,60]], HEX=[0,1,2,3,4,5].map(i=>[125*Math.cos(i*Math.PI/3),125*Math.sin(i*Math.PI/3)]), HAUS=[[-70,-75],[70,-75],[70,25],[0,90],[-70,25]];
+const triLines=T=>{const d=[0,1],k=(T.u[0]*(T.C[1]-T.A[1])-T.u[1]*(T.C[0]-T.A[0]))/(-(T.u[0])||1e-6);
+  return[{p:T.C,q:add(T.C,d,k),m:'Linie 1 zeigt auf dem Bildschirm gerade nach unten. Die Grundseite liegt aber schräg, deshalb entsteht dort kein rechter Winkel.'},
+   {p:T.C,q:mid(T.A,T.B),m:'Linie 2 trifft die Mitte der Grundseite. Für die Höhe zählt nicht die Mitte, sondern der rechte Winkel.'},
+   {p:T.C,q:T.F,ok:1},{p:T.C,q:T.B,m:'Linie 4 ist eine Seite des Dreiecks. Sie steht schräg auf der Grundseite.'}]};
+const zeltL=X=>{const h=X.h;return[
+  {p:[0,-h/2,-65],q:[0,-h/2,85],k:'dh'},{p:[-85,-h/2,-65],q:[-85,h/2,-65],k:'h'},{p:[85,-h/2,-65],q:[0,-h/2,85],k:'s'}]};
+const pyrL=X=>[{p:[0,X.h/2,0],q:[X.a/2,-X.h/2,X.a/2],m:'Linie 1 ist die Seitenkante s. Sie läuft außen an der Pyramide entlang und steht schräg auf der Grundfläche.',at:X.hz?.8:.6},
+  {p:[0,X.h/2,0],q:[0,-X.h/2,0],ok:1,at:.72},{p:[0,X.h/2,0],q:X.hz?[0,-X.h/2,X.a/2]:[-X.a/2,-X.h/2,0],m:'Linie 3 ist die Seitenhöhe hₛ. Sie ist die Höhe des Seitendreiecks, nicht die Höhe des Körpers.',at:.6}];
+const coneL=X=>[{p:[0,X.h/2,0],q:[X.a*.8,-X.h/2,X.a*.6],m:'Linie 1 ist die Mantellinie s. Sie läuft außen auf dem Mantel und steht schräg auf der Grundfläche.',at:.55},
+  {p:[0,-X.h/2,0],q:[-X.a,-X.h/2,0],m:'Linie 2 ist der Radius r. Er liegt in der Grundfläche.',at:.6},{p:[0,X.h/2,0],q:[0,-X.h/2,0],ok:1,at:.5}];
+
+const ST=[
+{t:'Dreieck drehen',s:'Klasse 7 und 8',d:'Finde die Höhe zu jeder Seite, auch wenn das Dreieck schief liegt.',
+ w:[['Grundseite','Die Seite, zu der die Höhe gehört. Jede Seite kann Grundseite sein.'],['Höhe h','Die Strecke von einer Ecke senkrecht zur gegenüberliegenden Seite oder zu ihrer Verlängerung.'],['senkrecht','Zwei Linien bilden einen rechten Winkel (90°). Das hat nichts mit oben und unten zu tun.'],['gegenüberliegende Ecke','Die Ecke, die nicht auf der Grundseite liegt.'],['Verlängerung','Die Grundseite wird über ihre Enden hinaus als gerade Linie weitergezeichnet.']],
+ e:['Man erkennt die Höhe daran, dass …','Die Höhe liegt außerhalb, wenn …','Ein Dreieck hat drei Höhen, weil …'],
+ a:[
+ {k:'line',t:'Welche Linie ist die Höhe?',x:'Die Höhe gehört zur blauen Grundseite. Entscheide erst mit den Augen und tippe dann eine Linie an.',X:{p:[[-150,85],[150,85],[80,-135]],r:-35,b:0},L:triLines,geo:1,
+  good:'Linie 3 steht im rechten Winkel auf der Grundseite und geht durch die Ecke C.',h:['Schau dir die Stellen an, an denen die Linien auf die Grundseite treffen. Wo siehst du einen rechten Winkel?','Schalte das Geodreieck ein. Seine Mittellinie steht senkrecht auf der Grundseite.']},
+ {k:'turn',t:'Was macht die Höhe beim Drehen?',x:'Vermute zuerst. Drehe das Dreieck dann mit dem Finger mindestens eine halbe Umdrehung.',X:{p:[[-140,75],[140,75],[-50,-115]],r:0,b:0},goal:X=>Math.min(1,(X.mx-X.mn)/180),
+  q:'Was hast du beobachtet?',o:[['Die Höhe zeigt immer nach unten.','Drehe noch einmal und achte auf die orange Linie. Sie zeigt auch zur Seite oder nach oben.'],['Die Höhe dreht sich mit und bleibt gleich lang.'],['Die Höhe wird länger, wenn das Dreieck schief liegt.','Lies die Länge von h unten im Bild ab, während du drehst.']],r:1,good:'Die Höhe gehört zum Dreieck, nicht zum Blatt oder zum Bildschirm. Der rechte Winkel bleibt.',h:['Achte auf den Winkel zwischen Höhe und Grundseite.']},
+ {k:'sides',t:'Wie viele Höhen hat ein Dreieck?',x:'Tippe nacheinander alle drei Seiten an. Die angetippte Seite wird zur Grundseite.',X:{p:[[-165,95],[150,95],[45,-150]],r:12,b:0},goal:X=>X.seen.size/3,
+  q:'Jedes Dreieck hat …',o:[['eine Höhe.','Du hast gerade zu jeder Seite eine Höhe gesehen.'],['zwei Höhen.','Zähle die Seiten, die Grundseite sein können.'],['drei Höhen.']],r:2,good:'Zu jeder der drei Seiten gehört eine eigene Höhe. Sie sind meist verschieden lang.',h:['Tippe auf eine graue Seite im Bild.']},
+ {k:'drag',t:'Kann die Höhe außerhalb liegen?',x:'Ziehe die Ecke C mit dem Finger, bis die Höhe außerhalb des Dreiecks liegt.',X:{p:[[-130,100],[70,100],[-20,-110]],r:0,b:0},goal:X=>tri(X).out?1:0,
+  q:'Wann liegt die Höhe außerhalb?',o:[['Wenn an der Grundseite ein stumpfer Winkel liegt.'],['Wenn das Dreieck sehr groß ist.','Ziehe C weit nach oben. Das Dreieck wird groß, die Höhe kann trotzdem innen bleiben.'],['Das geht nie.','Schau auf das Bild: Die orange Linie trifft die gestrichelte Verlängerung.']],r:0,good:'Bei einem stumpfen Winkel (größer als 90°) an der Grundseite trifft die Höhe die Verlängerung.',h:['Schiebe C weit nach links oder rechts, über das Ende der Grundseite hinaus.','Betrachte die beiden Winkel an der Grundseite. Einer ist jetzt größer als 90°.']},
+ {k:'place',t:'Zeichne die Höhe ein',x:'Verschiebe den orangen Punkt auf der Grundseite, bis die Höhe richtig liegt.',X:{p:[[-150,80],[150,80],[70,-120]],r:62,b:0,f:.15},geo:1,good:'Rechter Winkel und durch die Ecke: Das ist die Höhe.',h:['Drehe in Gedanken das Bild, bis die Grundseite waagerecht liegt.','Schalte das Geodreieck ein und schiebe es, bis die Mittellinie durch die Ecke geht.']},
+ {k:'place',t:'Eine besondere Lage',x:'Wo trifft die Höhe hier auf? Verschiebe den orangen Punkt.',X:{p:[[-60,85],[120,85],[-175,-85]],r:-18,b:0,f:.45},geo:1,good:'Die Höhe trifft die Verlängerung der Grundseite. Sie liegt außerhalb des Dreiecks und ist trotzdem richtig.',h:['Der Punkt darf auch neben der Grundseite liegen.','Verlängere die Grundseite und schiebe das Geodreieck darauf entlang.']},
+ {k:'place',t:'Noch ein Sonderfall',x:'Verschiebe den orangen Punkt. Überlege danach, was hier besonders ist.',X:{p:[[-130,95],[150,95],[-130,-105]],r:28,b:0,f:.7},geo:1,good:'Bei einem rechten Winkel an der Grundseite ist die Höhe zugleich eine Seite des Dreiecks.',h:['Achte auf den Winkel bei A.']},
+ {k:'gap',t:'Halte die Regel fest',x:'Tippe die passenden Wörter an. Zwei Wörter bleiben übrig.',X:{p:[[-150,80],[150,80],[60,-125]],r:-24,b:0},s:['Die Höhe steht ',' auf der ',' oder auf ihrer ',' und geht durch die gegenüberliegende ','.'],a:['senkrecht','Grundseite','Verlängerung','Ecke'],c:['Ecke','Mitte','senkrecht','Verlängerung','nach unten','Grundseite'],good:'Diese Regel gilt für jedes Dreieck in jeder Lage.',h:['Schau auf den rechten Winkel im Bild.']}]},
+{t:'Prisma hinlegen',s:'Klasse 8',d:'Erkenne Grundfläche und Höhe bei Prismen, die stehen oder liegen.',
+ w:[['Prisma','Ein Körper mit zwei parallelen, deckungsgleichen Vielecken. Beim geraden Prisma sind alle Seitenflächen Rechtecke.'],['Grundfläche G','Eines der beiden parallelen, deckungsgleichen Vielecke. Das Prisma muss nicht darauf stehen.'],['Deckfläche','Die zweite der beiden Flächen, gegenüber der Grundfläche.'],['Höhe des Prismas h','Der Abstand zwischen Grundfläche und Deckfläche, auch wenn das Prisma liegt.'],['deckungsgleich','Gleiche Form und gleiche Größe.'],['parallel','Der Abstand ist überall gleich.']],
+ e:['Die Grundfläche erkennt man daran, dass …','Wenn das Prisma liegt, dann …','Die Höhe des Dreiecks und die Höhe des Prismas unterscheiden sich, weil …'],
+ a:[
+ {k:'face',t:'Wo ist die Grundfläche?',x:'Drehe das Prisma mit dem Finger. Tippe dann eine Grundfläche an und prüfe.',X:{kind:'prism',poly:ZELT,h:250,th:90,ya:38,pi:22},good:'Die beiden Dreiecke sind parallel und deckungsgleich. Eines davon ist die Grundfläche, das andere die Deckfläche.',bad:'Das ist eine Seitenfläche. Auch wenn das Prisma auf ihr liegt, ist sie nicht die Grundfläche.',h:['Suche zwei Flächen, die gleich aussehen und sich genau gegenüberliegen.','In welche Richtung könntest du den Körper in lauter gleiche Scheiben schneiden?']},
+ {k:'lay',t:'Stehend oder liegend',x:'Stelle das Prisma mit dem Regler auf und lege es wieder hin.',X:{kind:'prism',poly:ZELT,h:240,th:90,ya:34,pi:22,mn:90,mx:90},goal:X=>(X.mn<=3?.5:0)+(X.mn<=3&&X.th>=87?.5:0),
+  q:'Was ändert sich beim Hinlegen?',o:[['Die Höhe des Prismas wird kleiner.','Verfolge die orange Linie. Sie bleibt gleich lang und verbindet immer dieselben Flächen.'],['Eine andere Fläche wird zur Grundfläche.','Die blauen Flächen bleiben die parallelen, deckungsgleichen Flächen.'],['Nur die Lage. Grundfläche und Höhe bleiben gleich.']],r:2,good:'Die Höhe ist der Abstand zwischen Grund- und Deckfläche. Beim liegenden Prisma verläuft sie waagerecht.',h:['Schiebe den Regler ganz nach links und dann wieder ganz nach rechts.']},
+ {k:'line',t:'Welche Linie ist die Höhe des Prismas?',x:'Das Prisma liegt. Tippe eine Linie an.',X:{kind:'prism',poly:ZELT,h:250,th:90,ya:40,pi:24},L:X=>zeltL(X).map(l=>({...l,ok:l.k==='h',at:l.k==='h'?.55:.45,m:l.k==='dh'?'Linie 1 zeigt nach oben, aber sie liegt in der Grundfläche. Sie ist die Höhe des Dreiecks.':'Linie 3 ist eine Seite des Dreiecks. Sie liegt in der Grundfläche.'})),good:'Linie 2 verbindet die beiden Dreiecke auf dem kürzesten Weg. Das ist die Höhe des Prismas.',h:['Suche zuerst die beiden Grundflächen.','Die Höhe verbindet Grundfläche und Deckfläche.']},
+ {k:'line',t:'Zwei Höhen in einem Körper',x:'Welche Linie ist jetzt die Höhe der dreieckigen Grundfläche?',X:{kind:'prism',poly:ZELT,h:230,th:55,ya:42,pi:20},L:X=>zeltL(X).map(l=>({...l,ok:l.k==='dh',at:l.k==='h'?.55:.45,m:l.k==='h'?'Linie 2 ist die Höhe des Prismas. Gesucht ist die Höhe im Dreieck.':'Linie 3 ist eine schräge Seite des Dreiecks.'})),good:'Mit Linie 1 berechnest du die Grundfläche G. Mit Linie 2, der Höhe des Prismas, berechnest du danach das Volumen.',h:['Betrachte nur das Dreieck und denke an Stufe 1.']},
+ {k:'face',t:'Eine Trapezschachtel',x:'Tippe eine Grundfläche an. Drehe die Schachtel, wenn du unsicher bist.',X:{kind:'prism',poly:TRAP,h:230,th:90,ya:-40,pi:24},good:'Die beiden Trapeze sind parallel und deckungsgleich. Die Schachtel liegt auf einer Seitenfläche.',bad:'Diese Fläche ist ein Rechteck und gehört zum Mantel. Suche die beiden gleichen, parallelen Vielecke.',h:['Welche Flächen sind keine Rechtecke?']},
+ {k:'face',t:'Eine flache Schachtel',x:'Tippe eine Grundfläche an.',X:{kind:'prism',poly:HEX,h:70,th:0,ya:12,pi:32},good:'Diese Schachtel steht auf ihrer Grundfläche. Die Höhe des Prismas ist hier kurz.',bad:'Das ist eine der sechs rechteckigen Seitenflächen.',h:['Die Höhe muss nicht die längste Strecke sein.']},
+ {k:'layer',t:'Baue das Prisma aus Schichten',x:'Schiebe die Grundfläche mit dem Regler durch den Raum, bis das Prisma fertig ist.',X:{kind:'prism',poly:HAUS,h:240,th:90,ya:36,pi:22,k:.04},goal:X=>X.k>=.995?1:X.k*.99,
+  q:'Was gibt die Höhe des Prismas hier an?',o:[['Wie weit die Grundfläche verschoben wurde.'],['Wie weit das Haus nach oben reicht.','Das ist die Ausdehnung nach oben. Verschoben hast du die Grundfläche zur Seite.'],['Wie groß die Grundfläche ist.','Die Grundfläche bleibt in jeder Schicht gleich.']],r:0,good:'Jede Schicht ist so groß wie die Grundfläche. Deshalb gilt: V = G · h.',h:['In welche Richtung hast du geschoben?']},
+ {k:'gap',t:'Halte die Regel fest',x:'Tippe die passenden Wörter an. Zwei Wörter bleiben übrig.',X:{kind:'prism',poly:ZELT,h:240,th:90,ya:38,pi:22},s:['Grundfläche und Deckfläche sind ',' und deckungsgleich. Die Höhe des Prismas ist ihr ','. Das gilt auch, wenn das Prisma ','.'],a:['parallel','Abstand','liegt'],c:['liegt','Abstand','Rechtecke','parallel','oben'],good:'So findest du die Höhe bei jedem Prisma: erst die Grundfläche suchen, dann den Abstand.',h:['Suche im Bild die beiden blauen Flächen.']}]},
+{t:'Pyramide und Kegel',s:'Klasse 9 und 10',d:'Unterscheide Körperhöhe, Seitenhöhe, Seitenkante und Mantellinie.',
+ w:[['Körperhöhe h','Der Abstand der Spitze von der Grundfläche. Sie steht senkrecht auf der Grundfläche.'],['Seitenhöhe hₛ','Die Höhe eines Seitendreiecks der Pyramide. Sie liegt außen auf der Seitenfläche.'],['Seitenkante s','Die Kante von der Spitze zu einer Ecke der Grundfläche.'],['Mantellinie s','Die Strecke auf dem Kegelmantel von der Spitze zum Rand der Grundfläche.'],['Stützdreieck','Ein rechtwinkliges Dreieck im Inneren des Körpers. Damit berechnest du fehlende Längen.'],['Hypotenuse','Die längste Seite im rechtwinkligen Dreieck. Sie liegt gegenüber vom rechten Winkel.']],
+ e:['Die Körperhöhe erkennt man daran, dass …','Die Seitenhöhe ist länger als die Körperhöhe, weil …','Ein Stützdreieck hilft mir, wenn …'],
+ a:[
+ {k:'line',t:'Welche Linie ist die Körperhöhe?',x:'Du kannst durch die Pyramide hindurchsehen und sie drehen. Tippe eine Linie an.',X:{kind:'pyr',a:230,h:260,ya:24,pi:20,al:.42},L:pyrL,good:'Linie 2 geht von der Spitze senkrecht auf die Mitte der Grundfläche.',h:['Stell dir vor, du lässt von der Spitze ein Lot innen herunterhängen.','Drehe die Pyramide und suche die Linie, die immer in der Mitte bleibt.']},
+ {k:'wall',t:'Zieh eine Zwischenwand ein',x:'Schiebe den Regler. So wird die Pyramide durchsichtig und ein Dreieck im Inneren sichtbar.',X:{kind:'pyr',a:230,h:260,ya:24,pi:20,al:1,k2:0},goal:X=>Math.min(1,X.k2/.97),
+  q:'Wo liegt in diesem Dreieck der rechte Winkel?',o:[['An der Spitze der Pyramide','An der Spitze treffen sich h und hₛ. Dieser Winkel ist spitz.'],['Zwischen Körperhöhe und Grundfläche'],['Zwischen Seitenhöhe und Grundfläche','Die Seitenhöhe steht schräg auf der Grundfläche.']],r:1,good:'Das Dreieck heißt Stützdreieck. Weil es rechtwinklig ist, darfst du mit dem Satz des Pythagoras rechnen.',h:['Suche das orange Winkelzeichen.']},
+ {k:'label',t:'Beschrifte das Stützdreieck',x:'Eine Seite leuchtet orange. Wie heißt sie?',X:{kind:'pyr',a:230,h:260,ya:20,pi:18,al:.3,n:0},c:['a','a/2','h','hₛ','s'],a:[['h','von der Spitze zur Mitte'],['a/2','von der Mitte zum Rand'],['hₛ','von der Spitze zur Mitte der Grundkante']],
+  bad:{a:'a ist die ganze Grundkante. Die Zwischenwand reicht nur von der Mitte bis zum Rand.','a/2':'a/2 liegt in der Grundfläche.',h:'h steht senkrecht auf der Grundfläche.','hₛ':'hₛ liegt außen auf der Seitenfläche.',s:'s führt zu einer Ecke der Grundfläche. Dieses Dreieck berührt keine Ecke der Grundfläche.'},good:'Die Seiten des Stützdreiecks sind h, a/2 und hₛ. Die Hypotenuse ist hₛ.',h:['Drehe die Pyramide. Liegt die Linie innen, unten oder außen?']},
+ {k:'line',t:'Die Pyramide ist umgefallen',x:'Welche Linie ist jetzt die Körperhöhe?',X:{kind:'pyr',a:210,h:250,ya:58,pi:18,al:.42,th:112,hz:1},L:pyrL,good:'Auch in dieser Lage steht die Körperhöhe senkrecht auf der Grundfläche.',h:['Suche zuerst das Quadrat. Das ist die Grundfläche.']},
+ {k:'line',t:'Und beim Kegel?',x:'Tippe die Körperhöhe an.',X:{kind:'cone',a:120,h:260,ya:20,pi:20,al:.42},L:coneL,good:'Linie 3 geht von der Spitze senkrecht zum Mittelpunkt des Grundkreises.',h:['Welche Linie steht senkrecht auf dem Grundkreis?']},
+ {k:'calc',t:'Berechne die Körperhöhe',x:'Quadratische Pyramide mit a = 10 cm und hₛ = 13 cm. Zeichne das Stützdreieck ins Heft und rechne dort.',X:{kind:'pyr',a:230,h:276,ya:20,pi:18,al:.3},lab:['h = ?','a = 10 cm','hₛ = 13 cm'],
+  o:[['h = 13 cm','13 cm ist die Seitenhöhe. Sie liegt außen auf der Seitenfläche.'],['h ≈ 8,3 cm','Du hast mit der ganzen Grundkante gerechnet. Im Stützdreieck liegt nur die halbe Grundkante.'],['h = 12 cm'],['h ≈ 13,9 cm','Du hast addiert. Die Seitenhöhe ist aber die Hypotenuse, also musst du subtrahieren.']],r:2,good:'h² = 13² − 5² = 144, also h = 12 cm. Die Körperhöhe ist kürzer als die Seitenhöhe.',h:['Welche Seite des Stützdreiecks ist die Hypotenuse?','Im Stützdreieck liegt a/2 = 5 cm.']},
+ {k:'calc',t:'Berechne die Höhe des Kegels',x:'Kegel mit Durchmesser d = 16 cm und Mantellinie s = 17 cm. Zeichne und rechne im Heft.',X:{kind:'cone',a:130,h:244,ya:20,pi:18,al:.3},lab:['h = ?','d = 16 cm','s = 17 cm'],
+  o:[['h ≈ 18,8 cm','Du hast addiert. Die Mantellinie ist die Hypotenuse, also musst du subtrahieren.'],['h = 15 cm'],['h ≈ 5,7 cm','Du hast mit dem Durchmesser gerechnet. Im Stützdreieck liegt der Radius.'],['h = 17 cm','17 cm ist die Mantellinie. Sie steht schräg auf der Grundfläche.']],r:1,good:'r = 8 cm und h² = 17² − 8² = 225, also h = 15 cm.',h:['Wie lang ist der Radius?','Überschlage: Die Körperhöhe muss kürzer sein als die Mantellinie.']},
+ {k:'gap',t:'Halte die Regel fest',x:'Tippe die passenden Wörter an. Zwei Wörter bleiben übrig.',X:{kind:'pyr',a:230,h:260,ya:24,pi:20,al:.42},s:['Die Körperhöhe geht von der ',' senkrecht zur ','. Im Stützdreieck ist die Seitenhöhe die ',' und damit ',' als die Körperhöhe.'],a:['Spitze','Grundfläche','Hypotenuse','länger'],c:['länger','Seitenkante','Grundfläche','Spitze','kürzer','Hypotenuse'],good:'Mit dieser Regel kannst du dein Ergebnis prüfen: h ist immer kürzer als hₛ und s.',h:['Vergleiche h und hₛ im Bild.']}]}];
+
+/* ---------- Zustand ---------- */
+let S={v:'home',st:0,i:0,done:[[],[],[]]},X,D;
+try{const d=JSON.parse(localStorage.getItem('hoehe23'));if(Array.isArray(d)&&d.length===3&&d.every(Array.isArray))S.done=d}catch(e){}
+const save=()=>{try{localStorage.setItem('hoehe23',JSON.stringify(S.done))}catch(e){}};
+const Q=()=>ST[S.st].a[S.i];
+function open(st,i){S.v='task';S.st=st;S.i=i;const a=Q();X={...a.X};D={sel:null,fb:null,solved:false,hint:0,met:!a.goal,geo:false,gaps:a.s?Array(a.a.length).fill(null):null,wr:[]};
+  if(a.k==='turn'){X.mn=X.mx=X.r}if(a.k==='sides')X.seen=new Set([0]);if(a.k==='place'){X.f*=len(sub(X.p[1],X.p[0]))}hush();render()}
+const hush=()=>{try{speechSynthesis.cancel()}catch(e){}};
+
+/* ---------- Bild ---------- */
+function lines3(o,ls,done){let s='';ls.forEach((l,i)=>{const p=o.pr(l.p),q=o.pr(l.q);s+=ln(p,q,D.sel===i?'ht':'cd')+ln(p,q,'hit',`data-pick="${i}"`)});ls.forEach((l,i)=>{const p=o.pr(l.p),q=o.pr(l.q),m=add(p,sub(q,p),l.at??.5);if(D.solved&&D.first===i)s+=ln(p,q,'old');s+=badge(m,i+1,D.sel===i)});return s}
+function wall(o,al,labs,hot){const h=X.h,r=X.kind==='cone'?X.a:X.a/2,A=[0,h/2,0],M=[0,-h/2,0],N=[r,-h/2,0],p=[A,M,N].map(o.pr);let s=`<g opacity="${al}">`+pg(p,'fill="var(--or)" fill-opacity=".2"');
+  [[0,1],[1,2],[2,0]].forEach(([a,b],i)=>s+=ln(p[a],p[b],hot===i||(hot==null&&i===0)?'ht':'cd'));s+=ra3(o,M,[1,0,0],[0,1,0]);
+  if(labs)[[0,1,-1],[1,2,0],[2,0,1]].forEach(([a,b,d],i)=>{if(labs[i]){const m=mid(p[a],p[b]);s+=tx([m[0]+d*(20+labs[i].length*4.6),m[1]+(d?0:24)],labs[i],i?'':'or')}});return s+'</g>'}
+function pic(a){
+  const k=a.k;let s='';
+  if(X.p){const T=tri(X);
+    if(k==='line'){const L=a.L(T);s=triBase(X,T,{ext:false});if(D.geo){const l=L[D.sel??2];s+=geo(D.sel==null?mid(T.A,T.B):l.q,T.u,T.n)}
+      L.forEach((l,i)=>s+=ln(l.p,l.q,D.sel===i?'ht':'cd')+ln(l.p,l.q,'hit',`data-pick="${i}"`)); if(D.solved&&D.first!=null)s+=ln(L[D.first].p,L[D.first].q,'old');L.forEach((l,i)=>s+=badge(add(l.p,sub(l.q,l.p),.68),i+1,D.sel===i));if(D.solved)s+=raMark(T.F,T.u.map(x=>-x),T.n);}
+    else if(k==='place'){const F=add(T.A,T.u,X.f),out=X.f<-1||X.f>T.L+1;s=triBase(X,T,{ext:out||D.hint>1||D.geo});if(D.geo)s+=geo(F,T.u,T.n);
+      if(D.solved&&D.first!=null)s+=ln(T.C,add(T.A,T.u,D.first),'old');s+=ln(T.C,F,'ht');if(D.solved)s+=raMark(T.F,X.f>T.L/2?T.u.map(x=>-x):T.u,T.n);s+=`<circle class="kn" cx="${F[0]}" cy="${F[1]}" r="14"/><circle data-drag="1" cx="${F[0]}" cy="${F[1]}" r="34" fill="transparent" style="cursor:grab"/>`}
+    else{s=triBase(X,T,{});if(k==='sides')[0,1,2].forEach(i=>s+=ln(T.P[i],T.P[(i+1)%3],'hit',`data-side="${i}"`));s+=hLine(T);
+      if(k==='drag'){const C=T.P[2];s+=`<circle class="kn" cx="${C[0]}" cy="${C[1]}" r="13"/><circle data-drag="1" cx="${C[0]}" cy="${C[1]}" r="38" fill="transparent" style="cursor:grab"/>`}}
+    return s}
+  const o=solid(X);
+  if(k==='face')return drawSolid(X,o,{sel:D.sel,pick:1});
+  if(k==='lay'||k==='layer'||(k==='gap'&&X.kind==='prism')){const e=X.poly[0],p=[e[0],-X.h/2,e[1]],q=[e[0],-X.h/2+X.h*(X.k??1),e[1]];s=drawSolid(X,o,{base:1});
+    if(k==='layer'){for(let j=1;j<8;j++)if(j/8<X.k){const y=-X.h/2+X.h*j/8,r=X.poly.map(v=>o.pr([v[0],y,v[1]]));X.poly.forEach((_,i)=>{if(o.F[i+2].vis)s+=ln(r[i],r[(i+1)%r.length],'ed','opacity=".5"')})}}
+    const a2=o.pr(p),b2=o.pr(q),c=o.pr([0,0,0]),m=mid(a2,b2);s+=ln(a2,b2,'ht');if((X.k??1)>.2)s+=tx(add(m,unit(sub(m,c)),24),'h','or');return s}
+  s=drawSolid(X,o,{al:k==='wall'?1-.72*X.k2:X.al??1,base:k!=='line'||D.solved});
+  if(k==='line'){const L=a.L(X);if(D.solved&&X.kind!=='prism')s+=ra3(o,[0,-X.h/2,0],[1,0,0],[0,1,0]);return s+lines3(o,L)}
+  if(k==='wall')return s+(X.k2>.03?wall(o,X.k2,['h','a/2','hₛ']):'');
+  if(k==='label')return s+wall(o,1,a.a.map((l,i)=>i<X.n?l[0]:''),X.n<3?X.n:9);
+  if(k==='calc'){const r=X.kind==='cone';if(r){s+=ln(o.pr([-X.a,-X.h/2,0]),o.pr([X.a,-X.h/2,0]),'ed')}
+    s+=wall(o,1,[a.lab[0],'',a.lab[2]]);const p=r?add(o.pr([0,-X.h/2,0]),[0,X.a*Math.abs(Math.sin(rad(X.pi)))]):mid(o.pr([-X.a/2,-X.h/2,X.a/2]),o.pr([X.a/2,-X.h/2,X.a/2]));return s+tx(add(p,[0,24]),a.lab[1])}
+  return s+wall(o,1,['h','','hₛ']);
+}
+const svg=(inner,vb='-320 -250 640 500')=>`<svg viewBox="${vb}" aria-label="Zeichnung zur Aufgabe" role="group">${inner}</svg>`;
+function draw(){const e=$('#pic');if(e)e.innerHTML=pic(Q());const n=$('#mes');if(n&&X.p){const T=tri(X);n.textContent=(Q().k==='turn'||Q().k==='drag'||Q().k==='sides')?`h = ${f1(T.h/40)} cm`:''}}
+
+/* ---------- Oberfläche ---------- */
+function thumb(i){const sX=X,sD=D;D={sel:null,solved:false};let s;
+  if(i===0){X={p:[[-150,85],[150,85],[70,-125]],r:-28,b:0};s=triBase(X,tri(X),{lab:0})+hLine(tri(X))}
+  else if(i===1){X={kind:'prism',poly:ZELT,h:250,th:90,ya:38,pi:22};s=pic({k:'gap'})}
+  else{X={kind:'pyr',a:230,h:270,ya:24,pi:20,al:.42};s=pic({k:'gap'})}X=sX;D=sD;return svg(s,'-260 -200 520 400')}
+function home(){S.v='home';hush();app.innerHTML=`<main class="home pad"><h1>Wo ist die Höhe?</h1><p>Drehe, tippe und prüfe. Wähle die Stufe, die zu deinem Thema passt.</p><div class="cards">${ST.map((s,i)=>{const n=new Set(S.done[i]).size,m=s.a.length;return`<button class="lvl" data-open="${i}">${thumb(i)}<div><b>${s.t}</b><span>${s.s}</span><span>${s.d}</span><span>${n?`${n} von ${m} Aufgaben gelöst`:`${m} Aufgaben`}</span><div class="prog" style="padding:0"><i style="width:${n/m*100}%"></i></div></div></button>`}).join('')}</div></main>`}
+const optList=(o)=>`<div class="list" role="radiogroup">${o.map((q,i)=>`<button role="radio" aria-checked="${D.sel===i}" class="${D.sel===i?'on':''}" data-opt="${i}"><i class="o">${I.ok}</i><span>${q[0]}</span></button>`).join('')}</div>`;
+function body(a){let s='';const k=a.k;
+  if(k==='line')s+=`<div class="seg" role="radiogroup" aria-label="Linie wählen">${a.L(X.p?tri(X):X).map((_,i)=>`<button role="radio" aria-checked="${D.sel===i}" class="${D.sel===i?'on':''}" data-opt="${i}">${i+1}</button>`).join('')}</div>`;
+  if(k==='turn')s+=sl('Drehung',-180,180,X.r>180?X.r-360:X.r,'0°','');
+  if(k==='lay')s+=sl('Lage',0,90,X.th,'stehend','liegend');
+  if(k==='layer')s+=sl('Schichten',4,100,X.k*100,'Grundfläche','fertiges Prisma');
+  if(k==='wall')s+=sl('Zwischenwand',0,100,X.k2*100,'geschlossen','durchsichtig');
+  if(a.goal&&D.met)s+=`<p><b>${a.q}</b></p>`+optList(a.o);
+  if(k==='calc')s+=optList(a.o);
+  if(k==='label'&&X.n<3)s+=`<p><b>Gesucht: die Strecke ${a.a[X.n][1]}</b></p><div class="chips">${a.c.map(c=>`<button data-lab="${c}">${c}</button>`).join('')}</div>`;
+  if(k==='gap'){let i=0;s+=`<div class="satz">${a.s.map((t,j)=>t+(j<a.a.length?`<button class="gap ${D.gaps[j]!=null?'f':''} ${D.wr.includes(j)?'x':''}" data-gap="${j}" aria-label="Lücke ${j+1}">${D.gaps[j]!=null?a.c[D.gaps[j]]:'…'}</button>`:'')).join('')}</div><div class="chips">${a.c.map((c,j)=>`<button data-word="${j}" ${D.gaps.includes(j)||D.solved?'disabled':''}>${c}</button>`).join('')}</div>`}
+  return s}
+const sl=(n,a,b,v,l,r)=>`<div class="sl"><input type="range" id="reg" aria-label="${n}" min="${a}" max="${b}" step="1" value="${v}" style="--p:${(v-a)/(b-a)*100}%"><div><span>${l==='0°'?'nach links':l}</span><span>${r||'nach rechts'}</span></div></div>`;
+const tipText={line:'Linie antippen',turn:'Mit dem Finger drehen',sides:'Seite antippen',drag:'Ecke C ziehen',place:'Orangen Punkt verschieben',face:'Drehen und Fläche antippen'};
+function render(){
+  if(S.v==='home')return home();const st=ST[S.st];
+  if(S.v==='end'){app.innerHTML=`<main class="task pad"><div class="end"><div class="big">${I.ok}</div><h1>${new Set(S.done[S.st]).size===st.a.length?'Stufe geschafft':'Ende der Stufe'}</h1><div class="satz"><b>Erkläre es jetzt jemandem.</b> Benutze dabei einen dieser Satzanfänge:<ul>${st.e.map(x=>`<li>${x}</li>`).join('')}</ul></div><div class="row"><button class="sec" data-act="again">Nochmal üben</button><button class="go" data-act="home">Zur Übersicht</button></div></div></main>`;return}
+  const a=Q(),n=a.goal?a.goal(X):1;
+  const need=a.k==='gap'?D.gaps.every(g=>g!=null):a.k==='place'?true:a.k==='label'?false:D.sel!=null&&D.met;
+  const keep=$('.scroll')?.scrollTop||0;
+  app.innerHTML=`<main class="task"><nav class="pad"><button data-act="home" aria-label="Zur Übersicht">${I.back}<span class="t">Übersicht</span></button><strong>${st.t}</strong><span class="r"><button data-act="say" aria-label="Aufgabe vorlesen">${I.say}<span class="t">Vorlesen</span></button><button data-act="words" aria-label="Wörter nachschlagen">${I.book}<span class="t">Wörter</span></button></span></nav>
+  <div class="dots pad">${st.a.map((_,i)=>`<button data-go="${i}" aria-label="Aufgabe ${i+1}" class="${i===S.i?'c':S.done[S.st].includes(i)?'d':''}"><i></i></button>`).join('')}</div>
+  <div class="split pad"><section class="stage"><svg viewBox="-265 -232 530 464" id="pic" role="group" aria-label="Zeichnung zur Aufgabe"></svg>${a.geo?`<button class="geo" data-act="geo" aria-pressed="${D.geo}">Geodreieck</button>`:''}<div class="tip"><b id="mes" style="color:var(--or);font-size:19px;display:block"></b>${tipText[a.k]||(X.kind?'Mit dem Finger drehen':'')}</div></section>
+  <section class="panel"><div class="scroll"><div><h2>${a.t}</h2><p>${a.x}</p></div>${body(a)}${D.hint?`<div class="box hint"><b>Tipp</b>${a.h.slice(0,D.hint).join(' ')}</div>`:''}${D.fb?`<div class="box ${D.fb.ok?'good':'bad'}" role="status"><b>${D.fb.ok?'Richtig':'Noch nicht'}</b>${D.fb.m}</div>`:''}</div>
+  <div class="row">${D.solved?'':`<button class="sec" data-act="hint" ${D.hint>=a.h.length?'disabled':''}>Tipp</button>`}${D.solved?`<button class="go next" data-act="next">Weiter</button>`:a.k==='label'?'':`<button class="go" data-act="check" ${need?'':'disabled'}>${!D.met?'Erst ausprobieren':'Prüfen'}</button>`}</div></section></div></main>`;
+  draw();const sc=$('.scroll');sc.scrollTop=D.fb?sc.scrollHeight:keep;
+}
+function solve(m){const k=Q().k;if(D.first!=null)m+=`<br><b style="margin-top:8px;color:inherit">Vergleiche mit deinem ersten Versuch${k==='face'?'':' (rot gestrichelt)'}.</b>Was war daran anders? ${k==='face'?'Benutze das Wort „parallel“.':'Benutze das Wort „senkrecht“.'}`;D.solved=true;D.fb={ok:1,m};if(!S.done[S.st].includes(S.i))S.done[S.st].push(S.i);save();render()}
+function fail(m){const k=Q().k;if(D.first==null)D.first=k==='place'?X.f:k==='line'||k==='face'?D.sel:null;D.fb={ok:0,m};render()}
+function check(){const a=Q();
+  if(a.k==='line'){const l=a.L(X.p?tri(X):X)[D.sel];return l.ok?solve(a.good):fail(l.m)}
+  if(a.k==='face')return solid(X).bases.includes(D.sel)?solve(a.good):fail(a.bad);
+  if(a.k==='place'){const T=tri(X),F=add(T.A,T.u,X.f),w=Math.round(Math.acos(Math.min(1,Math.abs(X.f-T.t)/len(sub(T.C,F))))*180/Math.PI);if(w>=87){X.f=T.t;return solve(a.good)}return fail(`Dein Winkel an der Grundseite ist etwa ${w}° groß. Für die Höhe brauchst du 90°.`)}
+  if(a.k==='gap'){D.wr=a.a.map((w,i)=>a.c[D.gaps[i]]===w?-1:i).filter(i=>i>=0);return D.wr.length?fail('Die rot markierten Wörter passen noch nicht. Tippe sie an, um sie zu entfernen.'):solve(a.good)}
+  return D.sel===a.r?solve(a.good):fail(a.o[D.sel][1])}
+function pick(i){if(D.solved)return;D.sel=i;D.fb=null;render()}
+function goalCheck(){const a=Q();if(a.goal&&!D.met&&a.goal(X)>=1){D.met=true;return true}return false}
+
+app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,a=S.v==='task'?Q():null;
+  if(d.open!=null){const i=+d.open,f=ST[i].a.findIndex((_,j)=>!S.done[i].includes(j));return open(i,f<0?0:f)}
+  if(d.go!=null)return open(S.st,+d.go);if(d.opt!=null)return pick(+d.opt);
+  if(d.lab!=null){const r=a.a[X.n];if(d.lab===r[0]){X.n++;D.fb=null;return X.n===3?solve(a.good):render()}return fail(a.bad[d.lab])}
+  if(d.word!=null){const g=D.gaps.indexOf(null);if(g>=0){D.gaps[g]=+d.word;D.fb=null;render()}return}
+  if(d.gap!=null){if(!D.solved){D.gaps[+d.gap]=null;D.wr=D.wr.filter(i=>i!==+d.gap);D.fb=null;render()}return}
+  switch(d.act){
+   case'home':return home();case'again':S.done[S.st]=[];save();return open(S.st,0);
+   case'geo':D.geo=!D.geo;return render();
+   case'hint':D.hint++;D.fb=null;if(a.geo&&D.hint===a.h.length&&a.h.length>1)D.geo=true;return render();
+   case'check':return check();
+   case'next':if(S.i+1<ST[S.st].a.length)return open(S.st,S.i+1);S.v='end';return render();
+   case'words':return words();
+   case'say':{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance([a.t,a.x,D.hint?a.h.slice(0,D.hint).join(' '):'',D.fb?D.fb.m:''].join('. ').replace(/hₛ/g,'h s'));u.lang='de-DE';u.rate=.95;speechSynthesis.speak(u)}catch(e){}}
+  }});
+function words(){over.innerHTML=`<div class="dim"><div class="sheet" role="dialog" aria-label="Wörter"><div class="grab"></div><header><b>Wörter</b><button id="zu">Fertig</button></header><dl>${ST[S.st].w.map(w=>`<dt>${w[0]}</dt><dd>${w[1]}</dd>`).join('')}</dl></div></div>`;$('#zu').focus()}
+over.addEventListener('click',e=>{if(e.target.id==='zu'||e.target.className==='dim')over.innerHTML=''});
+addEventListener('keydown',e=>{if(e.key==='Escape')over.innerHTML=''});
+app.addEventListener('input',e=>{if(e.target.id!=='reg')return;const r=e.target,v=+r.value,k=Q().k;r.style.setProperty('--p',(v-r.min)/(r.max-r.min)*100+'%');
+  if(k==='turn'){X.r=v;X.mn=Math.min(X.mn,v);X.mx=Math.max(X.mx,v)}if(k==='lay'){X.th=v;X.mn=Math.min(X.mn,v)}if(k==='layer')X.k=v/100;if(k==='wall')X.k2=v/100;draw()});
+app.addEventListener('change',e=>{if(e.target.id==='reg'&&goalCheck())render()});
+
+/* ---------- Finger ---------- */
+let P=null;
+const pt=(el,e)=>{const m=el.getScreenCTM();return[(e.clientX-m.e)/m.a,(e.clientY-m.f)/m.d]};
+app.addEventListener('pointerdown',e=>{const el=e.target.closest('#pic');if(!el||S.v!=='task'||P)return;e.preventDefault();const t=e.target.closest('[data-pick],[data-side],[data-drag],[data-face]');
+  const q=pt(el,e);P={el,id:e.pointerId,t:t?{...t.dataset}:{},s:q,l:q,mv:0};try{el.setPointerCapture(e.pointerId)}catch(x){}});
+app.addEventListener('pointermove',e=>{if(!P||e.pointerId!==P.id)return;const q=pt(P.el,e),d=sub(q,P.l),k=Q().k;P.mv=Math.max(P.mv,len(sub(q,P.s)));
+  if(P.mv<7)return;
+  if(X.p){const T=tri(X);
+    if(k==='turn'){let w=(Math.atan2(q[1],q[0])-Math.atan2(P.l[1],P.l[0]))*180/Math.PI;if(w>180)w-=360;if(w<-180)w+=360;X.r+=w;X.mn=Math.min(X.mn,X.r);X.mx=Math.max(X.mx,X.r);const r=$('#reg');if(r){const v=((X.r+180)%360+360)%360-180;r.value=v;r.style.setProperty('--p',(v+180)/3.6+'%')}}
+    if(k==='place'&&P.t.drag&&!D.solved){X.f=Math.max(-130,Math.min(T.L+130,dot(sub(q,T.A),T.u)));D.fb&&(D.fb=null,P.dirty=1)}
+    if(k==='drag'&&P.t.drag){X.p=[X.p[0],X.p[1],[Math.max(-225,Math.min(225,q[0])),Math.max(-190,Math.min(40,q[1]))]]}
+  }else{X.ya+=d[0]*.5;X.pi=Math.max(-12,Math.min(62,X.pi+d[1]*.35))}
+  P.l=q;draw()});
+const up=e=>{if(!P||e.pointerId!==P.id)return;const p=P;P=null;const k=Q().k;
+  if(p.mv<7&&e.type==='pointerup'){if(p.t.pick!=null&&k==='line')return pick(+p.t.pick);if(p.t.face!=null&&k==='face')return pick(+p.t.face);
+    if(p.t.side!=null&&k==='sides'){X.b=+p.t.side;X.seen.add(X.b);goalCheck()?render():draw();return}}
+  if(goalCheck()||p.dirty)render()};
+app.addEventListener('pointerup',up);app.addEventListener('pointercancel',up);
+
+const start=d=>{if(d&&d.v==='task'&&ST[d.st]?.a[d.i])open(d.st,d.i);else home()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({v:S.v,st:S.st,i:S.i}));hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>
