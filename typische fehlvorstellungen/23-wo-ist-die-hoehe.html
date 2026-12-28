@@ -119,6 +119,7 @@ svg text{font:600 19px -apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",san
 text.bl{fill:var(--blue)}text.or{fill:var(--or)}
 .old{stroke:var(--bad);stroke-width:7;stroke-dasharray:12 9}
 .kn{fill:var(--card);stroke:var(--or);stroke-width:4}
+.urh{font-size:15px;line-height:1.35;color:var(--ink2);text-align:center;padding-top:26px}.home:has(.urh){padding-bottom:calc(26px + env(safe-area-inset-bottom,0px))}
 </style>
 </head>
 <body>
@@ -298,7 +299,7 @@ function thumb(i){const sX=X,sD=D;D={sel:null,solved:false};let s;
   if(i===0){X={p:[[-150,85],[150,85],[70,-125]],r:-28,b:0};s=triBase(X,tri(X),{lab:0})+hLine(tri(X))}
   else if(i===1){X={kind:'prism',poly:ZELT,h:250,th:90,ya:38,pi:22};s=pic({k:'gap'})}
   else{X={kind:'pyr',a:230,h:270,ya:24,pi:20,al:.42};s=pic({k:'gap'})}X=sX;D=sD;return svg(s,'-260 -200 520 400')}
-function home(){S.v='home';hush();app.innerHTML=`<main class="home pad"><h1>Wo ist die Höhe?</h1><p>Drehe, tippe und prüfe. Wähle die Stufe, die zu deinem Thema passt.</p><div class="cards">${ST.map((s,i)=>{const n=new Set(S.done[i]).size,m=s.a.length;return`<button class="lvl" data-open="${i}">${thumb(i)}<div><b>${s.t}</b><span>${s.s}</span><span>${s.d}</span><span>${n?`${n} von ${m} Aufgaben gelöst`:`${m} Aufgaben`}</span><div class="prog" style="padding:0"><i style="width:${n/m*100}%"></i></div></div></button>`}).join('')}</div></main>`}
+function home(){S.v='home';hush();app.innerHTML=`<main class="home pad"><h1>Wo ist die Höhe?</h1><p>Drehe, tippe und prüfe. Wähle die Stufe, die zu deinem Thema passt.</p><div class="cards">${ST.map((s,i)=>{const n=new Set(S.done[i]).size,m=s.a.length;return`<button class="lvl" data-open="${i}">${thumb(i)}<div><b>${s.t}</b><span>${s.s}</span><span>${s.d}</span><span>${n?`${n} von ${m} Aufgaben gelöst`:`${m} Aufgaben`}</span><div class="prog" style="padding:0"><i style="width:${n/m*100}%"></i></div></div></button>`}).join('')}</div><footer class="urh">© 2026 Friedrich Horstmann · Erstellt mit KI-Unterstützung</footer></main>`}
 const optList=(o)=>`<div class="list" role="radiogroup">${o.map((q,i)=>`<button role="radio" aria-checked="${D.sel===i}" class="${D.sel===i?'on':''}" data-opt="${i}"><i class="o">${I.ok}</i><span>${q[0]}</span></button>`).join('')}</div>`;
 function body(a){let s='';const k=a.k;
   if(k==='line')s+=`<div class="seg" role="radiogroup" aria-label="Linie wählen">${a.L(X.p?tri(X):X).map((_,i)=>`<button role="radio" aria-checked="${D.sel===i}" class="${D.sel===i?'on':''}" data-opt="${i}">${i+1}</button>`).join('')}</div>`;

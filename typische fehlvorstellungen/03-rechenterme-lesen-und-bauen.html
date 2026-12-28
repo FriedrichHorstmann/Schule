@@ -156,6 +156,8 @@ text.bl{fill:var(--blue)}text.or{fill:var(--or)}
 .tl{fill:var(--card);stroke:var(--figL);stroke-width:2.4}.tf{fill:var(--blue);fill-opacity:.78;stroke:var(--figL);stroke-width:2.4}.tr{fill:var(--or);fill-opacity:.3;stroke:var(--figL);stroke-width:2.4}
 .ax{stroke:var(--ink);stroke-width:3;stroke-linecap:round}.gr{stroke:var(--line);stroke-width:1.5}
 text.sm{font-size:16px;font-weight:500}text.big{font-size:30px}text.mut{fill:var(--ink2)}text.gn{fill:var(--ok)}text.rd{fill:var(--bad)}text.l{text-anchor:start}text.r{text-anchor:end}text.nk{stroke:none}
+.urh{font-size:15px;line-height:1.35;color:var(--ink2);text-align:center;padding-top:26px}.home:has(.urh){padding-bottom:calc(26px + env(safe-area-inset-bottom,0px))}
+@media(min-width:901px){.cards.n2{grid-template-rows:minmax(420px,1fr);min-height:420px}.cards.n2 .lvl{min-height:0}.cards.n2 .lvl svg{flex:1 1 0;height:0;min-height:0}}
 </style>
 </head>
 <body>
@@ -251,7 +253,7 @@ const APP={key:'03-terme-lesen',title:'Rechenterme lesen und bauen',sub:'Was kom
 /* Gemeinsamer Kern der Lern-Apps: Startseite, Aufgabenablauf, Rückmeldung, Finger.
    Eine App liefert APP={key,title,sub,stages:[{t,s,d,thumb,w,e,a:[Aufgaben]}]}.
    Ablauf einer Aufgabe: vermuten (guess) > ausprobieren (goal) > prüfen > mit dem ersten Versuch vergleichen. */
-const URHEBER='';
+const URHEBER='© 2026 Friedrich Horstmann · Erstellt mit KI-Unterstützung';
 const $=s=>document.querySelector(s), app=$('#app'), over=$('#over');
 const I={back:'<svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg>',ok:'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.6 4.6L19 7.5"/></svg>',
  say:'<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4.200 4.200 0 010 6M18 6.500a8 8 0 010 11"/></svg>',
