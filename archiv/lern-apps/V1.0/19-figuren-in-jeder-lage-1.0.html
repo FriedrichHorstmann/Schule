@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Figuren in jeder Lage</title>
+<meta name="claude:search" content="Lern-App für das iPad im Mathematikunterricht, Klasse 5, 7 und 8. Lernende drehen und sortieren Figuren und entdecken, dass Eigenschaften zählen und nicht die Lage auf dem Blatt. Aussehen wie eine iOS-App, mit drei Stufen.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Figuren in jeder Lage">
+<style>
+:root{color-scheme:light;--bg:#f2f2f7;--card:#fff;--ink:#111114;--ink2:#5f5f68;--line:#d9d9e0;--fill:#e9e9ef;--blue:#0067d6;--blueT:#e3effd;--or:#d65a00;--orT:#ffeddd;--ok:#1b7f3b;--okT:#e2f5e7;--bad:#c4231a;--badT:#fdeae8;--bar:rgba(242,242,247,.86);--fig:#dfe4f3;--figL:#46506e;--on:#fff;--sh:0 1px 2px rgba(0,0,0,.05),0 8px 28px rgba(20,20,50,.07);--h:226;--s:34%;--l0:66%;--l1:26%}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#000;--card:#1c1c1e;--ink:#f5f5f7;--ink2:#a9a9b2;--line:#3a3a3e;--fill:#2c2c30;--blue:#4da3ff;--blueT:#10294a;--or:#ff9f45;--orT:#43270c;--ok:#4cd471;--okT:#12331c;--bad:#ff7a70;--badT:#43191a;--bar:rgba(0,0,0,.8);--fig:#2d3550;--figL:#b4bfe0;--on:#08111d;--sh:none;--sel:#5b5b61;--l0:22%;--l1:22%}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#000;--card:#1c1c1e;--ink:#f5f5f7;--ink2:#a9a9b2;--line:#3a3a3e;--fill:#2c2c30;--blue:#4da3ff;--blueT:#10294a;--or:#ff9f45;--orT:#43270c;--ok:#4cd471;--okT:#12331c;--bad:#ff7a70;--badT:#43191a;--bar:rgba(0,0,0,.8);--fig:#2d3550;--figL:#b4bfe0;--on:#08111d;--sh:none;--sel:#5b5b61;--l0:22%;--l1:22%}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.42 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%;overflow-x:hidden}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button:focus-visible,input:focus-visible,svg:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+h1,h2,p{margin:0}
+#app{height:100%}
+.pad{padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}
+/* Start */
+.home{min-height:100%;padding-top:calc(40px + env(safe-area-inset-top,0px));padding-bottom:40px;max-width:1240px;margin:auto;display:flex;flex-direction:column}
+.home h1{font-size:40px;line-height:1.08;font-weight:700;letter-spacing:-.02em}
+.home>p{font-size:20px;color:var(--ink2);margin:8px 0 28px;max-width:36em}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;flex:1;max-height:600px}
+.lvl{background:var(--card);border-radius:26px;box-shadow:var(--sh);text-align:left;overflow:hidden;display:flex;flex-direction:column;transition:transform .2s}
+.lvl:active{transform:scale(.975)}
+.lvl svg{width:100%;flex:1;min-height:180px;background:var(--fig0,var(--blueT))}
+.lvl:nth-child(2) svg{--fig0:var(--orT)}.lvl:nth-child(3) svg{--fig0:var(--okT)}
+.lvl div{padding:18px 20px 20px;min-height:224px}.lvl .prog{min-height:0}
+.lvl b{display:block;font-size:22px;line-height:1.2;letter-spacing:-.01em}
+.lvl span{color:var(--ink2);display:block;margin-top:4px}
+.prog{height:6px;border-radius:3px;background:var(--fill);margin-top:14px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--ok);border-radius:3px}
+/* Aufgabe */
+.task{height:100%;display:flex;flex-direction:column}
+nav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding-top:calc(6px + env(safe-area-inset-top,0px));padding-bottom:6px;background:var(--bar);flex:none}
+nav button{min-height:44px;color:var(--blue);display:inline-flex;align-items:center;gap:4px;justify-self:start}
+nav .r{justify-self:end;display:flex;gap:18px}
+nav strong{font-weight:600}
+nav svg,.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.dots{display:flex;gap:6px;padding-top:4px;padding-bottom:12px;flex:none}
+.dots button{flex:1;height:28px;display:flex;align-items:center}
+.dots i{display:block;width:100%;height:5px;border-radius:3px;background:var(--fill)}
+.dots .d i{background:var(--ok)}.dots .c i{background:var(--blue)}
+.split{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(330px,1fr);gap:20px;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+.stage{background:var(--card);border-radius:26px;box-shadow:var(--sh);position:relative;overflow:hidden;min-height:0}
+.stage>svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;-webkit-user-select:none;user-select:none}
+.tip{position:absolute;left:18px;bottom:14px;color:var(--ink2);font-size:15px;pointer-events:none}
+.geo{position:absolute;right:14px;top:14px;min-height:44px;border-radius:22px;padding:0 16px;background:var(--fill);font-weight:500;font-size:16px}
+.geo[aria-pressed=true]{background:var(--blue);color:var(--on)}
+.panel{display:flex;flex-direction:column;gap:14px;min-height:0}
+.scroll{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:14px;-webkit-overflow-scrolling:touch}
+.panel h2{font-size:26px;line-height:1.15;font-weight:700;letter-spacing:-.015em;margin-bottom:6px}
+.list{background:var(--card);border-radius:18px;box-shadow:var(--sh);overflow:hidden;flex:none}
+.list button{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:10px 16px;text-align:left}
+.list button+button{border-top:1px solid var(--line)}
+.list button span{flex:1}
+.list .o{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center}
+.list .on .o{background:var(--blue);border-color:var(--blue);color:var(--on)}
+.o svg,.big svg{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}.list .o svg{width:15px;height:15px;stroke-width:3.4;opacity:0}.list .on .o svg{opacity:1}
+.seg{display:flex;background:var(--fill);border-radius:14px;padding:3px;flex:none}
+.seg button{flex:1;min-height:44px;border-radius:11px;font-weight:600}
+.seg .on{background:var(--sel,var(--card));box-shadow:0 1px 5px rgba(0,0,0,.16);color:var(--or)}
+.box{border-radius:18px;padding:14px 16px;flex:none}
+.box b{display:block}
+.good{background:var(--okT)}.good b{color:var(--ok)}
+.bad{background:var(--badT)}.bad b{color:var(--bad)}
+.hint{background:var(--orT)}.hint b{color:var(--or)}
+.go{min-height:52px;border-radius:26px;background:var(--blue);color:var(--on);font-weight:600;font-size:18px;flex:1;transition:transform .15s}
+.go:active{transform:scale(.97)}.go:disabled{background:var(--fill);color:var(--ink2);cursor:default}
+.go.next{background:var(--ok)}
+.sec{min-height:52px;border-radius:26px;padding:0 22px;background:var(--fill);color:var(--blue);font-weight:600}
+.sec:disabled{color:var(--ink2)}
+.row{display:flex;gap:10px;flex:none}
+.sl{background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:14px 18px 10px;flex:none}
+.sl div{display:flex;justify-content:space-between;color:var(--ink2);font-size:15px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:none;margin:0;display:block}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(var(--blue),var(--blue)) 0/var(--p,0%) 100% no-repeat,var(--fill)}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--fill)}
+input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:var(--blue)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-12px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3),0 4px 12px rgba(0,0,0,.16)}
+input[type=range]::-moz-range-thumb{width:30px;height:30px;border:0;border-radius:50%;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.35)}
+.satz{background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:18px;font-size:20px;line-height:2.25;flex:none}
+.gap{display:inline-block;min-width:104px;min-height:44px;line-height:1.3;padding:8px 14px;border-radius:12px;background:var(--fill);color:var(--ink2);font-weight:600;vertical-align:middle;text-align:center}
+.gap.f{background:var(--blueT);color:var(--blue)}.gap.x{background:var(--badT);color:var(--bad)}
+.chips{display:flex;flex-wrap:wrap;gap:10px;flex:none}
+.chips button{min-height:46px;padding:0 18px;border-radius:23px;background:var(--card);box-shadow:var(--sh);font-weight:600}
+.chips button:disabled{opacity:.35;box-shadow:none}
+.end{margin:auto;max-width:620px;text-align:center;padding:24px}
+.end .big{width:84px;height:84px;border-radius:50%;background:var(--ok);color:var(--on);display:grid;place-items:center;margin:0 auto 20px}
+.end .big svg{width:46px;height:46px;stroke-width:3}
+.end h1{font-size:34px;letter-spacing:-.02em;line-height:1.1}
+.end .satz{text-align:left;line-height:1.5;margin:24px 0;font-size:18px}
+.end ul{margin:10px 0 0;padding-left:20px}
+.dim{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;justify-content:center;z-index:9}
+.sheet{background:var(--bg);width:min(620px,100%);max-height:86%;overflow:auto;border-radius:26px 26px 0 0;padding:10px 22px calc(26px + env(safe-area-inset-bottom,0px));animation:up .32s cubic-bezier(.2,.9,.3,1)}
+.sheet .grab{width:38px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 6px}
+.sheet header{display:flex;justify-content:space-between;align-items:center;min-height:48px}
+.sheet header b{font-size:22px}.sheet header button{color:var(--blue);font-weight:600;min-height:44px;padding-left:20px}
+.sheet dl{margin:8px 0 0;background:var(--card);border-radius:18px;padding:4px 18px}
+.sheet dt{font-weight:600;padding-top:12px}.sheet dd{margin:0;padding-bottom:12px;color:var(--ink2)}.sheet dd+dt{border-top:1px solid var(--line)}
+@keyframes up{from{transform:translateY(100%)}}
+@media(max-width:900px){
+ .cards{grid-template-columns:1fr;max-height:none}.lvl{flex-direction:row;min-height:190px;align-items:center}.lvl svg{flex:0 0 42%;align-self:stretch;height:auto}.lvl div{flex:1;min-height:0}.lvl .prog{flex:none}
+ .split{grid-template-columns:1fr;grid-template-rows:minmax(0,1.12fr) minmax(0,1fr)}}
+@media(max-width:560px){body{font-size:16px}.pad{padding-left:16px;padding-right:16px}.home h1{font-size:32px}.lvl{min-height:140px}.lvl svg{min-height:140px;flex-basis:36%}.lvl b{font-size:19px}.task{height:auto;min-height:100%}.split{display:flex;flex-direction:column}.stage{height:44vh;flex:none}.scroll{overflow:visible}nav span.t{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* Zeichnung */
+svg text{font:600 19px -apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",sans-serif;fill:var(--ink);text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:var(--card);stroke-width:5px;stroke-linejoin:round}
+.lvl svg text{display:none}
+.bs{stroke:var(--blue);stroke-width:6;stroke-linecap:round}.ht{stroke:var(--or);stroke-width:5.5;stroke-linecap:round}
+.cd{stroke:var(--ink);stroke-width:4;stroke-linecap:round}
+.ed{stroke:var(--figL);stroke-width:2.6;stroke-linecap:round}.hid{stroke-dasharray:3 8;opacity:.65}
+.ra{fill:none;stroke:var(--or);stroke-width:2.6}
+.ext{stroke:var(--blue);stroke-width:2.6;stroke-dasharray:9 8}
+.hit{stroke:transparent;stroke-width:34;stroke-linecap:round;cursor:pointer}
+text.bl{fill:var(--blue)}text.or{fill:var(--or)}
+.old{stroke:var(--bad);stroke-width:7;stroke-dasharray:12 9}
+.kn{fill:var(--card);stroke:var(--or);stroke-width:4}
+/* Kern: Zusätze */
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.08;margin:0 .14em;font-size:.86em;font-weight:600}
+.fr i{font-style:normal;padding:1px .22em}.fr i:first-child{border-bottom:2px solid currentColor}
+.cards.n2{grid-template-columns:repeat(2,1fr)}.cards.n4{grid-template-columns:repeat(4,1fr)}
+.lvl:nth-child(4) svg{--fig0:var(--badT)}
+.q{font-weight:600}
+.board{position:absolute;inset:0;padding:18px;display:flex;flex-direction:column;gap:14px;touch-action:none}
+.zones{flex:1.7;min-height:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:12px}
+.zone{border-radius:18px;background:var(--bg);padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;border:2px solid transparent;overflow:hidden}
+.zone>b{font-size:16px;line-height:1.2;min-height:2.4em;display:grid;place-items:center}
+.zone.over,.board.sel .zone{border-color:var(--blue)}
+.in{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-content:flex-start;width:100%}
+.pile{flex:1;min-height:96px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-content:center;border-top:1px solid var(--line);padding-top:12px}
+.kc{background:var(--card);border-radius:14px;padding:8px 14px;min-height:54px;min-width:64px;font-size:18px;font-weight:600;line-height:1.25;box-shadow:0 0 0 1.5px var(--line),0 3px 10px rgba(20,20,50,.08);touch-action:none;display:inline-grid;place-items:center;max-width:100%}
+.kc .fr{font-size:1.12em}.kc small{font-weight:400;font-size:15px;color:var(--ink2);display:block}
+.kc.s{box-shadow:0 0 0 3px var(--blue)}.kc.w{background:var(--badT);box-shadow:0 0 0 2px var(--bad)}.kc.g{background:var(--okT);box-shadow:0 0 0 2px var(--ok)}
+.kc.mv{position:relative;z-index:5;pointer-events:none;box-shadow:0 12px 30px rgba(0,0,0,.25)}
+.wide .kc{width:100%;justify-items:start;text-align:left;font-size:16px;font-weight:500;padding:9px 12px;min-height:46px}
+.wide .in{flex-direction:column;flex-wrap:nowrap}.wide .pile{align-content:flex-start;overflow:auto}.wide .pile .kc{width:calc(50% - 6px)}.wide .zones{flex:1.5}
+.ord .zone{justify-content:center;padding:6px 4px}.ord .zones{flex:1;gap:8px;align-items:stretch}.ord .in{align-content:center;flex:1;align-items:center}.ord .zone>b{min-height:0;color:var(--ink2);font-size:14px;font-weight:500}
+.ord .kc{padding:8px 8px;min-width:56px}
+.num{background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:12px;flex:none}
+.num output{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;font-size:28px;font-weight:600;border-radius:12px;background:var(--bg);margin-bottom:10px}
+.num output i{font-style:normal;min-width:2.2em;text-align:center;color:var(--blue)}.num output i:empty::before{content:"?";color:var(--ink2)}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.keys button{min-height:46px;border-radius:12px;background:var(--fill);font-size:21px;font-weight:500}.keys button:active{background:var(--blueT)}
+.stp{background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:8px 12px 8px 18px;display:flex;align-items:center;gap:12px;flex:none}
+.stp span{flex:1}.stp b{min-width:2.4em;text-align:center;font-size:21px}
+.stp div{display:flex;background:var(--fill);border-radius:12px;overflow:hidden}.stp button{width:54px;min-height:46px;font-size:26px;line-height:1;font-weight:500}.stp button+button{border-left:1px solid var(--line)}.stp button:disabled{color:var(--ink2);opacity:.4}
+.sl p{display:flex;justify-content:space-between;font-weight:600}
+@media(max-width:900px){.cards.n2,.cards.n4{grid-template-columns:1fr}.cards.n4 .lvl{min-height:160px}.split.bd{grid-template-rows:minmax(0,1.75fr) minmax(0,1fr)}}
+@media(max-width:560px){.stage{height:56vh}.wide .pile .kc{width:100%}.kc{font-size:15px;padding:6px 9px;min-width:44px}}
+.nb{white-space:nowrap}.fin .pile,.leer .pile{flex:0 0 auto;min-height:0;border:0;padding:0}.kc>span{display:block}
+.bts{display:flex;gap:10px;flex-wrap:wrap}.bts button{flex:1;min-height:48px;padding:10px 14px;border-radius:14px;background:var(--blueT);color:var(--blue);font-weight:600;font-size:17px}.bts button:active{opacity:.6}
+/* Zeichnungen */
+.tl{fill:var(--card);stroke:var(--figL);stroke-width:2.4}.tf{fill:var(--blue);fill-opacity:.78;stroke:var(--figL);stroke-width:2.4}.tr{fill:var(--or);fill-opacity:.3;stroke:var(--figL);stroke-width:2.4}
+.ax{stroke:var(--ink);stroke-width:3;stroke-linecap:round}.gr{stroke:var(--line);stroke-width:1.5}
+text.sm{font-size:16px;font-weight:500}text.big{font-size:30px}text.mut{fill:var(--ink2)}text.gn{fill:var(--ok)}text.rd{fill:var(--bad)}text.l{text-anchor:start}text.r{text-anchor:end}text.nk{stroke:none}
+.urh{font-size:15px;line-height:1.35;color:var(--ink2);text-align:center;padding-top:26px}.home:has(.urh){padding-bottom:calc(26px + env(safe-area-inset-bottom,0px))}
+@media(min-width:901px){.cards.n2{grid-template-rows:minmax(420px,1fr);min-height:420px}.cards.n2 .lvl{min-height:0}.cards.n2 .lvl svg{flex:1 1 0;height:0;min-height:0}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="over"></div>
+<script>
+{
+'use strict';
+/* Zusätzliche Zeichenhilfen. Eine App bekommt sie, wenn in app.js die Zeile „// hilfen“ steht. */
+const gz=n=>String(n).replace('-','−').replace(/^(\D?)(\d{5,})$/,(m,a,b)=>a+b.replace(/\B(?=(\d{3})+(?!\d))/g,'\u00a0'));
+/* merkt sich in X.z, welche Werte schon eingestellt wurden */
+const seen=(k,...v)=>(X,j)=>{if(j===k&&(!v.length||v.includes(X[k])))X.z=[...new Set([...X.z,X[k]])]};
+/* Zahlenstrahl von a bis b, Strich alle st, beschriftet alle g Striche; f = Beschriftung */
+const strahl=(y,a,b,st,o={})=>{const X=v=>-225+(v-a)/(b-a)*450,n=Math.round((b-a)/st),f=o.f||(v=>de(v,4));return{X,s:ln(-242,y,242,y,'ax')+rng(n+1).map(i=>{const v=a+i*st,g=i%(o.g||1)===0;return ln(X(v),y-(g?13:7),X(v),y+(g?13:7),'','stroke="var(--ink)" stroke-width="'+(g?2.5:1.2)+'"')+(g?tx(X(v),y+32,f(Math.round(v*1e6)/1e6),o.c||'sm'):'')}).join('')}};
+/* Sprungbogen auf dem Zahlenstrahl */
+const bogen=(x1,x2,y,t,c='or',h=0)=>{const H=h||Math.min(70,22+Math.abs(x2-x1)*.35),m=(x1+x2)/2,s=Math.sign(x2-x1)||1,g=Math.sign(H);return`<path d="M${n1(x1)},${y}Q${n1(m)},${y-2*H} ${n1(x2)},${y}" fill="none" stroke="var(--${c==='bl'?'blue':c==='gn'?'ok':'or'})" stroke-width="4"/>`+pl([[x2-s*13,y-g*13],[x2,y],[x2+s*2,y-g*17]],'',`stroke="var(--${c==='bl'?'blue':c==='gn'?'ok':'or'})" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"`)+(t?tx(m,y-H-18,t,c):'')};
+const tab=(x,y,w,r1,r2,rows,o={})=>{const h=o.h||44,n=rows.length;let s=rc(x,y,w,h*(n+1),'tl','rx="10"')+ln(x,y+h,x+w,y+h,'ed')+ln(x+w/2,y,x+w/2,y+h*(n+1),'ed')+tx(x+w/4,y+h/2,r1,'sm nk')+tx(x+w*3/4,y+h/2,r2,'sm nk');rows.forEach((r,i)=>s+=tx(x+w/4,y+h*(i+1.5),r[0],(r[2]||'')+' nk')+tx(x+w*3/4,y+h*(i+1.5),r[1],(r[2]||'')+' nk'));return s};
+/* Stellentafel: K = Spaltennamen, zs = Zeilen aus Zeichenlisten; k = Komma nach Spalte k */
+const tafel=(K,zs,o={})=>{const n=K.length,w=o.w||Math.min(92,470/n),x=-n*w/2+(o.x||0),h=o.h||56,y=o.y??-h*(zs.length+1)/2;return rc(x,y,n*w,h*(zs.length+1),'tl','rx="12"')+K.map((k,i)=>tx(x+(i+.5)*w,y+h/2,k,'sm mut nk')+(i?ln(x+i*w,y,x+i*w,y+h*(zs.length+1),o.k===i?'ax':'ed'):'')).join('')+ln(x,y+h,x+n*w,y+h,'ed')+zs.map((z,j)=>[...z].map((c,i)=>tx(x+(i+.5)*w,y+h*(j+1.5),c,'big nk '+(o.c?.[j]||''))).join('')).join('')};
+/* Einsetzprobe: oben der Term, darunter Vorschläge mit ihrem Wert */
+const probe=(X,D,x,t,cs,o={})=>{const v=t[1](x),z=D.ph!=='guess'||o.z,y0=-150,F=o.f||(w=>de(w)),R=(y,l,w,c)=>rc(-235,y,470,58,'',`rx="14" ${c}`)+tx(-215,y+30,l,'l nk')+(z?tx(150,y+30,F(w),'r nk'):'');return tx(0,-200,z?(o.t||`x = ${de(x)} einsetzen`):'','bl')+R(y0,t[0],v,'fill="var(--blue)" fill-opacity=".28"')+cs.map((c,i)=>{const w=c[1](x),g=Math.abs(w-v)<1e-9;return R(y0+92+i*72,c[0],w,`fill="transparent" stroke="var(--${z?g?'ok':'bad':'line'})" stroke-width="${z?3:1.5}"`)+(z?tx(222,y0+122+i*72,g?'gleich':'anders','sm r '+(g?'gn':'rd')):'')}).join('')};
+/* Koordinatensystem mit negativen Werten: a..b waagerecht, c..d senkrecht */
+const ks=(a,b,c,d,o={})=>{const W=o.w||440,H=o.h||390,ox=o.x??-W/2,oy=o.y??H/2-5,sx=o.sx||1,sy=o.sy||1,X=v=>ox+(v-a)/(b-a)*W,Y=v=>oy-(v-c)/(d-c)*H;let s='';for(let v=Math.ceil(a/sx)*sx;v<=b+1e-9;v+=sx)s+=ln(X(v),Y(c),X(v),Y(d),'gr')+(Math.abs(v)>1e-9&&!o.nl?tx(X(v),Y(clamp(0,c,d))+17,de(v),'sm mut'):'');for(let v=Math.ceil(c/sy)*sy;v<=d+1e-9;v+=sy)s+=ln(X(a),Y(v),X(b),Y(v),'gr')+(Math.abs(v)>1e-9&&!o.nl?tx(X(clamp(0,a,b))-9,Y(v),de(v),'sm mut r'):'');const Z=clamp(0,a,b),U=clamp(0,c,d);s+=ln(X(a),Y(U),X(b),Y(U),U?'ed':'ax')+ln(X(Z),Y(c),X(Z),Y(d),Z?'ed':'ax')+(o.xl?tx(X(b),Y(U)-16,o.xl,'sm r'):'')+(o.yl?tx(X(Z)+10,Y(d)+4,o.yl,'sm l'):'');
+  return{s,X,Y,f:(g,k='bs',x='',p=a,q=b)=>{const T=[[]];rng(161).forEach(i=>{const u=p+(q-p)*i/160,v=g(u);if(v>=c-.02*(d-c)&&v<=d+.02*(d-c))T[T.length-1].push([X(u),Y(v)]);else if(T[T.length-1].length)T.push([])});return T.filter(t=>t.length>1).map(t=>pl(t,k,x)).join('')},p:(u,v,k='kn',r=8)=>ci(X(u),Y(v),r,k)}};
+/* Auswahlkarten im Bild: ks = Liste [x,y,w,h,Inhalt] */
+const wahl=(D,L)=>L.map(([x,y,w,h,s,bx,by],i)=>`<g data-pick="${i}" style="cursor:pointer">${rc(x,y,w,h,'',`rx="16" fill="transparent" stroke="var(--${D.sel===i?'or':'line'})" stroke-width="${D.sel===i?4:1.5}"`)}${s}</g>`+bdg(bx??x+22,by??y+22,i+1,D.sel===i,i)).join('');
+const wuerfel=(x,y,a,b,c,s,o={})=>{/* a breit, b hoch, c tief */const t=s*.42;let q='';const f=(p,k,z='')=>`<polygon points="${p.map(p=>n1(p[0])+','+n1(p[1])).join(' ')}" fill="${z||`hsl(var(--h) var(--s) calc(var(--l0) + ${k}*var(--l1)))`}" stroke="var(--figL)" stroke-width="${o.sw||1.8}"/>`,F=(i,j,k)=>o.f?o.f(i,j,k):'';for(let i=0;i<a;i++)for(let j=0;j<b;j++){const u=x+i*s,v=y-j*s;q+=f([[u,v],[u+s,v],[u+s,v-s],[u,v-s]],.75,F(i,j,0))}for(let i=0;i<a;i++)for(let k=0;k<c;k++){const u=x+i*s+k*t,v=y-b*s-k*t;q+=f([[u,v],[u+s,v],[u+s+t,v-t],[u+t,v-t]],1,F(i,b-1,k))}for(let j=0;j<b;j++)for(let k=0;k<c;k++){const u=x+a*s+k*t,v=y-j*s-k*t;q+=f([[u,v],[u+t,v-t],[u+t,v-t-s],[u,v-s]],.35,F(a-1,j,k))}return q};
+const kach=(x,y,n,t,c,w=46)=>rng(n).map(i=>rc(x+i*(w+6),y,w,w,c,'rx="10"')+tx(x+i*(w+6)+w/2,y+w/2+1,t,'nk')).join('');
+const punkte=(x,y,r,n,c,s=30)=>rng(r).map(j=>rng(n).map(i=>ci(x+i*s,y+j*s,s*.36,'',`fill="var(--${typeof c==='function'?c(i,j):c})"`)).join('')).join('');
+const gleis=(L,y,h=52)=>L.map((t,i)=>tx(0,y+i*h,t[0],'big '+(t[1]||''))).join('');
+/* Streifen mit n Teilen, k davon gefärbt */
+const streif=(x,y,w,h,n,k,c='tf')=>rc(x,y,w,h,'tl')+rng(k).map(i=>rc(x+i*w/n,y,w/n,h,c)).join('')+rng(n-1).map(i=>ln(x+(i+1)*w/n,y,x+(i+1)*w/n,y+h,'ed')).join('')+rc(x,y,w,h,'','fill="none" stroke="var(--figL)" stroke-width="2.4"');
+/* antippbare Zeilen, L = Texte oder SVG-Funktionen (y) */
+const zeilen=(L,D,o={})=>{const h=o.h||62,y0=o.y??-150;return L.map((t,i)=>`<g data-pick="${i}" style="cursor:pointer">${rc(-215,y0+i*(h+16),430,h,'',`rx="16" fill="transparent" stroke="var(--${D.sel===i?'or':'line'})" stroke-width="${D.sel===i?4:1.5}"`)}${typeof t==='function'?t(y0+i*(h+16)+h/2):tx(0,y0+i*(h+16)+h/2,t,'big nk')}</g>`).join('')};
+/* Plus- und Minusplättchen */
+const chip=(x,y,s,o='')=>`<g ${o}>${ci(x,y,20,'',`fill="var(--${s>0?'blue':'or'})"`)}${ln(x-9,y,x+9,y,'','stroke="var(--on)" stroke-width="4" stroke-linecap="round"')}${s>0?ln(x,y-9,x,y+9,'','stroke="var(--on)" stroke-width="4" stroke-linecap="round"'):''}</g>`;
+/* kleines Bild für Sortierkarten; f liefert SVG-Inhalt im Feld -60..60 mal -46..46 */
+const bild=(f,t,w=104,h=80)=>({h:()=>`<svg viewBox="-60 -46 120 92" width="${w}" height="${h}" role="img" aria-label="${t}">${typeof f==='function'?f():f}</svg>`,t});
+/* Punkte drehen um (cx,cy), Winkel in Grad gegen den Uhrzeiger */
+const dreh=(P,w,cx=0,cy=0)=>{const a=-w*Math.PI/180;return P.map(([x,y])=>[cx+(x-cx)*Math.cos(a)-(y-cy)*Math.sin(a),cy+(x-cx)*Math.sin(a)+(y-cy)*Math.cos(a)])};
+const pol=(r,w,cx=0,cy=0)=>[cx+r*Math.cos(w*Math.PI/180),cy-r*Math.sin(w*Math.PI/180)];
+/* Winkelfeld: Scheitel, Anfangswinkel a, Weite w, Radius r */
+const sek=(x,y,a,w,r,c='blue',o=.3)=>{const p=pol(r,a,x,y),q=pol(r,a+w,x,y);return`<path d="M${n1(x)},${n1(y)}L${n1(p[0])},${n1(p[1])}A${r},${r} 0 ${w>180?1:0} 0 ${n1(q[0])},${n1(q[1])}Z" fill="var(--${c})" fill-opacity="${o}"/>`};
+const winkel=(x,y,a,w,l1,l2=l1,o={})=>sek(x,y,a,w,o.r||Math.min(l1,l2)*.45,o.c)+ln(x,y,...pol(l1,a,x,y),'','stroke="var(--figL)" stroke-width="4" stroke-linecap="round"')+ln(x,y,...pol(l2,a+w,x,y),'','stroke="var(--figL)" stroke-width="4" stroke-linecap="round"')+ci(x,y,5,'','fill="var(--figL)"');
+/* Zeichen für den rechten Winkel im Punkt b zwischen a und c */
+const rwz=(a,b,c,s=18)=>{const u=(p)=>{const l=Math.hypot(p[0]-b[0],p[1]-b[1]);return[(p[0]-b[0])/l*s,(p[1]-b[1])/l*s]},p=u(a),q=u(c);return pl([[b[0]+p[0],b[1]+p[1]],[b[0]+p[0]+q[0],b[1]+p[1]+q[1]],[b[0]+q[0],b[1]+q[1]]],'ht','style="stroke-width:3"')};
+const abst=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
+// titel: Figuren in jeder Lage
+// suche: Lern-App für das iPad im Mathematikunterricht, Klasse 5, 7 und 8. Lernende drehen und sortieren Figuren und entdecken, dass Eigenschaften zählen und nicht die Lage auf dem Blatt. Aussehen wie eine iOS-App, mit drei Stufen.
+// hilfen
+const QU=[[-1,-1],[1,-1],[1,1],[-1,1]],sc=(P,x,y=x)=>P.map(p=>[p[0]*x,p[1]*y]),fig=(P,w=0,c='tf')=>bild(()=>pg(dreh(P,w),c),'Figur'),f=(P,w,c,m,t)=>({...fig(P,w),c,m});
+const PG=[[-40,20],[20,20],[44,-20],[-16,-20]],lang=(a,b)=>de(abst(a,b)/40,1)+' cm';
+
+const APP={key:'19-figuren',title:'Figuren in jeder Lage',sub:'Eine Figur bleibt dieselbe, auch wenn du sie drehst.',stages:[
+{t:'Erkennen und sortieren',s:'Klasse 5',d:'Drehe Figuren und finde rechte Winkel, auch schräge.',
+ thumb:()=>pg(dreh(sc(QU,60),45,-90,0).map(p=>p),'tf')+pg(dreh(sc(QU,60),0).map(p=>[p[0]+110,p[1]]),'tr'),
+ w:[['Quadrat','Vier gleich lange Seiten und vier rechte Winkel.'],['Raute','Vier gleich lange Seiten.'],['Rechteck','Vier rechte Winkel.'],['Körper','Er ist räumlich, zum Beispiel ein Würfel.'],['rechter Winkel','Ein Winkel wie an der Ecke eines Blattes, 90°.']],
+ e:['Es bleibt ein Quadrat, weil …','Das ist ein Körper, denn …','Den rechten Winkel erkenne ich mit …'],
+ a:[
+ {t:'Auf der Spitze',x:'Diese Figur hat vier gleich lange Seiten und vier rechte Winkel.',X:{w:45},guess:1,q:'Was ist das für eine Figur?',o:[['eine Raute, aber kein Quadrat','Drehe die Figur, bis sie gerade liegt. Seiten und Winkel haben sich nicht verändert.'],['ein Quadrat'],['ein Drachen, aber kein Quadrat','Drehe die Figur. Alle vier Seiten sind gleich lang und alle Winkel sind 90°.']],r:1,sl:[{k:'w',min:0,max:90,step:5,n:'drehen',f:w=>w+'°',l:'0°',r:'90°'}],goal:X=>X.w%90===0?1:.4,tip:'Drehe die Figur, bis sie gerade liegt',
+  pic:(X,D)=>{const P=dreh(sc(QU,105),X.w);return pg(P,'tf')+(D.ph==='guess'?'':P.map((p,i)=>rwz(P[(i+3)%4],p,P[(i+1)%4],24)).join(''))},good:'Durch Drehen ändert sich nur die Lage. Vier gleich lange Seiten und vier rechte Winkel: Es ist ein Quadrat. (Eine Raute ist es auch, denn jedes Quadrat ist eine besondere Raute.)',cmp:'die Lage',h:['Verändern sich beim Drehen die Seiten oder die Winkel?']},
+ {t:'Fläche oder Körper?',x:'Ist die Figur flach oder räumlich?',zones:['flach','räumlich'],cards:[{...bild(()=>pg(sc(QU,30),'tf'),'Quadrat'),c:0,m:'Ein Quadrat ist flach. Du kannst es auf ein Blatt zeichnen und ausschneiden.'},{...bild(()=>wuerfel(-32,30,1,1,1,44),'Würfel'),c:1,m:'Ein Würfel hat sechs Quadrate als Seitenflächen. Er ist räumlich.'},{...bild(()=>ci(0,0,34,'tf'),'Kreis'),c:0,m:'Ein Kreis ist flach.'},{...bild(()=>ci(0,0,34,'tl')+`<ellipse cx="0" cy="0" rx="34" ry="10" fill="none" stroke="var(--figL)" stroke-width="2" stroke-dasharray="4 4"/>`,'Kugel'),c:1,m:'Eine Kugel ist räumlich wie ein Ball.'},{...bild(()=>pg([[-38,28],[38,28],[0,-34]],'tf'),'Dreieck'),c:0,m:'Ein Dreieck ist flach.'},{...bild(()=>pg([[-38,22],[14,32],[2,-36]],'tl')+pg([[14,32],[42,12],[2,-36]],'tf'),'Pyramide'),c:1,m:'Eine Pyramide hat Dreiecke als Seitenflächen. Sie ist räumlich.'}],good:'Quadrat und Würfel sind nicht dasselbe: Der Würfel besteht aus sechs Quadraten.',cmp:'räumlich',h:['Könntest du es in die Hand nehmen und füllen?']},
+ {t:'Finde den rechten Winkel',x:'Nur eine Ecke hat genau 90°. Tippe sie an.',X:{},tip:'Winkel antippen',seg:[{n:'A',m:'Dieser Winkel ist kleiner als 90°, auch wenn ein Schenkel waagerecht liegt.'},{n:'B',m:'Dieser Winkel ist größer als 90°.'},{n:'C',ok:1},{n:'D',m:'Dieser Winkel ist kleiner als 90°.'}],pic:(X,D)=>[[0,70,-200,100],[20,108,60,100],[35,90,-130,-90],[100,62,130,-70]].map(([a,w,x,y],i)=>[a,w,i%2?120:-120,i<2?-90:120]).map(([a,w,x,y],i)=>{const r=i===2?110:105,X0=x-(i===2?0:i===1?0:i===3?0:50),Y0=y+30;return`<g data-pick="${i}" style="cursor:pointer">${rc(x-112,y-105,224,200,'',`rx="18" fill="transparent" stroke="var(--${D.sel===i?'or':'line'})" stroke-width="${D.sel===i?4:1.5}"`)}${winkel(X0,Y0,a,w,r,r)}${(D.hint||D.solved)&&i===2?rwz(pol(50,a,X0,Y0),[X0,Y0],pol(50,a+w,X0,Y0),26):''}</g>`+bdg(x-90,y-83,'ABCD'[i],D.sel===i,i)}).join(''),good:'Der rechte Winkel liegt schräg. Entscheidend ist die Weite der Öffnung, nicht ob eine Seite waagerecht ist.',cmp:'schräg',h:['Lege die Ecke eines Blattes auf den Bildschirm.']},
+ {t:'Rechteck oder nicht?',x:'Achte auf die Winkel.',zones:['Rechteck','kein Rechteck'],cards:[f(sc(QU,44,24),0,0,'Vier rechte Winkel: ein Rechteck.'),f(sc(QU,40,20),35,0,'Gedreht, aber immer noch vier rechte Winkel.'),f(sc(QU,28),20,0,'Ein Quadrat hat vier rechte Winkel. Es ist ein besonderes Rechteck.'),f(PG,0,1,'Diese Winkel sind keine rechten Winkel.'),f([[-44,24],[44,24],[24,-24],[-24,-24]],0,1,'Die Winkel unten sind kleiner als 90°.'),f([[-42,26],[42,26],[30,-26],[-42,-26]],0,1,'Links sind zwei rechte Winkel, rechts nicht.')],good:'Vier rechte Winkel genügen. Wie die Figur liegt, ist egal.',cmp:'vier rechte Winkel',h:['Prüfe jede Figur auf vier rechte Winkel.']},
+ {t:'Quadrat und Rechteck',x:'Jan sagt: „Ein Quadrat ist kein Rechteck, weil alle Seiten gleich lang sind.“',X:{},pic:(X,D)=>{const P=sc(QU,90);return pg(P,'tf')+(D.hint||D.solved?P.map((p,i)=>rwz(P[(i+3)%4],p,P[(i+1)%4],24)).join('')+tx(0,140,'vier rechte Winkel','or'):'')},q:'Was meinst du?',o:[['Jan hat recht','Ein Rechteck braucht nur vier rechte Winkel. Gleich lange Seiten sind nicht verboten.'],['Jedes Quadrat ist auch ein Rechteck'],['Jedes Rechteck ist auch ein Quadrat','Ein Rechteck kann verschieden lange Seiten haben.']],r:1,good:'Ein Quadrat hat vier rechte Winkel, also ist es ein Rechteck. Es ist ein besonderes, weil auch alle Seiten gleich lang sind.',cmp:'ein besonderes',h:['Welche Eigenschaft muss ein Rechteck haben?']},
+ {t:'Halte die Regel fest',x:'Tippe die passenden Wörter an. Zwei Wörter bleiben übrig.',X:{},pic:()=>pg(dreh(sc(QU,60),45).map(p=>[p[0]-115,p[1]]),'tf')+pg(sc(QU,60).map(p=>[p[0]+120,p[1]]),'tf'),gap:{s:['Beim Drehen ändert sich nur die ',' einer Figur. Ein Rechteck erkenne ich an vier rechten ','. Ein Quadrat ist ein besonderes ','.'],a:['Lage','Winkeln','Rechteck'],c:['Winkeln','Größe','Rechteck','Lage','Dreieck']},good:'Prüfe Eigenschaften, nicht das Aussehen.',h:['Was ist bei beiden Figuren im Bild gleich, was verschieden?']}]},
+{t:'Dreiecke in vielen Lagen',s:'Klasse 7',d:'Gleichschenklig, rechtwinklig oder stumpfwinklig? Drehe in Gedanken.',
+ thumb:()=>pg([[-170,60],[-60,60],[-115,-80]],'tf')+pg([[150,70],[180,-50],[20,-20]],'tr'),
+ w:[['gleichschenklig','Zwei Seiten sind gleich lang.'],['gleichseitig','Alle drei Seiten sind gleich lang.'],['rechtwinklig','Ein Winkel ist genau 90°.'],['stumpfwinklig','Ein Winkel ist größer als 90°.'],['spitzwinklig','Alle Winkel sind kleiner als 90°.']],
+ e:['Dieses Dreieck ist gleichschenklig, weil …','Ein gleichseitiges Dreieck ist auch …, denn …','Ich suche zuerst den größten Winkel, weil …'],
+ a:[
+ {t:'Auf der Seite',x:'Das Dreieck liegt schief.',X:{w:100},guess:1,q:'Ist es gleichschenklig?',o:[['Nein, dann müsste die Spitze oben sein','Drehe es. Die Längen der Seiten bleiben gleich, egal wie es liegt.'],['Ja, zwei Seiten sind gleich lang'],['Nein, alle Seiten sind verschieden lang','Vergleiche die angezeigten Längen.']],r:1,sl:[{k:'w',min:0,max:180,step:10,n:'drehen',f:w=>w+'°',l:'0°',r:'180°'}],goal:X=>X.w===0?1:.4,tip:'Drehe, bis die Spitze oben ist',
+  pic:(X,D)=>{const P=dreh([[-70,95],[70,95],[0,-115]],X.w,0,15);return pg(P,'tf')+(D.ph==='guess'?'':[[0,1],[1,2],[2,0]].map(([a,b])=>{const m=[(P[a][0]+P[b][0])/2,(P[a][1]+P[b][1])/2],d=Math.hypot(m[0],m[1]-15)||1;return tx(m[0]+m[0]/d*44,m[1]+(m[1]-15)/d*30,lang(P[a],P[b]),a===0?'sm':'or sm')}).join(''))},good:'Zwei Seiten sind 5,5 cm lang. Das bleibt so, in welche Richtung die Spitze auch zeigt.',cmp:'gleich lang',h:['Vergleiche die Längen der Seiten.']},
+ {t:'Gleichschenklig?',x:'Achte auf die Seiten, nicht auf die Lage.',zones:['gleichschenklig','nicht gleichschenklig'],cards:[f([[-22,30],[22,30],[0,-38]],0,0,'Die beiden langen Seiten sind gleich lang.'),f([[-22,34],[22,34],[0,-38]],75,0,'Drehe es in Gedanken. Zwei Seiten sind gleich lang.'),f([[-36,30],[36,30],[0,-32.4]],180,0,'Alle drei Seiten sind gleich lang. Dann sind auch zwei gleich lang.'),f([[-28,28],[28,28],[-28,-28]],0,0,'Die beiden kurzen Seiten sind gleich lang.'),f([[-46,26],[46,26],[-26,-30]],0,1,'Alle Seiten sind verschieden lang.'),f([[-40,30],[24,30],[-40,-14]],20,1,'Alle Seiten sind verschieden lang.')],good:'Gleichschenklig heißt: Mindestens zwei Seiten sind gleich lang.',cmp:'mindestens zwei',h:['Drehe die Dreiecke in Gedanken.']},
+ {t:'Der größte Winkel zählt',x:'Sortiere nach dem größten Winkel.',zones:['spitzwinklig','rechtwinklig','stumpfwinklig'],cards:[f([[-36,30],[36,30],[4,-34]],0,0,'Alle drei Winkel sind kleiner als 90°.'),f([[-34,26],[34,26],[-34,-26]],40,1,'Ein Winkel ist genau 90°. Er liegt nur gedreht.'),f([[-50,18],[20,18],[44,-24]],0,2,'Ein Winkel ist deutlich größer als 90°.'),f([[-34,28],[34,28],[0,-31]],25,0,'Alle Winkel sind 60°.'),f([[-26,20],[40,20],[-26,-24]],135,1,'Ein Winkel ist genau 90°. Er liegt nur gedreht.'),f([[-48,12],[48,12],[0,-20]],10,2,'Der Winkel an der Spitze ist größer als 90°.')],good:'Ein Dreieck kann höchstens einen rechten oder stumpfen Winkel haben. Der entscheidet.',cmp:'der größte Winkel',h:['Suche in jedem Dreieck den größten Winkel und vergleiche ihn mit einer Blattecke.']},
+ {t:'Baue ein gleichschenkliges Dreieck',x:'Die Grundseite ist 6 cm lang. Verschiebe C, bis zwei Seiten gleich lang sind.',X:{n:1},sl:[{k:'n',min:-2,max:16,n:'C verschieben',f:n=>'',l:'links',r:'rechts'}],pic:(X,D)=>{const A=[-140,100],B=[100,100],C=[-140+X.n*20,-60];return pg([A,B,C],'tf')+tx(-20,128,'6 cm')+tx((A[0]+C[0])/2-52,(A[1]+C[1])/2,lang(A,C),'or')+tx((B[0]+C[0])/2+52,(B[1]+C[1])/2,lang(B,C),'or')+tx(C[0],C[1]-22,'C','bl')+tx(A[0]-18,A[1]+12,'A')+tx(B[0]+18,B[1]+12,'B')},check:X=>X.n===6?true:X.n<6?'Die linke Seite ist noch kürzer als die rechte.':'Die rechte Seite ist noch kürzer als die linke.',good:'C liegt genau über der Mitte der Grundseite. Beide Schenkel sind 5 cm lang.',cmp:'über der Mitte',h:['Wo muss C liegen, damit es von A und B gleich weit weg ist?']},
+ {t:'Gleichseitig und gleichschenklig',x:'Welche Aussage stimmt?',X:{},pic:(X,D)=>pg([[-105,75],[105,75],[0,-107]],'tf')+(D.hint||D.solved?tx(0,105,'5 cm')+tx(-90,-25,'5 cm')+tx(90,-25,'5 cm'):''),q:'Denke an die Bedeutung der Wörter.',o:[['Jedes gleichschenklige Dreieck ist gleichseitig','Gegenbeispiel: 5 cm, 5 cm und 2 cm.'],['Jedes gleichseitige Dreieck ist gleichschenklig'],['Ein Dreieck kann nur eins von beidem sein','Bei drei gleich langen Seiten sind auch zwei gleich lang.']],r:1,good:'Drei gleich lange Seiten enthalten immer zwei gleich lange Seiten.',cmp:'drei enthalten zwei',h:['Wie viele gleich lange Seiten braucht ein gleichschenkliges Dreieck?']},
+ {t:'Halte die Regel fest',x:'Tippe die passenden Wörter an. Zwei Wörter bleiben übrig.',X:{},pic:()=>pg([[-190,70],[-90,70],[-140,-80]],'tf')+pg(dreh([[-50,75],[50,75],[0,-75]],110).map(p=>[p[0]+110,p[1]]),'tf'),gap:{s:['Ein gleichschenkliges Dreieck hat zwei gleich lange ','. Die Spitze muss dabei nicht ',' liegen. Bei spitz, recht oder stumpf entscheidet der ',' Winkel.'],a:['Seiten','oben','größte'],c:['oben','kleinste','Winkel','Seiten','größte']},good:'Drehe das Blatt, wenn du unsicher bist.',h:['Sind die beiden Dreiecke im Bild gleich?']}]},
+{t:'Haus der Vierecke',s:'Klasse 7 und 8',d:'Ziehe an den Ecken und finde heraus, welches Viereck zu welchem gehört.',
+ thumb:()=>pg([[-150,60],[60,60],[150,-60],[-60,-60]],'tf'),
+ w:[['Parallelogramm','Gegenüberliegende Seiten sind parallel.'],['Raute','Ein Parallelogramm mit vier gleich langen Seiten.'],['Rechteck','Ein Parallelogramm mit vier rechten Winkeln.'],['Quadrat','Raute und Rechteck zugleich.'],['Diagonale','Die Strecke zwischen zwei gegenüberliegenden Ecken.']],
+ e:['Jedes Rechteck ist ein Parallelogramm, weil …','Damit aus der Raute ein Quadrat wird, …','Es sieht nur so aus, denn …'],
+ a:[
+ {t:'Noch ein Parallelogramm?',x:'Verändere den Winkel, bis er 90° ist.',X:{w:60},guess:1,q:'Ist die Figur dann noch ein Parallelogramm?',o:[['Nein, dann ist es nur noch ein Rechteck','Prüfe die Bedingung: Sind gegenüberliegende Seiten noch parallel?'],['Ja, es ist ein Rechteck und ein Parallelogramm'],['Nein, ein Parallelogramm muss schief sein','„Schief“ steht nicht in der Definition. Es zählt nur, ob die Seiten parallel sind.']],r:1,sl:[{k:'w',min:40,max:90,step:5,n:'Winkel',f:w=>w+'°',l:'40°',r:'90°'}],goal:X=>X.w===90?1:.4,tip:'Stelle 90° ein',
+  pic:(X,D)=>{const a=pol(150,X.w,0,0),A=[-150,85],B=[60,85],C=[B[0]+a[0],B[1]+a[1]],E=[A[0]+a[0],A[1]+a[1]],o=(A[0]+C[0])/2,P=[A,B,C,E].map(p=>[p[0]-o,p[1]]);return pg(P,'tf')+sek(P[0][0],P[0][1],0,X.w,50,'or',.8)+tx(P[0][0]+76,P[0][1]-26,X.w+'°','nk')+(D.ph==='guess'?'':tx(0,140,X.w===90?'Seiten noch parallel: ja':'gegenüberliegende Seiten: parallel','gn'))},good:'Die gegenüberliegenden Seiten bleiben immer parallel. Jedes Rechteck ist ein Parallelogramm mit rechten Winkeln.',cmp:'bleiben parallel',h:['Was muss ein Parallelogramm erfüllen? Lies in der Wortliste nach.']},
+ {t:'Mache eine Raute',x:'Die Seite AB ist 5 Kästchen lang. Ziehe D so, dass eine Raute entsteht.',X:{d:[1,3]},drag:(X,q,d)=>{if(d!=null)X.d=[clamp(Math.round((q[0]+120)/40),-3,5),clamp(Math.round((110-q[1])/40),1,6)]},tip:'Ecke D ziehen',pic:(X,D)=>{const p=(a,b)=>[-120+a*40,110-b*40],A=p(0,0),B=p(5,0),E=p(...X.d),C=p(X.d[0]+5,X.d[1]);return rng(13).map(i=>ln(-240+i*40,-170,-240+i*40,150,'gr')).join('')+rng(9).map(i=>ln(-240,-170+i*40,240,-170+i*40,'gr')).join('')+pg([A,B,C,E],'tf')+tx(A[0]-14,A[1]+20,'A')+tx(B[0]+14,B[1]+20,'B')+tx(-20,184,`AB = 5, AD = ${de(Math.hypot(...X.d),2)}`,'or')+`<g data-d="1" style="cursor:grab">${ci(E[0],E[1],34,'','fill="transparent"')}${ci(E[0],E[1],13,'kn')}</g>`+tx(E[0]-4,E[1]-26,'D','bl')},check:X=>{const l=Math.hypot(...X.d);return Math.abs(l-5)<.01?true:l<5?`AD ist mit ${de(l,2)} noch kürzer als AB.`:`AD ist mit ${de(l,2)} länger als AB.`},good:X=>X.d[0]===0?'Alle Seiten sind 5 lang. Du hast sogar ein Quadrat gebaut, das ist eine besondere Raute.':'Alle vier Seiten sind 5 lang. Eine Raute muss nicht auf der Spitze stehen.',cmp:'alle vier Seiten',h:['AD muss 5 lang sein. Probiere 3 Kästchen nach rechts und 4 nach oben.']},
+ {t:'Immer oder nicht immer?',x:'Prüfe jede Aussage.',wide:1,zones:['stimmt immer','stimmt nicht immer'],cards:[{t:'Ein Quadrat ist ein Rechteck.',c:0,m:'Es hat vier rechte Winkel.'},{t:'Ein Rechteck ist ein Quadrat.',c:1,m:'Die Seiten können verschieden lang sein.'},{t:'Ein Quadrat ist eine Raute.',c:0,m:'Es hat vier gleich lange Seiten.'},{t:'Eine Raute hat vier rechte Winkel.',c:1,m:'Nur wenn sie ein Quadrat ist.'},{t:'Im Rechteck sind die Diagonalen gleich lang.',c:0,m:'Falte oder miss: Das gilt für jedes Rechteck.'},{t:'Im Parallelogramm sind die Diagonalen gleich lang.',c:1,m:'Bei schiefen Parallelogrammen ist eine länger.'}],good:'Von oben nach unten im Haus der Vierecke gilt: Das speziellere hat alle Eigenschaften des allgemeineren.',cmp:'spezieller',h:['Suche nach einem Gegenbeispiel.']},
+ {t:'Von der Raute zum Quadrat',x:'Welche Eigenschaft fehlt einer Raute noch, damit sie ein Quadrat ist?',X:{},pic:(X,D)=>{const w=D.solved?90:D.hint?75:55,a=pol(170,w),P=[[0,0],[170,0],[170+a[0],a[1]],a].map(p=>[p[0]-(170+a[0])/2,p[1]-a[1]/2]);return pg(P,'tf')+sek(P[0][0],P[0][1],0,w,46,'or',.8)+tx(P[0][0]+72,P[0][1]-24,w+'°','nk')},q:'Wähle aus.',o:[['gleich lange Seiten','Die hat eine Raute schon.'],['ein rechter Winkel'],['parallele Seiten','Die hat eine Raute schon.']],r:1,good:'Ein rechter Winkel genügt. Dann sind die anderen drei auch rechte Winkel.',cmp:'genügt',h:['Vergleiche den Winkel vorher und jetzt.']},
+ {t:'Der genaueste Name',x:'Wähle für jede Figur den genauesten Namen.',zones:['Quadrat','Raute','Rechteck','Parallelo-gramm'],cards:[f(sc(QU,28),45,0,'Vier gleich lange Seiten und vier rechte Winkel.'),f([[0,-38],[24,0],[0,38],[-24,0]],0,1,'Vier gleich lange Seiten, aber keine rechten Winkel.'),f(sc(QU,40,20),30,2,'Vier rechte Winkel, aber verschieden lange Seiten.'),f(PG,0,3,'Nur gegenüberliegende Seiten sind parallel und gleich lang.'),f([[0,-38],[24,0],[0,38],[-24,0]],58,1,'Drehe es in Gedanken. Vier gleich lange Seiten, keine rechten Winkel.'),f(sc(QU,26),10,0,'Leicht gedreht, aber immer noch ein Quadrat.')],good:'Der genaueste Name nennt möglichst viele Eigenschaften.',cmp:'genauester Name',h:['Prüfe zuerst die Winkel, dann die Seiten.']},
+ {t:'Sieht aus wie ein Rechteck',x:'Die Figur sieht aus wie ein Rechteck. Gemessen wurde ein Winkel von 88°.',X:{},pic:(X,D)=>{const P=[[-150,90],[150,90],[158,-80],[-142,-80]];return pg(P,'tf')+(D.hint||D.solved?sek(P[0][0],P[0][1],0,87.500,60,'or',.8)+tx(P[0][0]+84,P[0][1]-30,'88°','nk'):'')},q:'Ist es ein Rechteck?',o:[['Ja, man sieht es doch','Dein Auge kann 2° kaum erkennen. Es zählt, was gemessen oder begründet ist.'],['Nein, wenn der Winkel wirklich 88° ist'],['Ja, 88° ist fast 90°','Fast reicht nicht. Ein Rechteck hat genau 90°.']],r:1,good:'Bei 88° ist es nur ein Parallelogramm. Prüfe Eigenschaften und verlass dich nicht auf das Aussehen.',cmp:'genau 90°',h:['Der gemessene Winkel ist jetzt eingezeichnet.']},
+ {t:'Halte die Regel fest',x:'Tippe die passenden Wörter an. Zwei Wörter bleiben übrig.',X:{},pic:()=>{const B=(x,y,t)=>rc(x-85,y-28,170,56,'tl','rx="14"')+tx(x,y+1,t,'nk');return ln(0,-90,-120,10,'ed')+ln(0,-90,120,10,'ed')+ln(-120,10,0,110,'ed')+ln(120,10,0,110,'ed')+B(0,-100,'Parallelogramm')+B(-125,5,'Raute')+B(125,5,'Rechteck')+B(0,110,'Quadrat')},gap:{s:['Ein Quadrat ist zugleich Raute und ','. Jede Raute ist auch ein ','. Welcher Name passt, entscheiden die ',', nicht das Aussehen.'],a:['Rechteck','Parallelogramm','Eigenschaften'],c:['Parallelogramm','Farben','Rechteck','Dreieck','Eigenschaften']},good:'Nach unten kommen im Haus Eigenschaften dazu.',h:['Folge den Linien im Bild vom Quadrat nach oben.']}]}
+]};
+
+/* Gemeinsamer Kern der Lern-Apps: Startseite, Aufgabenablauf, Rückmeldung, Finger.
+   Eine App liefert APP={key,title,sub,stages:[{t,s,d,thumb,w,e,a:[Aufgaben]}]}.
+   Ablauf einer Aufgabe: vermuten (guess) > ausprobieren (goal) > prüfen > mit dem ersten Versuch vergleichen. */
+const URHEBER='© 2026 Friedrich Horstmann · Erstellt mit KI-Unterstützung';
+const $=s=>document.querySelector(s), app=$('#app'), over=$('#over');
+const I={back:'<svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg>',ok:'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.6 4.6L19 7.5"/></svg>',
+ say:'<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4.200 4.200 0 010 6M18 6.500a8 8 0 010 11"/></svg>',
+ book:'<svg viewBox="0 0 24 24"><path d="M12 6.500C10 5 7 4.500 4 5v13c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500V5c-3-.5-6 0-8 1.500zM12 6.500v13"/></svg>'};
+/* Zeichenhilfen */
+const de=(x,n=2)=>String(+(+x).toFixed(n)).replace('.',',').replace('-','−');
+const fr=(a,b)=>`<span class="fr" role="img" aria-label="${a}/${b}"><i>${a}</i><i>${b}</i></span>`;
+const md=s=>String(s).replace(/(\d) (?=(%|€|°|[cdk]?m[²³]?|kg|t|h|min|Uhr)(?![\wäöüß]))/g,'$1\u00a0').replace(/ · /g,'\u00a0· ').replace(/\{([^{}\/]+)\/([^{}\/]+)\}/g,(_,a,b)=>fr(a,b));
+const plain=s=>String(s).replace(/<[^>]+>/g,' ').replace(/[{}]/g,'').replace(/\s+/g,' ');
+const n1=x=>(+x).toFixed(1);
+const ln=(x1,y1,x2,y2,c='ed',x='')=>`<line x1="${n1(x1)}" y1="${n1(y1)}" x2="${n1(x2)}" y2="${n1(y2)}" class="${c}" ${x}/>`;
+const rc=(x,y,w,h,c='tl',x2='')=>`<rect x="${n1(x)}" y="${n1(y)}" width="${n1(Math.max(0,w))}" height="${n1(Math.max(0,h))}" class="${c}" ${x2}/>`;
+const ci=(x,y,r,c='',x2='')=>`<circle cx="${n1(x)}" cy="${n1(y)}" r="${n1(r)}" class="${c}" ${x2}/>`;
+const tx=(x,y,t,c='',x2='')=>`<text x="${n1(x)}" y="${n1(y)}" class="${c}" ${x2}>${t}</text>`;
+const pg=(ps,c='',x='')=>`<polygon points="${ps.map(p=>n1(p[0])+','+n1(p[1])).join(' ')}" class="${c}" ${x}/>`;
+const pl=(ps,c='',x='')=>`<polyline points="${ps.map(p=>n1(p[0])+','+n1(p[1])).join(' ')}" fill="none" class="${c}" ${x}/>`;
+const frS=(x,y,a,b,c='',s=24)=>`<g>${tx(x,y-s*.62,a,c,`style="font-size:${s}px"`)}<line x1="${x-s*.32*String(b).length-3}" x2="${x+s*.32*String(b).length+3}" y1="${y}" y2="${y}" stroke="${c.includes('or')?'var(--or)':c.includes('bl')?'var(--blue)':'var(--ink)'}" stroke-width="2.500"/>${tx(x,y+s*.68,b,c,`style="font-size:${s}px"`)}</g>`;
+const bdg=(x,y,n,on,d)=>`<g data-pick="${d}" style="cursor:pointer">${ci(x,y,17,'',`fill="var(--${on?'or':'card'})" stroke="var(--${on?'or':'ink'})" stroke-width="2.500"`)}<text x="${n1(x)}" y="${n1(y)}" style="stroke:none;fill:var(--${on?'on':'ink'})">${n}</text></g>`;
+/* Koordinatensystem: G.s = Achsen, G.X/G.Y = Umrechnung, G.f = Funktionsgraph */
+const gr=o=>{const X=v=>o.x+v/o.xm*o.w,Y=v=>o.y-v/o.ym*o.h;let s='';for(let v=o.xs;v<=o.xm+1e-9;v+=o.xs)s+=ln(X(v),o.y,X(v),o.y-o.h,'gr')+(o.nl?'':tx(X(v),o.y+17,de(v),'sm mut'));for(let v=o.ys;v<=o.ym+1e-9;v+=o.ys)s+=ln(o.x,Y(v),o.x+o.w,Y(v),'gr')+(o.nl?'':tx(o.x-9,Y(v),de(v),'sm mut r'));
+  s+=ln(o.x,o.y,o.x+o.w+12,o.y,'ax')+ln(o.x,o.y,o.x,o.y-o.h-12,'ax')+(o.xl?tx(o.x+o.w+12,o.y+(o.nl?20:38),o.xl,'sm r'):'')+(o.yl?tx(o.x-(o.nl?6:30),o.y-o.h-28,o.yl,'sm l'):'');
+  return{s,X,Y,f:(g,c='bs',a=0,b=o.xm,x='')=>pl(rng(81).map(i=>a+(b-a)*i/80).map(v=>[X(v),Y(g(v))]).filter(p=>p[1]>=o.y-o.h-8&&p[1]<=o.y+1),c,x)}};
+const svg=(inner,vb='-260 -200 520 400')=>`<svg viewBox="${vb}" aria-hidden="true">${inner}</svg>`;
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)), rng=n=>Array.from({length:n},(_,i)=>i);
+
+let ST,S,X,D;
+const Q=()=>ST[S.st].a[S.i], KEY='lernapp-'+APP.key;
+ST=APP.stages;S={v:'home',st:0,i:0,done:ST.map(()=>[])};
+try{const d=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(d)&&d.length===ST.length&&d.every(Array.isArray))S.done=d}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S.done))}catch(e){}};
+const hush=()=>{try{speechSynthesis.cancel()}catch(e){}};
+const copy=o=>typeof o==='function'?o():o===undefined?{}:JSON.parse(JSON.stringify(o));
+function start(st,i){S.v='task';S.st=st;S.i=i;const a=Q();X=copy(a.X);
+  D={sel:null,fb:null,solved:false,hint:0,ph:a.guess?'guess':a.goal?'try':'ask',g:null,first:null,gaps:a.gap?Array(a.gap.a.length).fill(null):null,wr:[],val:'',pl:a.cards?a.cards.map(()=>-1):null,cs:null,bad:0};
+  hush();render()}
+
+/* Ansichten */
+function home(){S.v='home';hush();const n=ST.length;app.innerHTML=`<main class="home pad"><h1>${APP.title}</h1><p>${APP.sub}</p><div class="cards ${n===2?'n2':n===4?'n4':''}">${ST.map((s,i)=>{const d=new Set(S.done[i]).size,m=s.a.length;return`<button class="lvl" data-open="${i}">${svg(s.thumb())}<div><b>${s.t}</b><span>${s.s}</span><span>${s.d}</span><span>${d?`${d} von ${m} Aufgaben gelöst`:`${m} Aufgaben`}</span><div class="prog" style="padding:0"><i style="width:${d/m*100}%"></i></div></div></button>`}).join('')}</div>${URHEBER?`<footer class="urh">${URHEBER}</footer>`:''}</main>`}
+const optList=o=>`<div class="list" role="radiogroup">${o.map((q,i)=>D.solved&&i!==D.sel?'':`<button role="radio" aria-checked="${D.sel===i}" class="${D.sel===i?'on':''}" data-opt="${i}"><i class="o">${I.ok}</i><span>${md(q[0])}</span></button>`).join('')}</div>`;
+const slider=s=>`<div class="sl">${s.n?`<p><span>${s.n}</span><span id="v-${s.k}">${s.f?md(s.f(X[s.k],X)):''}</span></p>`:''}<input type="range" id="r-${s.k}" data-k="${s.k}" aria-label="${s.n||s.l}" min="${s.min}" max="${s.max}" step="${s.step||1}" value="${X[s.k]}" style="--p:${(X[s.k]-s.min)/(s.max-s.min)*100}%"><div><span>${s.l||''}</span><span>${s.r||''}</span></div></div>`;
+const stepper=s=>`<div class="stp"><span>${md(s.n)}</span><b>${s.f?md(s.f(X[s.k])):X[s.k]}</b><div><button data-step="${s.k}|-1" aria-label="${plain(s.n)} weniger" ${X[s.k]<=s.min?'disabled':''}>−</button><button data-step="${s.k}|1" aria-label="${plain(s.n)} mehr" ${X[s.k]>=s.max?'disabled':''}>+</button></div></div>`;
+function body(a){let s='';
+  if(D.ph==='guess')return`<p class="q">${md(a.q)}</p>`+optList(a.o)+`<p style="color:var(--ink2)">Noch gibt es kein Richtig oder Falsch. Lege dich fest.</p>`;
+  if(a.sl)s+=a.sl.map(slider).join('');if(a.st)s+=a.st.map(stepper).join('');if(a.bt)s+=`<div class="bts">${a.bt.map(b=>`<button data-tap="${b[0]}">${md(b[1])}</button>`).join('')}</div>`;
+  if(D.ph==='try')return s;
+  if(a.seg)s+=`<div class="seg" role="radiogroup" aria-label="Auswahl">${a.seg.map((q,i)=>`<button role="radio" aria-checked="${D.sel===i}" class="${D.sel===i?'on':''}" data-opt="${i}">${q.n||i+1}</button>`).join('')}</div>`;
+  if(a.o)s+=(a.q?`<p class="q">${md(a.q)}</p>`:'')+optList(a.o);
+  if(a.num)s+=(a.q?`<p class="q">${md(a.q)}</p>`:'')+`<div class="num"><output aria-live="polite"><span>${md(a.num.pre||'')}</span><i>${D.val}</i><span>${md(a.num.unit||'')}</span></output>${D.solved?'':`<div class="keys">${['1','2','3','⌫','4','5','6',a.num.neg?'−':',','7','8','9','0'].map(k=>`<button data-key="${k}" aria-label="${k==='⌫'?'Löschen':k}">${k}</button>`).join('')}</div>`}</div>`;
+  if(a.gap){const g=a.gap;s+=`<div class="satz">${g.s.map((t,j)=>{const m=j?/^\s?[.,;:!?]+/.exec(t):null,p=m?m[0].trim():'';return(m?p+'</span>':j?'</span>':'')+md(m?t.slice(m[0].length):t)+(j<g.a.length?`<span class="nb"><button class="gap ${D.gaps[j]!=null?'f':''} ${D.wr.includes(j)?'x':''}" data-gap="${j}" aria-label="Lücke ${j+1}">${D.gaps[j]!=null?md(g.c[D.gaps[j]]):'…'}</button>`:'')}).join('')}</div>${D.solved?'':`<div class="chips">${g.c.map((c,j)=>`<button data-word="${j}" ${D.gaps.includes(j)||D.solved?'disabled':''}>${md(c)}</button>`).join('')}</div>`}`}
+  return s}
+function board(a){const z=a.zones,card=i=>{const c=a.cards[i],h=c.h?(typeof c.h==='function'?c.h(D):c.h):md(c.t);return`<button class="kc ${D.cs===i?'s':''} ${D.solved?'g':D.wr.includes(i)?'w':''}" data-c="${i}"><span>${h}</span></button>`};
+  const inz=k=>a.cards.map((_,i)=>i).filter(i=>D.pl[i]===k).map(card).join('');
+  return`<div class="board ${a.order?'ord':''} ${a.wide?'wide':''} ${D.cs!=null?'sel':''} ${D.solved&&!a.after?'fin':!D.solved&&D.pl.every(p=>p>=0)?'leer':''}"><div class="zones">${z.map((l,k)=>`<div class="zone" data-z="${k}"><b><span>${md(l)}</span></b><div class="in">${inz(k)}</div></div>`).join('')}</div><div class="pile" data-z="-1">${inz(-1)||(D.solved&&a.after?md(a.after):'')}</div></div>`}
+function draw(){const e=$('#pic');if(e)e.innerHTML=Q().pic(X,D);(Q().sl||[]).forEach(s=>{const v=$('#v-'+s.k);if(v&&s.f)v.innerHTML=md(s.f(X[s.k],X))})}
+function ready(a){if(D.ph==='try')return false;if(D.ph==='guess')return D.sel!=null;if(a.gap)return D.gaps.every(g=>g!=null);if(a.num)return/\d/.test(D.val);if(a.cards)return D.pl.every(p=>p>=0);if(a.check&&!a.o)return a.ready?a.ready(X,D):true;return D.sel!=null}
+function render(){
+  if(S.v==='home')return home();const st=ST[S.st];
+  if(S.v==='end'){app.innerHTML=`<main class="task pad"><div class="end"><div class="big">${I.ok}</div><h1>${new Set(S.done[S.st]).size===st.a.length?'Stufe geschafft':'Ende der Stufe'}</h1><div class="satz"><b>Erkläre es jetzt jemandem.</b> Benutze dabei einen dieser Satzanfänge:<ul>${st.e.map(x=>`<li>${md(x)}</li>`).join('')}</ul></div><div class="row"><button class="sec" data-act="again">Nochmal üben</button><button class="go" data-act="home">Zur Übersicht</button></div></div></main>`;return}
+  const a=Q(),keep=$('.scroll')?.scrollTop||0,tip=D.ph==='guess'?'Erst vermuten':D.solved?'':typeof a.tip==='function'?a.tip(X):a.tip||'';
+  const xt=typeof a.x==='function'?a.x(X,D):a.x;
+  app.innerHTML=`<main class="task"><nav class="pad"><button data-act="home" aria-label="Zur Übersicht">${I.back}<span class="t">Übersicht</span></button><strong>${st.t}</strong><span class="r"><button data-act="say" aria-label="Aufgabe vorlesen">${I.say}<span class="t">Vorlesen</span></button><button data-act="words" aria-label="Wörter nachschlagen">${I.book}<span class="t">Wörter</span></button></span></nav>
+  <div class="dots pad">${st.a.map((_,i)=>`<button data-go="${i}" aria-label="Aufgabe ${i+1}" class="${i===S.i?'c':S.done[S.st].includes(i)?'d':''}"><i></i></button>`).join('')}</div>
+  <div class="split pad${a.cards?' bd':''}"><section class="stage">${a.cards?board(a):`<svg viewBox="${a.vb||'-265 -232 530 464'}" id="pic" role="group" aria-label="Zeichnung zur Aufgabe"></svg><div class="tip">${tip}</div>`}</section>
+  <section class="panel"><div class="scroll"><div><h2>${md(a.t)}</h2><p>${md(xt)}</p></div>${body(a)}${D.hint?`<div class="box hint"><b>Tipp</b>${md(a.h.slice(0,D.hint).join(' '))}</div>`:''}${D.fb?`<div class="box ${D.fb.ok?'good':'bad'}" role="status"><b>${D.fb.ok?'Richtig':'Noch nicht'}</b>${md(D.fb.m)}</div>`:''}</div>
+  <div class="row">${D.solved||D.ph==='guess'?'':`<button class="sec" data-act="hint" ${D.hint>=a.h.length?'disabled':''}>Tipp</button>`}${D.solved?`<button class="go next" data-act="next">Weiter</button>`:`<button class="go" data-act="check" ${ready(a)?'':'disabled'}>${D.ph==='guess'?'Vermutung festhalten':D.ph==='try'?'Erst ausprobieren':'Prüfen'}</button>`}</div></section></div></main>`;
+  if(!a.cards)draw();const sc=$('.scroll');sc.scrollTop=D.fb||D.ph==='ask'&&a.goal?sc.scrollHeight:keep;
+}
+/* Prüfen */
+function solve(m){const a=Q();D.solved=true;let v='';const w=a.cmp?` Benutze das Wort „${a.cmp}“.`:'';
+  if(D.g!=null)v=`<b style="margin-top:8px;color:inherit">Deine Vermutung war: ${a.o[D.g][0]}</b>${D.g===a.r?'Womit kannst du sie jetzt begründen?':'Was hast du gesehen, das dagegen spricht?'}${w}`;
+  else if(D.bad){const f=D.first;v=`<b style="margin-top:8px;color:inherit">Vergleiche mit deinem ersten Versuch${a.o&&f!=null?`: ${a.o[f][0]}`:a.num?`: ${f}`:a.seg?`: ${a.seg[f].n||'Bild '+(f+1)}`:'.'}</b>${a.cards?'Welche Karte hast du umgelegt? Erkläre, warum.':'Was war daran anders?'}${w}`}
+  if(a.gap)v='';D.fb={ok:1,m:(typeof m==='function'?m(X,D):m)+v};if(!S.done[S.st].includes(S.i))S.done[S.st].push(S.i);save();render()}
+function fail(m,f){if(!D.bad)D.first=f??null;D.bad++;D.fb={ok:0,m};render()}
+function check(){const a=Q();
+  if(D.ph==='guess'){D.g=D.sel;D.sel=null;D.ph=a.goal?'try':'ask';return render()}
+  if(a.gap){D.wr=a.gap.a.map((w,i)=>a.gap.c[D.gaps[i]].trim()===w.trim()?-1:i).filter(i=>i>=0);return D.wr.length?fail('Die rot markierten Wörter passen noch nicht. Tippe sie an, um sie zu entfernen.'):solve(a.good)}
+  if(a.num){const v=parseFloat(D.val.replace('−','-').replace(',','.'));return Math.abs(v-a.num.a)<=(a.num.tol||1e-9)?solve(a.good):fail((a.num.err&&a.num.err(v))||a.num.m||'Prüfe deine Rechnung am Bild.',D.val)}
+  if(a.cards){
+    if(a.order){const s=a.zones.map((_,k)=>D.pl.indexOf(k)),j=s.findIndex((c,k)=>k+1<s.length&&a.cards[c].v>a.cards[s[k+1]].v);D.wr=j<0?[]:[s[j],s[j+1]];return j<0?solve(a.good):fail(a.err(a.cards[s[j]],a.cards[s[j+1]]))}
+    D.wr=a.cards.map((c,i)=>c.c===D.pl[i]?-1:i).filter(i=>i>=0);return D.wr.length?fail((D.wr.length>1?`${D.wr.length} Karten liegen noch falsch. `:'')+a.cards[D.wr[0]].m):solve(a.good)}
+  if(a.seg){const q=a.seg[D.sel];return q.ok?solve(a.good):fail(q.m,D.sel)}
+  if(a.o)return D.sel===a.r?solve(a.good):fail(a.o[D.sel][1],D.sel);
+  const r=a.check(X,D);return r===true?solve(a.good):fail(r,a.snap?a.snap(X):null)}
+const pick=i=>{if(!D.solved){D.sel=i;D.fb=null;render()}};
+const met=()=>{const a=Q();if(D.ph==='try'&&a.goal(X)>=1){D.ph='ask';return true}return false};
+const put=(c,z)=>{const a=Q();if(D.solved)return;if(z>=0&&a.order){const o=D.pl.indexOf(z);if(o>=0&&o!==c)D.pl[o]=D.pl[c]}D.pl[c]=z;D.cs=null;D.wr=[];D.fb=null;render()};
+
+app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.c!=null)return;const d=b.dataset,a=S.v==='task'?Q():null;
+  if(d.open!=null){const i=+d.open,f=ST[i].a.findIndex((_,j)=>!S.done[i].includes(j));return start(i,f<0?0:f)}
+  if(d.go!=null)return start(S.st,+d.go);if(d.opt!=null)return pick(+d.opt);
+  if(d.step){const[k,n]=d.step.split('|'),s=a.st.find(s=>s.k===k);X[k]=clamp(X[k]+ +n*(s.by||1),s.min,s.max);a.on?.(X,k);if(!D.solved)D.fb=null;met();return render()}
+  if(d.tap!=null){a.tap(X,d.tap,D);if(!D.solved)D.fb=null;met();return render()}
+  if(d.key){if(D.solved)return;const k=d.key;if(k==='⌫')D.val=D.val.slice(0,-1);else if(k==='−')D.val=D.val[0]==='−'?D.val.slice(1):'−'+D.val;else if(k===','){if(!D.val.includes(','))D.val=(D.val||'0')+','}else if(D.val.length<7)D.val=(D.val==='0'?'':D.val)+k;D.fb=null;return render()}
+  if(d.word!=null){const g=D.gaps.indexOf(null);if(g>=0){D.gaps[g]=+d.word;D.fb=null;render()}return}
+  if(d.gap!=null){if(!D.solved){D.gaps[+d.gap]=null;D.wr=D.wr.filter(i=>i!==+d.gap);D.fb=null;render()}return}
+  switch(d.act){
+   case'home':return home();case'again':S.done[S.st]=[];save();return start(S.st,0);
+   case'hint':D.hint++;D.fb=null;return render();case'check':return check();
+   case'next':if(S.i+1<ST[S.st].a.length)return start(S.st,S.i+1);S.v='end';hush();return render();
+   case'words':over.innerHTML=`<div class="dim"><div class="sheet" role="dialog" aria-label="Wörter"><div class="grab"></div><header><b>Wörter</b><button id="zu">Fertig</button></header><dl>${ST[S.st].w.map(w=>`<dt>${md(w[0])}</dt><dd>${md(w[1])}</dd>`).join('')}</dl></div></div>`;return $('#zu').focus();
+   case'say':try{hush();const u=new SpeechSynthesisUtterance(plain([a.t,typeof a.x==='function'?a.x(X,D):a.x,D.ph!=='try'&&a.q||'',D.hint?a.h.slice(0,D.hint).join(' '):'',D.fb?D.fb.m:''].filter(Boolean).join('. ')));u.lang='de-DE';u.rate=.95;speechSynthesis.speak(u)}catch(e){}
+  }});
+over.addEventListener('click',e=>{if(e.target.id==='zu'||e.target.className==='dim')over.innerHTML=''});
+addEventListener('keydown',e=>{if(e.key==='Escape')over.innerHTML='';if(S.v==='task'&&Q().num&&!D.solved&&D.ph==='ask'&&!e.metaKey&&!e.ctrlKey){const k={Backspace:'⌫','.':',','-':'−'}[e.key]||e.key;const b=[...document.querySelectorAll('[data-key]')].find(b=>b.dataset.key===k);if(b){e.preventDefault();b.click()}}});
+app.addEventListener('input',e=>{const k=e.target.dataset?.k;if(!k)return;const r=e.target;X[k]=+r.value;r.style.setProperty('--p',(r.value-r.min)/(r.max-r.min)*100+'%');Q().on?.(X,k);draw()});
+app.addEventListener('change',e=>{if(e.target.dataset?.k){if(met()||(D.fb&&!D.solved&&!(D.fb=null)))render()}});
+
+/* Finger */
+let P=null;
+const pt=(el,e)=>{const m=el.getScreenCTM();return[(e.clientX-m.e)/m.a,(e.clientY-m.f)/m.d]};
+app.addEventListener('pointerdown',e=>{if(S.v!=='task'||P)return;
+  const c=e.target.closest('.kc');if(c){if(D.solved)return;P={c:+c.dataset.c,el:c,id:e.pointerId,s:[e.clientX,e.clientY],mv:0};try{c.setPointerCapture(e.pointerId)}catch(x){}return}
+  const z=e.target.closest('.zone');if(z&&D.cs!=null)return put(D.cs,+z.dataset.z);
+  const el=e.target.closest('#pic');if(!el||D.ph==='guess')return;e.preventDefault();const t=e.target.closest('[data-pick],[data-t],[data-d]'),q=pt(el,e);
+  P={el,id:e.pointerId,t:t?{...t.dataset}:{},s:q,l:q,mv:0};try{el.setPointerCapture(e.pointerId)}catch(x){}});
+const zoneAt=e=>document.elementsFromPoint(e.clientX,e.clientY).map(x=>x.closest?.('[data-z]')).find(Boolean);
+app.addEventListener('pointermove',e=>{if(!P||e.pointerId!==P.id)return;const a=Q();
+  if(P.c!=null){const x=e.clientX-P.s[0],y=e.clientY-P.s[1];P.mv=Math.max(P.mv,Math.hypot(x,y));if(P.mv<8)return;P.el.classList.add('mv');P.el.style.transform=`translate(${x}px,${y}px) scale(1.05)`;document.querySelectorAll('.zone').forEach(z=>z.classList.toggle('over',z===zoneAt(e)));P.el.closest('.zone')&&(P.el.closest('.zone').style.overflow='visible');return}
+  const q=pt(P.el,e);P.mv=Math.max(P.mv,Math.hypot(q[0]-P.s[0],q[1]-P.s[1]));if(P.mv<5)return;
+  if(a.drag&&(P.t.d!=null||a.any)&&!D.solved){a.drag(X,q,P.t.d,[q[0]-P.l[0],q[1]-P.l[1]]);if(D.fb){D.fb=null;P.dirty=1}draw()}P.l=q});
+const up=e=>{if(!P||e.pointerId!==P.id)return;const p=P;P=null;const a=Q(),tap=e.type==='pointerup';
+  if(p.c!=null){if(p.mv>=8){const z=tap&&zoneAt(e);return put(p.c,z?+z.dataset.z:D.pl[p.c])}
+    if(!tap)return;if(a.order){if(D.pl[p.c]>=0)return put(p.c,-1);const f=a.zones.findIndex((_,k)=>!D.pl.includes(k));return put(p.c,f)}
+    D.cs=D.cs===p.c?null:p.c;return render()}
+  if(p.mv<8&&tap){if(p.t.pick!=null&&(a.seg||a.o)&&D.ph==='ask')return pick(+p.t.pick);
+    if(p.t.t!=null&&a.tap&&!D.solved){a.tap(X,p.t.t,D);D.fb=null;met();return render()}}
+  if(met()||p.dirty||a.drag&&p.mv>=5)render()};
+app.addEventListener('pointerup',up);app.addEventListener('pointercancel',up);
+
+const boot=d=>{if(d&&d.v==='task'&&ST[d.st]?.a[d.i])start(d.st,d.i);else home()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({v:S.v,st:S.st,i:S.i}));hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script>
+</body>
+</html>

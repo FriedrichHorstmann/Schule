@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Startwert und Änderung</title>
+<meta name="claude:search" content="Lern-App für das iPad im Mathematikunterricht, Klasse 8 bis 10. Lernende verbinden Situation, Tabelle, Graph und Term bei linearen Funktionen, deuten Graphen und untersuchen das Riesenrad mit der Sinusfunktion. Aussehen wie eine iOS-App, mit drei Stufen.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Startwert und Änderung">
+<style>
+:root{color-scheme:light;--bg:#f2f2f7;--card:#fff;--ink:#111114;--ink2:#5f5f68;--line:#d9d9e0;--fill:#e9e9ef;--blue:#0067d6;--blueT:#e3effd;--or:#d65a00;--orT:#ffeddd;--ok:#1b7f3b;--okT:#e2f5e7;--bad:#c4231a;--badT:#fdeae8;--bar:rgba(242,242,247,.86);--fig:#dfe4f3;--figL:#46506e;--on:#fff;--sh:0 1px 2px rgba(0,0,0,.05),0 8px 28px rgba(20,20,50,.07);--h:226;--s:34%;--l0:66%;--l1:26%}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#000;--card:#1c1c1e;--ink:#f5f5f7;--ink2:#a9a9b2;--line:#3a3a3e;--fill:#2c2c30;--blue:#4da3ff;--blueT:#10294a;--or:#ff9f45;--orT:#43270c;--ok:#4cd471;--okT:#12331c;--bad:#ff7a70;--badT:#43191a;--bar:rgba(0,0,0,.8);--fig:#2d3550;--figL:#b4bfe0;--on:#08111d;--sh:none;--sel:#5b5b61;--l0:22%;--l1:22%}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#000;--card:#1c1c1e;--ink:#f5f5f7;--ink2:#a9a9b2;--line:#3a3a3e;--fill:#2c2c30;--blue:#4da3ff;--blueT:#10294a;--or:#ff9f45;--orT:#43270c;--ok:#4cd471;--okT:#12331c;--bad:#ff7a70;--badT:#43191a;--bar:rgba(0,0,0,.8);--fig:#2d3550;--figL:#b4bfe0;--on:#08111d;--sh:none;--sel:#5b5b61;--l0:22%;--l1:22%}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.42 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%;overflow-x:hidden}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button:focus-visible,input:focus-visible,svg:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+h1,h2,p{margin:0}
+#app{height:100%}
+.pad{padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}
+/* Start */
+.home{min-height:100%;padding-top:calc(40px + env(safe-area-inset-top,0px));padding-bottom:40px;max-width:1240px;margin:auto;display:flex;flex-direction:column}
+.home h1{font-size:40px;line-height:1.08;font-weight:700;letter-spacing:-.02em}
+.home>p{font-size:20px;color:var(--ink2);margin:8px 0 28px;max-width:36em}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;flex:1;max-height:600px}
+.lvl{background:var(--card);border-radius:26px;box-shadow:var(--sh);text-align:left;overflow:hidden;display:flex;flex-direction:column;transition:transform .2s}
+.lvl:active{transform:scale(.975)}
+.lvl svg{width:100%;flex:1;min-height:180px;background:var(--fig0,var(--blueT))}
+.lvl:nth-child(2) svg{--fig0:var(--orT)}.lvl:nth-child(3) svg{--fig0:var(--okT)}
+.lvl div{padding:18px 20px 20px;min-height:224px}.lvl .prog{min-height:0}
+.lvl b{display:block;font-size:22px;line-height:1.2;letter-spacing:-.01em}
+.lvl span{color:var(--ink2);display:block;margin-top:4px}
+.prog{height:6px;border-radius:3px;background:var(--fill);margin-top:14px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--ok);border-radius:3px}
+/* Aufgabe */
+.task{height:100%;display:flex;flex-direction:column}
+nav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding-top:calc(6px + env(safe-area-inset-top,0px));padding-bottom:6px;background:var(--bar);flex:none}
+nav button{min-height:44px;color:var(--blue);display:inline-flex;align-items:center;gap:4px;justify-self:start}
+nav .r{justify-self:end;display:flex;gap:18px}
+nav strong{font-weight:600}
+nav svg,.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.dots{display:flex;gap:6px;padding-top:4px;padding-bottom:12px;flex:none}
+.dots button{flex:1;height:28px;display:flex;align-items:center}
+.dots i{display:block;width:100%;height:5px;border-radius:3px;background:var(--fill)}
+.dots .d i{background:var(--ok)}.dots .c i{background:var(--blue)}
+.split{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(330px,1fr);gap:20px;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+.stage{background:var(--card);border-radius:26px;box-shadow:var(--sh);position:relative;overflow:hidden;min-height:0}
+.stage>svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;-webkit-user-select:none;user-select:none}
+.tip{position:absolute;left:18px;bottom:14px;color:var(--ink2);font-size:15px;pointer-events:none}
+.geo{position:absolute;right:14px;top:14px;min-height:44px;border-radius:22px;padding:0 16px;background:var(--fill);font-weight:500;font-size:16px}
+.geo[aria-pressed=true]{background:var(--blue);color:var(--on)}
+.panel{display:flex;flex-direction:column;gap:14px;min-height:0}
+.scroll{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:14px;-webkit-overflow-scrolling:touch}
+.panel h2{font-size:26px;line-height:1.15;font-weight:700;letter-spacing:-.015em;margin-bottom:6px}
+.list{background:var(--card);border-radius:18px;box-shadow:var(--sh);overflow:hidden;flex:none}
+.list button{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:10px 16px;text-align:left}
+.list button+button{border-top:1px solid var(--line)}
+.list button span{flex:1}
+.list .o{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center}
+.list .on .o{background:var(--blue);border-color:var(--blue);color:var(--on)}
+.o svg,.big svg{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}.list .o svg{width:15px;height:15px;stroke-width:3.4;opacity:0}.list .on .o svg{opacity:1}
+.seg{display:flex;background:var(--fill);border-radius:14px;padding:3px;flex:none}
+.seg button{flex:1;min-height:44px;border-radius:11px;font-weight:600}
+.seg .on{background:var(--sel,var(--card));box-shadow:0 1px 5px rgba(0,0,0,.16);color:var(--or)}
+.box{border-radius:18px;padding:14px 16px;flex:none}
+.box b{display:block}
+.good{background:var(--okT)}.good b{color:var(--ok)}
+.bad{background:var(--badT)}.bad b{color:var(--bad)}
+.hint{background:var(--orT)}.hint b{color:var(--or)}
+.go{min-height:52px;border-radius:26px;background:var(--blue);color:var(--on);font-weight:600;font-size:18px;flex:1;transition:transform .15s}
+.go:active{transform:scale(.97)}.go:disabled{background:var(--fill);color:var(--ink2);cursor:default}
+.go.next{background:var(--ok)}
+.sec{min-height:52px;border-radius:26px;padding:0 22px;background:var(--fill);color:var(--blue);font-weight:600}
+.sec:disabled{color:var(--ink2)}
+.row{display:flex;gap:10px;flex:none}
+.sl{background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:14px 18px 10px;flex:none}
+.sl div{display:flex;justify-content:space-between;color:var(--ink2);font-size:15px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:none;margin:0;display:block}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(var(--blue),var(--blue)) 0/var(--p,0%) 100% no-repeat,var(--fill)}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--fill)}
+input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:var(--blue)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-12px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3),0 4px 12px rgba(0,0,0,.16)}
+input[type=range]::-moz-range-thumb{width:30px;height:30px;border:0;border-radius:50%;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.35)}
+.satz{background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:18px;font-size:20px;line-height:2.25;flex:none}
+.gap{display:inline-block;min-width:104px;min-height:44px;line-height:1.3;padding:8px 14px;border-radius:12px;background:var(--fill);color:var(--ink2);font-weight:600;vertical-align:middle;text-align:center}
+.gap.f{background:var(--blueT);color:var(--blue)}.gap.x{background:var(--badT);color:var(--bad)}
+.chips{display:flex;flex-wrap:wrap;gap:10px;flex:none}
+.chips button{min-height:46px;padding:0 18px;border-radius:23px;background:var(--card);box-shadow:var(--sh);font-weight:600}
+.chips button:disabled{opacity:.35;box-shadow:none}
+.end{margin:auto;max-width:620px;text-align:center;padding:24px}
+.end .big{width:84px;height:84px;border-radius:50%;background:var(--ok);color:var(--on);display:grid;place-items:center;margin:0 auto 20px}
+.end .big svg{width:46px;height:46px;stroke-width:3}
+.end h1{font-size:34px;letter-spacing:-.02em;line-height:1.1}
+.end .satz{text-align:left;line-height:1.5;margin:24px 0;font-size:18px}
+.end ul{margin:10px 0 0;padding-left:20px}
+.dim{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;justify-content:center;z-index:9}
+.sheet{background:var(--bg);width:min(620px,100%);max-height:86%;overflow:auto;border-radius:26px 26px 0 0;padding:10px 22px calc(26px + env(safe-area-inset-bottom,0px));animation:up .32s cubic-bezier(.2,.9,.3,1)}
+.sheet .grab{width:38px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 6px}
+.sheet header{display:flex;justify-content:space-between;align-items:center;min-height:48px}
+.sheet header b{font-size:22px}.sheet header button{color:var(--blue);font-weight:600;min-height:44px;padding-left:20px}
+.sheet dl{margin:8px 0 0;background:var(--card);border-radius:18px;padding:4px 18px}
+.sheet dt{font-weight:600;padding-top:12px}.sheet dd{margin:0;padding-bottom:12px;color:var(--ink2)}.sheet dd+dt{border-top:1px solid var(--line)}
+@keyframes up{from{transform:translateY(100%)}}
+@media(max-width:900px){
+ .cards{grid-template-columns:1fr;max-height:none}.lvl{flex-direction:row;min-height:190px;align-items:center}.lvl svg{flex:0 0 42%;align-self:stretch;height:auto}.lvl div{flex:1;min-height:0}.lvl .prog{flex:none}
+ .split{grid-template-columns:1fr;grid-template-rows:minmax(0,1.12fr) minmax(0,1fr)}}
+@media(max-width:560px){body{font-size:16px}.pad{padding-left:16px;padding-right:16px}.home h1{font-size:32px}.lvl{min-height:140px}.lvl svg{min-height:140px;flex-basis:36%}.lvl b{font-size:19px}.task{height:auto;min-height:100%}.split{display:flex;flex-direction:column}.stage{height:44vh;flex:none}.scroll{overflow:visible}nav span.t{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* Zeichnung */
+svg text{font:600 19px -apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",sans-serif;fill:var(--ink);text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:var(--card);stroke-width:5px;stroke-linejoin:round}
+.lvl svg text{display:none}
+.bs{stroke:var(--blue);stroke-width:6;stroke-linecap:round}.ht{stroke:var(--or);stroke-width:5.5;stroke-linecap:round}
+.cd{stroke:var(--ink);stroke-width:4;stroke-linecap:round}
+.ed{stroke:var(--figL);stroke-width:2.6;stroke-linecap:round}.hid{stroke-dasharray:3 8;opacity:.65}
+.ra{fill:none;stroke:var(--or);stroke-width:2.6}
+.ext{stroke:var(--blue);stroke-width:2.6;stroke-dasharray:9 8}
+.hit{stroke:transparent;stroke-width:34;stroke-linecap:round;cursor:pointer}
+text.bl{fill:var(--blue)}text.or{fill:var(--or)}
+.old{stroke:var(--bad);stroke-width:7;stroke-dasharray:12 9}
+.kn{fill:var(--card);stroke:var(--or);stroke-width:4}
+/* Kern: Zusätze */
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.08;margin:0 .14em;font-size:.86em;font-weight:600}
+.fr i{font-style:normal;padding:1px .22em}.fr i:first-child{border-bottom:2px solid currentColor}
+.cards.n2{grid-template-columns:repeat(2,1fr)}.cards.n4{grid-template-columns:repeat(4,1fr)}
+.lvl:nth-child(4) svg{--fig0:var(--badT)}
+.q{font-weight:600}
+.board{position:absolute;inset:0;padding:18px;display:flex;flex-direction:column;gap:14px;touch-action:none}
+.zones{flex:1.7;min-height:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:12px}
+.zone{border-radius:18px;background:var(--bg);padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;border:2px solid transparent;overflow:hidden}
+.zone>b{font-size:16px;line-height:1.2;min-height:2.4em;display:grid;place-items:center}
+.zone.over,.board.sel .zone{border-color:var(--blue)}
+.in{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-content:flex-start;width:100%}
+.pile{flex:1;min-height:96px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-content:center;border-top:1px solid var(--line);padding-top:12px}
+.kc{background:var(--card);border-radius:14px;padding:8px 14px;min-height:54px;min-width:64px;font-size:18px;font-weight:600;line-height:1.25;box-shadow:0 0 0 1.5px var(--line),0 3px 10px rgba(20,20,50,.08);touch-action:none;display:inline-grid;place-items:center;max-width:100%}
+.kc .fr{font-size:1.12em}.kc small{font-weight:400;font-size:15px;color:var(--ink2);display:block}
+.kc.s{box-shadow:0 0 0 3px var(--blue)}.kc.w{background:var(--badT);box-shadow:0 0 0 2px var(--bad)}.kc.g{background:var(--okT);box-shadow:0 0 0 2px var(--ok)}
+.kc.mv{position:relative;z-index:5;pointer-events:none;box-shadow:0 12px 30px rgba(0,0,0,.25)}
+.wide .kc{width:100%;justify-items:start;text-align:left;font-size:16px;font-weight:500;padding:9px 12px;min-height:46px}
+.wide .in{flex-direction:column;flex-wrap:nowrap}.wide .pile{align-content:flex-start;overflow:auto}.wide .pile .kc{width:calc(50% - 6px)}.wide .zones{flex:1.5}
+.ord .zone{justify-content:center;padding:6px 4px}.ord .zones{flex:1;gap:8px;align-items:stretch}.ord .in{align-content:center;flex:1;align-items:center}.ord .zone>b{min-height:0;color:var(--ink2);font-size:14px;font-weight:500}
+.ord .kc{padding:8px 8px;min-width:56px}
+.num{background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:12px;flex:none}
+.num output{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;font-size:28px;font-weight:600;border-radius:12px;background:var(--bg);margin-bottom:10px}
+.num output i{font-style:normal;min-width:2.2em;text-align:center;color:var(--blue)}.num output i:empty::before{content:"?";color:var(--ink2)}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.keys button{min-height:46px;border-radius:12px;background:var(--fill);font-size:21px;font-weight:500}.keys button:active{background:var(--blueT)}
+.stp{background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:8px 12px 8px 18px;display:flex;align-items:center;gap:12px;flex:none}
+.stp span{flex:1}.stp b{min-width:2.4em;text-align:center;font-size:21px}
+.stp div{display:flex;background:var(--fill);border-radius:12px;overflow:hidden}.stp button{width:54px;min-height:46px;font-size:26px;line-height:1;font-weight:500}.stp button+button{border-left:1px solid var(--line)}.stp button:disabled{color:var(--ink2);opacity:.4}
+.sl p{display:flex;justify-content:space-between;font-weight:600}
+@media(max-width:900px){.cards.n2,.cards.n4{grid-template-columns:1fr}.cards.n4 .lvl{min-height:160px}.split.bd{grid-template-rows:minmax(0,1.75fr) minmax(0,1fr)}}
+@media(max-width:560px){.stage{height:56vh}.wide .pile .kc{width:100%}.kc{font-size:15px;padding:6px 9px;min-width:44px}}
+.nb{white-space:nowrap}.fin .pile,.leer .pile{flex:0 0 auto;min-height:0;border:0;padding:0}.kc>span{display:block}
+.bts{display:flex;gap:10px;flex-wrap:wrap}.bts button{flex:1;min-height:48px;padding:10px 14px;border-radius:14px;background:var(--blueT);color:var(--blue);font-weight:600;font-size:17px}.bts button:active{opacity:.6}
+/* Zeichnungen */
+.tl{fill:var(--card);stroke:var(--figL);stroke-width:2.4}.tf{fill:var(--blue);fill-opacity:.78;stroke:var(--figL);stroke-width:2.4}.tr{fill:var(--or);fill-opacity:.3;stroke:var(--figL);stroke-width:2.4}
+.ax{stroke:var(--ink);stroke-width:3;stroke-linecap:round}.gr{stroke:var(--line);stroke-width:1.5}
+text.sm{font-size:16px;font-weight:500}text.big{font-size:30px}text.mut{fill:var(--ink2)}text.gn{fill:var(--ok)}text.rd{fill:var(--bad)}text.l{text-anchor:start}text.r{text-anchor:end}text.nk{stroke:none}
+.urh{font-size:15px;line-height:1.35;color:var(--ink2);text-align:center;padding-top:26px}.home:has(.urh){padding-bottom:calc(26px + env(safe-area-inset-bottom,0px))}
+@media(min-width:901px){.cards.n2{grid-template-rows:minmax(420px,1fr);min-height:420px}.cards.n2 .lvl{min-height:0}.cards.n2 .lvl svg{flex:1 1 0;height:0;min-height:0}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="over"></div>
+<script>
+{
+'use strict';
+// titel: Startwert und Änderung
+// suche: Lern-App für das iPad im Mathematikunterricht, Klasse 8 bis 10. Lernende verbinden Situation, Tabelle, Graph und Term bei linearen Funktionen, deuten Graphen und untersuchen das Riesenrad mit der Sinusfunktion. Aussehen wie eine iOS-App, mit drei Stufen.
+const seen=(...v)=>(X,k)=>{if(!v.length||v.includes(X[k]))X.z=[...new Set([...X.z,X[k]])]};
+const tab=(x,y,w,r1,r2,rows,o={})=>{const h=o.h||44,n=rows.length;let s=rc(x,y,w,h*(n+1),'tl','rx="10"')+ln(x,y+h,x+w,y+h,'ed')+ln(x+w/2,y,x+w/2,y+h*(n+1),'ed')+tx(x+w/4,y+h/2,r1,'sm nk')+tx(x+w*3/4,y+h/2,r2,'sm nk');rows.forEach((r,i)=>s+=tx(x+w/4,y+h*(i+1.5),r[0],r[2]||'nk')+tx(x+w*3/4,y+h*(i+1.5),r[1],r[2]||'nk'));return s};
+/* Gerade mit orangem Startwert und blauer Änderung */
+const lin=(G,m,b,o={})=>G.f(x=>m*x+b,'bs')+(o.d===undefined?'':ln(G.X(o.d),G.Y(m*o.d+b),G.X(o.d+(o.e||1)),G.Y(m*o.d+b),'ext')+ln(G.X(o.d+(o.e||1)),G.Y(m*o.d+b),G.X(o.d+(o.e||1)),G.Y(m*(o.d+(o.e||1))+b),'','stroke="var(--blue)" stroke-width="5"'))+ci(G.X(0),G.Y(b),9,'','fill="var(--or)" stroke="var(--card)" stroke-width="2.500"');
+const mini=(X,D,fs,xl,yl,ym=6)=>fs.map((f,i)=>{const n=fs.length,x=-235+(i%2)*245,y=-15+(i>1?205:0),G=gr({x,y,w:190,h:140,xm:6,ym,xs:1,ys:1,nl:1});return`<g data-pick="${i}" style="cursor:pointer">${rc(x-16,y-165,232,185,'',`rx="16" fill="transparent" stroke="var(--${D.sel===i?'or':'line'})" stroke-width="${D.sel===i?4:1.5}"`)}${G.s}${G.f(f,'bs')}</g>`+bdg(x+190,y-145,i+1,D.sel===i,i)}).join('');
+/* Berg für die Radfahrt: Höhe und Tempo zur Zeit t von 0 bis 1 */
+const berg=u=>u<.2||u>.9?0:Math.sin((u-.2)/.7*Math.PI)**2;
+const VT=t=>{const P=[[0,18],[.18,18],[.3,8],[.5,7],[.62,30],[.72,34],[.85,18],[1,18]];let i=P.findIndex(p=>p[0]>=t);if(i<1)return P[0][1];const a=P[i-1],b=P[i],q=(t-a[0])/(b[0]-a[0]),s=q*q*(3-2*q);return a[1]+(b[1]-a[1])*s};
+const WS=(()=>{let s=0;const r=[0];for(let i=1;i<=200;i++){s+=VT(i/200);r.push(s)}return r.map(v=>v/s)})();
+const rad=(x,y,w=0)=>`<g transform="translate(${n1(x)} ${n1(y)}) rotate(${n1(w)})">`+ci(-13,-10,10,'','fill="none" stroke="var(--ink)" stroke-width="3"')+ci(13,-10,10,'','fill="none" stroke="var(--ink)" stroke-width="3"')+pl([[-13,-10],[-3,-24],[10,-24],[1,-10],[-13,-10]],'','stroke="var(--or)" stroke-width="3.500" stroke-linejoin="round"')+ln(1,-10,-3,-24,'','stroke="var(--or)" stroke-width="3.500"')+ln(13,-10,9,-29,'','stroke="var(--or)" stroke-width="3.500"')+pl([[-3,-26],[4,-42],[10,-29]],'','stroke="var(--ink)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"')+ci(7,-50,6,'','fill="var(--ink)"')+'</g>';
+const riesen=(x,y,r,w)=>{const a=w*Math.PI/180;return ln(x,y,x-r*.55,y+r+22,'ed')+ln(x,y,x+r*.55,y+r+22,'ed')+ci(x,y,r,'','fill="none" stroke="var(--figL)" stroke-width="4"')+rng(8).map(i=>{const b=a+i*Math.PI/4,X=x+r*Math.cos(b),Y=y-r*Math.sin(b);return ln(x,y,X,Y,'','stroke="var(--figL)" stroke-width="1.500" stroke-opacity=".6"')+ci(X,Y,i?7:11,'',`fill="var(--${i?'fig':'or'})" stroke="var(--figL)" stroke-width="2"`)}).join('')};
+const SIN=(o={})=>gr({x:o.x??-190,y:o.y??140,w:o.w||400,h:o.h||270,xm:o.xm||360,ym:o.ym||24,xs:o.xs||90,ys:o.ys||4,xl:o.xl??'Winkel in °',yl:o.yl??'Höhe in m',nl:o.nl});
+
+const APP={key:'17-startwert',title:'Startwert und Änderung',sub:'Womit fängt es an? Was kommt jedes Mal dazu? Verbinde Situation, Graph und Term.',stages:[
+{t:'Vom Preis zum Graphen',s:'Klasse 8',d:'Finde den Startwert und die Änderung in Text, Tabelle, Graph und Term.',
+ thumb:()=>{const G=gr({x:-190,y:140,w:380,h:270,xm:6,ym:8,xs:9,ys:9,nl:1});return G.s+lin(G,1,2,{d:2,e:2})},
+ w:[['Startwert','Der Wert am Anfang, also bei x = 0. Im Graphen: Schnittpunkt mit der y-Achse.'],['Änderung','So viel kommt bei jedem Schritt um 1 dazu oder fällt weg. Im Graphen: die Steigung.'],['y = m · x + b','b ist der Startwert, m ist die Änderung pro Schritt.'],['lineare Funktion','Die Änderung ist bei jedem Schritt gleich. Der Graph ist eine Gerade.']],
+ e:['Der Startwert ist …, weil …','Die Änderung erkenne ich im Graphen an …','Ich darf den Startwert nicht jedes Mal zählen, weil …'],
+ a:[
+ {t:'Kosten im Fitnessstudio',x:'Die Anmeldung kostet einmal 25 €. Dazu kommen 10 € für jeden Monat.',X:{n:0,z:[]},guess:1,q:'Was kosten 5 Monate zusammen?',o:[['175 €, also (25 + 10) · 5','Dann würdest du die Anmeldung fünfmal bezahlen.'],['75 €'],['35 €, also 25 + 10','Das ist der Preis nach einem Monat.']],r:1,sl:[{k:'n',min:0,max:6,n:'Monate',f:n=>n,l:'0',r:'6'}],on:seen(5,0),goal:X=>X.n>=5?1:.5,tip:'Gehe Monat für Monat bis 5',
+  pic:(X,D)=>{const n=D.ph==='guess'?0:X.n,u=3,y=140;return ln(-240,y,240,y,'ax')+rng(n+1).map(i=>{const x=-228+i*67;return rc(x,y-25*u,54,25*u,'tr')+rng(i).map(j=>rc(x,y-25*u-(j+1)*10*u,54,10*u,'tf')).join('')+tx(x+27,y-25*u-i*10*u-14,25+10*i,i===n?'':'sm mut')+tx(x+27,y+20,i,'sm')}).join('')+tx(0,185,D.ph==='guess'?'Monat 0: nur die Anmeldung':`25 € + ${n} · 10 € = ${25+10*n} €`,'bl')},
+  good:'Die Anmeldung ist der Startwert und kommt nur einmal vor: 25 + 5 · 10 = 75 €.',cmp:'nur einmal',h:['Welcher Teil der Säule bleibt immer gleich?']},
+ {t:'Startwert oder Änderung?',x:'Ziehe die Karten.',wide:1,zones:['Startwert','Änderung'],cards:[{t:'einmalige Anmeldung 25 €',c:0,m:'Einmalig heißt: Sie ist schon am Anfang da.'},{t:'2 € pro Kilometer',c:1,m:'„Pro“ heißt: bei jedem Schritt wieder.'},{t:'Grundgebühr 4 €',c:0,m:'Die Grundgebühr bezahlst du schon bei 0 km.'},{t:'jede Stunde 3 cm kürzer',c:1,m:'Auch weniger werden ist eine Änderung, sie ist negativ.'},{t:'Am Anfang ist die Kerze 20 cm hoch.',c:0,m:'Das ist der Wert bei 0 Stunden.'},{t:'Jeden Monat kommen 5 € dazu.',c:1,m:'„Jeden Monat“ heißt: bei jedem Schritt wieder.'}],
+  good:'Der Startwert gilt bei 0. Die Änderung wiederholt sich bei jedem Schritt.',cmp:'bei jedem Schritt',h:['Achte auf die Wörter „pro“, „jede“ und „einmalig“.']},
+ {t:'Baue den Graphen',x:'Eine Taxifahrt kostet 4 € Grundgebühr und 2 € für jeden Kilometer. Stelle den Graphen passend ein.',X:{b:0,m:1},st:[{k:'b',min:0,max:8,n:'Startwert'},{k:'m',min:0,max:5,n:'Änderung'}],pic:(X,D)=>{const G=gr({x:-190,y:140,w:390,h:280,xm:6,ym:20,xs:1,ys:4,xl:'km',yl:'Preis in €'});return G.s+lin(G,X.m,X.b,{d:2})},
+  check:X=>X.b===4&&X.m===2?true:X.b===2&&X.m===4?'Du hast Startwert und Änderung vertauscht. Was bezahlst du bei 0 km?':X.b!==4?`Bei dir kosten 0 km schon ${X.b} €. Wie hoch ist die Grundgebühr?`:`Bei dir kostet jeder Kilometer ${X.m} €. Lies noch einmal nach.`,good:'Der Graph beginnt bei 4 und steigt bei jedem Kilometer um 2.',cmp:'bei 0 km',h:['Der orange Punkt zeigt den Preis für 0 km.','Der blaue Strich zeigt, was bei 1 km mehr dazukommt.']},
+ {t:'Die brennende Kerze',x:'Eine Kerze ist am Anfang 5 cm hoch und wird jede Stunde 1 cm kürzer. Welcher Graph passt?',X:{},tip:'Graph antippen',seg:[{m:'In Graph 1 wächst die Kerze. Sie wird aber kürzer.'},{m:'In Graph 2 bleibt die Kerze gleich hoch.'},{m:'In Graph 3 wird die Kerze immer langsamer kürzer. Hier ist die Änderung jede Stunde gleich.'},{ok:1}],pic:(X,D)=>mini(X,D,[x=>1+.8*x,x=>5,x=>5*.62**x,x=>5-x]),
+  good:'Startwert 5, Änderung −1. Eine Gerade, die fällt, bis die Kerze nach 5 Stunden abgebrannt ist.',cmp:'jede Stunde gleich',h:['Wo beginnt der Graph? Geht er nach oben oder nach unten?']},
+ {t:'Aus der Tabelle lesen',x:'Die Tabelle gehört zu einer linearen Funktion.',X:{},pic:(X,D)=>tab(-150,-130,300,'x','y',D.hint||D.solved?[[0,5],[1,D.solved?8:'?','or'],[2,11],[4,17]]:[[0,5],[2,11],[4,17]],{h:54}),q:'Um wie viel ändert sich y, wenn x um 1 wächst?',num:{a:3,err:v=>v===6?'y wächst um 6, aber x wächst dabei um 2. Gefragt ist die Änderung für 1.':v===5?'5 ist der Startwert bei x = 0.':v===8?'8 ist der Wert bei x = 1. Gefragt ist die Änderung.':v===5.5?'11 : 2 stimmt nur, wenn der Startwert 0 ist.':'Vergleiche die Zeilen x = 0 und x = 2.'},good:'Von 5 auf 11 sind es 6 in 2 Schritten, also 3 pro Schritt.',cmp:'pro Schritt',h:['Beachte, wie weit x springt. Jetzt ist eine Zeile für x = 1 dazugekommen.']},
+ {t:'Welcher Term passt?',x:'Ein Baum ist beim Pflanzen 5 dm hoch. Er wächst jedes Jahr um 3 dm. x ist die Zahl der Jahre.',X:{},pic:(X,D)=>{const G=gr({x:-190,y:140,w:390,h:280,xm:6,ym:25,xs:1,ys:5,xl:'Jahre',yl:'Höhe in dm'});return G.s+lin(G,3,5,{d:2})},q:'Welcher Term gibt die Höhe an?',o:[['5 · x + 3','Setze x = 0 ein: Dann wäre der Baum beim Pflanzen 3 dm hoch.'],['3 · x + 5'],['8 · x','Setze x = 0 ein: Dann wäre der Baum beim Pflanzen 0 dm hoch.']],r:1,good:'Die Änderung steht vor x, der Startwert steht allein: 3 · x + 5.',cmp:'x = 0',h:['Setze x = 0 ein. Kommt 5 heraus?']},
+ {t:'Halte die Regel fest',x:'Tippe die passenden Wörter an. Zwei Wörter bleiben übrig.',X:{},pic:()=>{const G=gr({x:-190,y:140,w:390,h:260,xm:6,ym:16,xs:1,ys:4});return G.s+lin(G,2,3,{d:2})+tx(0,-165,'y = 2 · x + 3','big')},
+  gap:{s:['In y = m · x + b ist b der ','. Er steht im Graphen auf der ','. Die Zahl m sagt, wie viel bei jedem ',' dazukommt.'],a:['Startwert','y-Achse','Schritt'],c:['Schritt','x-Achse','Startwert','Endwert','y-Achse']},good:'Ist m negativ, fällt die Gerade.',h:['Suche im Bild den orangen Punkt.']}]},
+{t:'Graphen lesen',s:'Klasse 8 und 9',d:'Ein Graph ist kein Bild der Situation. Lies, was er wirklich zeigt.',
+ thumb:()=>{const G=gr({x:-190,y:140,w:380,h:270,xm:1,ym:40,xs:9,ys:99,nl:1});return G.s+G.f(VT,'bs')},
+ w:[['Weg-Zeit-Graph','Zeigt, wie weit jemand nach einer bestimmten Zeit gekommen ist.'],['steil','Es ändert sich viel in kurzer Zeit. Beim Weg heißt das: schnell.'],['Schnittpunkt','Hier haben beide Graphen denselben Wert.'],['Steigung','Änderung von y geteilt durch Änderung von x.']],
+ e:['Der Graph sieht nicht aus wie der Berg, weil …','Eine waagerechte Linie im Weg-Zeit-Graphen bedeutet …','Schneller ist, wer …'],
+ a:[
+ {t:'Mit dem Rad über den Berg',x:'Ein Rad fährt über einen Berg. Der Graph soll das Tempo zeigen.',X:{t:0},guess:1,q:'Wie sieht der Graph für das Tempo aus?',o:[['Wie der Berg: erst hoch, dann runter','Bergauf wird das Rad langsamer. Der Graph geht dort nach unten.'],['Erst runter, dann hoch'],['Eine waagerechte Linie','Dann wäre das Rad immer gleich schnell, auch bergauf.']],r:1,sl:[{k:'t',min:0,max:100,n:'Fahrt',l:'Start',r:'Ziel'}],goal:X=>X.t/98,tip:'Fahre bis zum Ziel',
+  pic:(X,D)=>{const t=X.t/100,u=WS[Math.round(t*200)],H=v=>-70-110*berg(v),x=v=>-225+450*v,G=gr({x:-190,y:165,w:390,h:140,xm:1,ym:40,xs:.25,ys:10,nl:1,xl:'Zeit',yl:'Tempo'}),d=Math.atan2(H(u+.01)-H(u-.01),9)*180/Math.PI;return pg([[-240,-60],...rng(61).map(i=>[x(i/60),H(i/60)]),[240,-60]],'','fill="var(--ok)" fill-opacity=".25"')+pl(rng(61).map(i=>[x(i/60),H(i/60)]),'','stroke="var(--ok)" stroke-width="4"')+rad(x(clamp(u,.03,.97)),H(clamp(u,.03,.97)),d)+G.s+(D.ph==='guess'||!X.t?'':G.f(VT,'bs',0,Math.max(t,.01))+ci(G.X(t),G.Y(VT(t)),7,'kn'))},
+  good:'Bergauf sinkt das Tempo, bergab steigt es. Der Graph zeigt das Tempo, nicht den Weg des Rads.',cmp:'bergauf',h:['Wird das Rad bergauf schneller oder langsamer?']},
+ {t:'Wo steht die Person?',x:'Der Graph zeigt, wie weit eine Person von zu Hause weg ist. In welchem Abschnitt steht sie still?',X:{},tip:'Abschnitt antippen',seg:[{m:'In Abschnitt 1 wächst die Entfernung. Die Person geht von zu Hause weg.'},{ok:1},{m:'In Abschnitt 3 wächst die Entfernung schnell. Die Person läuft.'},{m:'In Abschnitt 4 sinkt die Entfernung. Die Person geht zurück, nicht bergab.'}],
+  pic:(X,D)=>{const G=gr({x:-190,y:140,w:400,h:260,xm:8,ym:5,xs:1,ys:1,xl:'Zeit in min',yl:'Entfernung in 100 m',nl:0}),P=[[0,0],[2,1.5],[4,1.5],[5,4],[8,0]];return G.s+rng(4).map(i=>`<g data-pick="${i}" style="cursor:pointer">`+rc(G.X(P[i][0]),G.Y(5),G.X(P[i+1][0])-G.X(P[i][0]),260,'',`fill="var(--or)" fill-opacity="${D.sel===i?.16:0}"`)+ln(G.X(P[i][0]),G.Y(P[i][1]),G.X(P[i+1][0]),G.Y(P[i+1][1]),D.sel===i?'ht':'bs')+'</g>'+bdg((G.X(P[i][0])+G.X(P[i+1][0]))/2+(i>2?26:i===2?-20:0),(G.Y(P[i][1])+G.Y(P[i+1][1]))/2-26,i+1,D.sel===i,i)).join('')},
+  good:'Waagerecht heißt: Die Entfernung ändert sich nicht. Die Zeit läuft weiter, aber die Person steht.',cmp:'waagerecht',h:['Wo bleibt die Entfernung gleich, obwohl Zeit vergeht?']},
+ {t:'Wer ist schneller?',x:'Aylin und Ben laufen. Ben hat Vorsprung.',X:{},pic:(X,D)=>{const G=gr({x:-190,y:140,w:400,h:280,xm:10,ym:50,xs:2,ys:10,xl:'Zeit in s',yl:'Weg in m'});return G.s+G.f(x=>4.5*x,'bs')+G.f(x=>20+2*x,'ht')+tx(G.X(9.3),G.Y(46)-6,'Aylin','bl r')+tx(G.X(9.8),G.Y(33),'Ben','or r')+(D.hint||D.solved?ln(G.X(4),G.Y(0),G.X(4),G.Y(28),'ext'):'')},q:'Wer ist nach 4 Sekunden schneller?',o:[['Ben, weil der Graph höher liegt','Höher heißt: weiter vorne. Wie schnell jemand ist, siehst du an der Steigung.'],['Aylin'],['Beide gleich schnell','Gleich schnell wären sie nur, wenn die Geraden parallel sind.']],r:1,good:'Aylins Gerade ist steiler. Aylin läuft 4,5 m pro Sekunde, Ben nur 2 m. Ben ist bei 4 Sekunden nur noch weiter vorne.',cmp:'steiler',h:['Wer kommt in einer Sekunde weiter?']},
+ {t:'Zwei Angebote vergleichen',x:'Angebot A: 10 € Startpreis und 2 € pro Stunde. Angebot B: kein Startpreis, 4 € pro Stunde. Stelle ein, wann beide gleich viel kosten.',X:{x:1},sl:[{k:'x',min:0,max:10,n:'Stunden',f:x=>x+' h',l:'0 h',r:'10 h'}],pic:(X,D)=>{const G=gr({x:-190,y:130,w:400,h:260,xm:10,ym:40,xs:2,ys:10,xl:'Stunden',yl:'Preis in €'});return G.s+G.f(x=>10+2*x,'ht')+G.f(x=>4*x,'bs')+ln(G.X(X.x),G.Y(0),G.X(X.x),G.Y(Math.max(10+2*X.x,4*X.x)),'ext')+ci(G.X(X.x),G.Y(10+2*X.x),8,'','fill="var(--or)"')+ci(G.X(X.x),G.Y(4*X.x),8,'','fill="var(--blue)"')+tx(-110,195,`A: ${10+2*X.x} €`,'or')+tx(110,195,`B: ${4*X.x} €`,'bl')},
+  check:X=>X.x===5?true:X.x<5?'Hier ist B noch billiger. Schiebe weiter nach rechts.':'Hier ist A schon billiger. Schiebe zurück nach links.',good:'Bei 5 Stunden kosten beide 20 €. Bis dahin ist B günstiger, danach A.',cmp:'Schnittpunkt',h:['Suche die Stelle, an der sich die Geraden treffen.']},
+ {t:'Steigung ablesen',x:'Lies die Änderung für einen Schritt um 1 ab.',X:{},pic:(X,D)=>{const G=gr({x:-190,y:140,w:390,h:280,xm:6,ym:12,xs:1,ys:2});return G.s+lin(G,1.5,2,D.hint||D.solved?{d:0,e:4}:{})+ci(G.X(4),G.Y(8),8,'kn')+(D.hint||D.solved?tx(G.X(2),G.Y(2)+20,'4','sm mut')+tx(G.X(4)+14,G.Y(5),'6','bl l'):'')},q:'Wie groß ist die Steigung?',num:{a:1.5,err:v=>v===2?'8 : 4 stimmt nur, wenn der Graph bei 0 beginnt. 2 ist hier auch der Startwert.':v===6?'6 ist die Änderung für 4 Schritte. Teile noch.':v===8?'8 ist der y-Wert bei x = 4.':v===4?'4 ist die Zahl der Schritte.':'Um wie viel steigt y von x = 0 bis x = 4?'},good:'Von 2 auf 8 sind es 6 in 4 Schritten: 6 : 4 = 1,5.',cmp:'pro Schritt',h:['Im Bild siehst du jetzt das Steigungsdreieck.']},
+ {t:'Steigt, fällt oder bleibt gleich?',x:'Sieh nur auf den Term. Wie verläuft die Gerade?',zones:['steigt','fällt','bleibt gleich'],cards:[{t:'y = −2x + 8',c:1,m:'Vor x steht −2. Bei jedem Schritt wird y um 2 kleiner.'},{t:'y = 2x − 8',c:0,m:'−8 ist nur der Startwert. Vor x steht +2.'},{t:'y = 5',c:2,m:'Hier kommt kein x vor. y ist immer 5.'},{t:'y = 3 − x',c:1,m:'−x bedeutet −1 · x. Bei jedem Schritt wird y um 1 kleiner.'},{t:'y = 0,5x',c:0,m:'0,5 ist positiv. y wird bei jedem Schritt um 0,5 größer.'},{t:'y = −4 + x',c:0,m:'−4 ist der Startwert. Vor x steht unsichtbar +1.'}],
+  good:'Nur die Zahl vor x entscheidet, nicht der Startwert.',cmp:'die Zahl vor x',h:['Setze x = 0 und x = 1 ein und vergleiche.']},
+ {t:'Halte die Regel fest',x:'Tippe die passenden Wörter an. Zwei Wörter bleiben übrig.',X:{},pic:()=>{const G=gr({x:-190,y:140,w:400,h:270,xm:8,ym:5,xs:1,ys:1,nl:1,xl:'Zeit',yl:'Weg'});return G.s+pl([[0,0],[2,1],[4,1],[6,4.500]].map(p=>[G.X(p[0]),G.Y(p[1])]),'bs')},
+  gap:{s:['Ein Graph ist kein ',' der Landschaft. Je ',' der Graph, desto schneller ändert sich der Wert. Eine waagerechte Linie heißt: Der Wert ','.'],a:['Bild','steiler','bleibt gleich'],c:['bleibt gleich','höher','Bild','ist null','steiler']},good:'Lies immer zuerst, was an den beiden Achsen steht.',h:['Denke an die Radfahrt über den Berg.']}]},
+{t:'Das Riesenrad',s:'Klasse 10',d:'Untersuche Vorgänge, die sich immer wiederholen.',
+ thumb:()=>riesen(-120,0,85,40)+pl(rng(41).map(i=>[20+i*4.8,-75*Math.sin(i/40*2*Math.PI)]),'bs'),
+ w:[['periodisch','Der Verlauf wiederholt sich immer in gleichen Abständen.'],['Periode','Die Länge eines Durchgangs, bis alles von vorn beginnt.'],['Mittellage','Der Wert genau zwischen dem höchsten und dem niedrigsten Punkt.'],['Amplitude','Der größte Abstand von der Mittellage.'],['Sinus','Im Einheitskreis: die Höhe des Punkts beim Winkel α.']],
+ e:['Der Graph hat keine Ecken, weil …','Die Amplitude ist nicht der höchste Wert, sondern …','sin 30° und sin 150° sind gleich, weil …'],
+ a:[
+ {t:'Eine Runde im Riesenrad',x:'Das Rad dreht sich gleichmäßig. Der Graph soll die Höhe der orangen Gondel zeigen.',X:{w:0},guess:1,q:'Wie sieht der Graph aus?',o:[['Zickzack, weil es gleichmäßig hoch und runter geht','Oben und unten fährt die Gondel fast nur zur Seite. Dort ändert sich die Höhe kaum.'],['Eine Welle ohne Ecken'],['Ein Kreis, weil das Rad rund ist','Der Graph ist kein Bild des Rads. Zu jeder Zeit gibt es nur eine Höhe.']],r:1,sl:[{k:'w',min:0,max:360,step:5,n:'Drehwinkel',f:w=>w+'°',l:'0°',r:'360°'}],goal:X=>X.w/355,tip:'Drehe das Rad einmal ganz herum',
+  pic:(X,D)=>{const r=80,cx=-150,cy=0,G=gr({x:-20,y:100,w:235,h:200,xm:360,ym:2.5,xs:90,ys:5,nl:1,xl:'Winkel',yl:'Höhe'}),H=w=>1.25+Math.sin(w*Math.PI/180),Y=cy-r*Math.sin(X.w*Math.PI/180);return riesen(cx,cy,r,X.w)+G.s+(D.ph==='guess'?'':G.f(H,'bs',0,Math.max(X.w,1))+ln(cx+r*Math.cos(X.w*Math.PI/180),Y,G.X(X.w),Y,'ext')+ci(G.X(X.w),Y,7,'kn'))},
+  good:'An der Seite steigt die Gondel schnell, oben und unten kaum. So entsteht eine Welle, die Sinuskurve.',cmp:'oben und unten',h:['Beobachte die gestrichelte Linie bei 90°. Wie schnell bewegt sie sich?']},
+ {t:'Stelle das Rad ein',x:'Der tiefste Punkt der Gondel liegt bei 2 m, der höchste bei 22 m.',X:{d:8,a:4},st:[{k:'d',min:4,max:16,n:'Mittellage in m'},{k:'a',min:2,max:14,n:'Amplitude in m'}],pic:(X,D)=>{const G=SIN();return G.s+ln(G.X(0),G.Y(2),G.X(360),G.Y(2),'','stroke="var(--ok)" stroke-width="2.500" stroke-dasharray="8 6"')+ln(G.X(0),G.Y(22),G.X(360),G.Y(22),'','stroke="var(--ok)" stroke-width="2.500" stroke-dasharray="8 6"')+ln(G.X(0),G.Y(X.d),G.X(360),G.Y(X.d),'ext')+pl(rng(73).map(i=>[G.X(i*5),G.Y(clamp(X.d+X.a*Math.sin(i*5*Math.PI/180),-2,26))]),'bs')+ln(G.X(90),G.Y(X.d),G.X(90),G.Y(Math.min(26,X.d+X.a)),'ht')},
+  check:X=>X.d===12&&X.a===10?true:X.a===22||X.a===20?'20 m ist der Abstand von ganz unten nach ganz oben. Die Amplitude geht nur von der Mitte aus.':X.d!==12?`Deine Mittellage ist ${X.d} m. Sie muss genau zwischen 2 m und 22 m liegen.`:'Die Mitte passt. Die Welle muss die beiden grünen Linien gerade berühren.',good:'Mitte: (2 + 22) : 2 = 12 m. Von dort sind es 10 m nach oben und 10 m nach unten.',cmp:'von der Mitte aus',h:['Welche Zahl liegt genau zwischen 2 und 22?']},
+ {t:'Wie lange dauert eine Runde?',x:'Lies die Dauer einer ganzen Runde ab.',X:{},pic:(X,D)=>{const G=gr({x:-190,y:140,w:400,h:260,xm:20,ym:24,xs:2,ys:4,xl:'Zeit in min',yl:'Höhe in m'});return G.s+G.f(t=>12+10*Math.sin(t*Math.PI/4),'bs')+(D.hint||D.solved?ln(G.X(2),G.Y(22),G.X(10),G.Y(22),'ht')+ci(G.X(2),G.Y(22),7,'kn')+ci(G.X(10),G.Y(22),7,'kn'):'')},q:'Wie lang ist eine Periode?',num:{a:8,unit:'min',err:v=>v===4?'Von ganz oben nach ganz unten ist nur eine halbe Runde.':v===20?'20 Minuten zeigt der ganze Graph. Darin sind mehrere Runden.':v===10?'Nach 10 Minuten ist die Gondel zum zweiten Mal oben. Wann war sie zum ersten Mal oben?':v===22||v===10?'Lies an der waagerechten Achse ab.':'Miss von einem höchsten Punkt bis zum nächsten.'},good:'Die Gondel ist nach 2 Minuten und nach 10 Minuten oben. Dazwischen liegen 8 Minuten.',cmp:'bis zum nächsten',h:['Im Bild sind jetzt zwei gleiche Stellen markiert.']},
+ {t:'Gleich hoch, anderer Winkel',x:'Bei 30° ist sin α = 0,5. Zwischen 0° und 180° gibt es noch einen Winkel mit gleicher Höhe.',X:{},pic:(X,D)=>{const r=165,y=80,P=w=>[r*Math.cos(w*Math.PI/180),y-r*Math.sin(w*Math.PI/180)],a=P(30),b=P(150);return`<path d="M${-r},${y}A${r},${r} 0 0 1 ${r},${y}" fill="none" stroke="var(--figL)" stroke-width="3"/>`+ln(-210,y,210,y,'ax')+ln(0,y,...a,'bs')+ln(a[0],y,...a,'ht')+tx(a[0]-11,(y+a[1])/2+8,'0,5','or r')+tx(56,y-13,'30°','sm bl')+ci(...a,9,'','fill="var(--blue)"')+(D.hint||D.solved?ln(...a,...b,'ext')+ci(...b,9,'kn'):'')+(D.solved?ln(0,y,...b,'bs')+ln(b[0],y,...b,'ht')+tx(0,y-62,'150°','or'):'')},q:'Welcher Winkel ist es?',num:{a:150,unit:'°',err:v=>v===60?'sin 60° ≈ 0,87. Doppelter Winkel gibt nicht dieselbe Höhe.':v===120?'Bei 120° ist der Punkt höher, sin 120° ≈ 0,87.':v===330||v===210?'Dort liegt der Punkt unter der Achse, der Sinus ist negativ.':'Spiegle den Punkt an der senkrechten Achse.'},good:'Der Kreis ist symmetrisch: 180° − 30° = 150°.',cmp:'gespiegelt',h:['Der gesuchte Punkt ist jetzt eingezeichnet. Er liegt 30° vor 180°.']},
+ {t:'Wiederholt es sich?',x:'Welche Vorgänge sind periodisch?',wide:1,zones:['periodisch','nicht periodisch'],cards:[{t:'Ebbe und Flut',c:0,m:'Der Wasserstand steigt und fällt etwa alle zwölf Stunden wieder.'},{t:'Höhe eines wachsenden Baums',c:1,m:'Der Baum wird immer höher und beginnt nicht von vorn.'},{t:'Tageslänge im Lauf der Jahre',c:0,m:'Jedes Jahr sind die Tage im Sommer lang und im Winter kurz.'},{t:'Höhe einer brennenden Kerze',c:1,m:'Die Kerze wird nur kürzer.'},{t:'Schwingen eines Pendels',c:0,m:'Das Pendel kommt immer wieder an dieselbe Stelle.'},{t:'Kontostand, wenn man jeden Monat 10 € spart',c:1,m:'Jeden Monat passiert zwar dasselbe, der Kontostand kommt aber nicht zurück.'}],
+  good:'Periodisch heißt: Die Werte selbst wiederholen sich, nicht nur die Änderung.',cmp:'die Werte',h:['Kommt derselbe Wert in gleichen Abständen immer wieder?']},
+ {t:'Welcher Graph gehört zu y = 2 · sin x?',x:'Die gestrichelte Linie ist y = sin x.',X:{},tip:'Graph antippen',seg:[{m:'Graph 1 schwingt doppelt so oft. Das ist sin(2x).'},{ok:1},{m:'Graph 3 ist nach oben verschoben. Das ist sin x + 1.'}],
+  pic:(X,D)=>[x=>Math.sin(2*x),x=>2*Math.sin(x),x=>Math.sin(x)+1].map((f,i)=>{const x0=-225,y=-140+i*142,W=430,s=28,P=g=>pl(rng(91).map(j=>[x0+W*j/90,y-s*g(j/90*4*Math.PI)]),'','');return`<g data-pick="${i}" style="cursor:pointer">${rc(x0-16,y-64,W+32,130,'',`rx="16" fill="transparent" stroke="var(--${D.sel===i?'or':'line'})" stroke-width="${D.sel===i?4:1.5}"`)}${ln(x0,y,x0+W,y,'ax')}${P(Math.sin).replace('<polyline','<polyline stroke="var(--ink2)" stroke-width="2.200" stroke-dasharray="6 5"')}${P(f).replace('<polyline','<polyline stroke="var(--blue)" stroke-width="4.500"')}</g>`+bdg(x0+W-6,y-44,i+1,D.sel===i,i)}).join(''),
+  good:'Mal 2 macht jede Höhe doppelt so groß. Die Amplitude ist 2, die Periode bleibt gleich.',cmp:'Amplitude',h:['Setze x = 90° ein: 2 · 1 = 2. Welcher Graph ist dort doppelt so hoch?']},
+ {t:'Halte die Regel fest',x:'Tippe die passenden Wörter an. Zwei Wörter bleiben übrig.',X:{},pic:()=>{const G=SIN();return G.s+ln(G.X(0),G.Y(12),G.X(360),G.Y(12),'ext')+G.f(w=>12+10*Math.sin(w*Math.PI/180),'bs')+ln(G.X(90),G.Y(12),G.X(90),G.Y(22),'ht')},
+  gap:{s:['Die Amplitude misst von der ',' bis zum höchsten Punkt. Die ',' ist die Länge eines ganzen Durchgangs. Die Höhe ändert sich ',' gleichmäßig.'],a:['Mittellage','Periode','nicht'],c:['Periode','x-Achse','nicht','Steigung','Mittellage']},good:'Mit Mittellage, Amplitude und Periode kannst du jede solche Welle beschreiben.',h:['Der orange Strich im Bild zeigt die Amplitude.']}]}
+]};
+
+/* Gemeinsamer Kern der Lern-Apps: Startseite, Aufgabenablauf, Rückmeldung, Finger.
+   Eine App liefert APP={key,title,sub,stages:[{t,s,d,thumb,w,e,a:[Aufgaben]}]}.
+   Ablauf einer Aufgabe: vermuten (guess) > ausprobieren (goal) > prüfen > mit dem ersten Versuch vergleichen. */
+const URHEBER='© 2026 Friedrich Horstmann · Erstellt mit KI-Unterstützung';
+const $=s=>document.querySelector(s), app=$('#app'), over=$('#over');
+const I={back:'<svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg>',ok:'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.6 4.6L19 7.5"/></svg>',
+ say:'<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4.200 4.200 0 010 6M18 6.500a8 8 0 010 11"/></svg>',
+ book:'<svg viewBox="0 0 24 24"><path d="M12 6.500C10 5 7 4.500 4 5v13c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500V5c-3-.5-6 0-8 1.500zM12 6.500v13"/></svg>'};
+/* Zeichenhilfen */
+const de=(x,n=2)=>String(+(+x).toFixed(n)).replace('.',',').replace('-','−');
+const fr=(a,b)=>`<span class="fr" role="img" aria-label="${a}/${b}"><i>${a}</i><i>${b}</i></span>`;
+const md=s=>String(s).replace(/(\d) (?=(%|€|°|[cdk]?m[²³]?|kg|t|h|min|Uhr)(?![\wäöüß]))/g,'$1\u00a0').replace(/ · /g,'\u00a0· ').replace(/\{([^{}\/]+)\/([^{}\/]+)\}/g,(_,a,b)=>fr(a,b));
+const plain=s=>String(s).replace(/<[^>]+>/g,' ').replace(/[{}]/g,'').replace(/\s+/g,' ');
+const n1=x=>(+x).toFixed(1);
+const ln=(x1,y1,x2,y2,c='ed',x='')=>`<line x1="${n1(x1)}" y1="${n1(y1)}" x2="${n1(x2)}" y2="${n1(y2)}" class="${c}" ${x}/>`;
+const rc=(x,y,w,h,c='tl',x2='')=>`<rect x="${n1(x)}" y="${n1(y)}" width="${n1(Math.max(0,w))}" height="${n1(Math.max(0,h))}" class="${c}" ${x2}/>`;
+const ci=(x,y,r,c='',x2='')=>`<circle cx="${n1(x)}" cy="${n1(y)}" r="${n1(r)}" class="${c}" ${x2}/>`;
+const tx=(x,y,t,c='',x2='')=>`<text x="${n1(x)}" y="${n1(y)}" class="${c}" ${x2}>${t}</text>`;
+const pg=(ps,c='',x='')=>`<polygon points="${ps.map(p=>n1(p[0])+','+n1(p[1])).join(' ')}" class="${c}" ${x}/>`;
+const pl=(ps,c='',x='')=>`<polyline points="${ps.map(p=>n1(p[0])+','+n1(p[1])).join(' ')}" fill="none" class="${c}" ${x}/>`;
+const frS=(x,y,a,b,c='',s=24)=>`<g>${tx(x,y-s*.62,a,c,`style="font-size:${s}px"`)}<line x1="${x-s*.32*String(b).length-3}" x2="${x+s*.32*String(b).length+3}" y1="${y}" y2="${y}" stroke="${c.includes('or')?'var(--or)':c.includes('bl')?'var(--blue)':'var(--ink)'}" stroke-width="2.500"/>${tx(x,y+s*.68,b,c,`style="font-size:${s}px"`)}</g>`;
+const bdg=(x,y,n,on,d)=>`<g data-pick="${d}" style="cursor:pointer">${ci(x,y,17,'',`fill="var(--${on?'or':'card'})" stroke="var(--${on?'or':'ink'})" stroke-width="2.500"`)}<text x="${n1(x)}" y="${n1(y)}" style="stroke:none;fill:var(--${on?'on':'ink'})">${n}</text></g>`;
+/* Koordinatensystem: G.s = Achsen, G.X/G.Y = Umrechnung, G.f = Funktionsgraph */
+const gr=o=>{const X=v=>o.x+v/o.xm*o.w,Y=v=>o.y-v/o.ym*o.h;let s='';for(let v=o.xs;v<=o.xm+1e-9;v+=o.xs)s+=ln(X(v),o.y,X(v),o.y-o.h,'gr')+(o.nl?'':tx(X(v),o.y+17,de(v),'sm mut'));for(let v=o.ys;v<=o.ym+1e-9;v+=o.ys)s+=ln(o.x,Y(v),o.x+o.w,Y(v),'gr')+(o.nl?'':tx(o.x-9,Y(v),de(v),'sm mut r'));
+  s+=ln(o.x,o.y,o.x+o.w+12,o.y,'ax')+ln(o.x,o.y,o.x,o.y-o.h-12,'ax')+(o.xl?tx(o.x+o.w+12,o.y+(o.nl?20:38),o.xl,'sm r'):'')+(o.yl?tx(o.x-(o.nl?6:30),o.y-o.h-28,o.yl,'sm l'):'');
+  return{s,X,Y,f:(g,c='bs',a=0,b=o.xm,x='')=>pl(rng(81).map(i=>a+(b-a)*i/80).map(v=>[X(v),Y(g(v))]).filter(p=>p[1]>=o.y-o.h-8&&p[1]<=o.y+1),c,x)}};
+const svg=(inner,vb='-260 -200 520 400')=>`<svg viewBox="${vb}" aria-hidden="true">${inner}</svg>`;
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)), rng=n=>Array.from({length:n},(_,i)=>i);
+
+let ST,S,X,D;
+const Q=()=>ST[S.st].a[S.i], KEY='lernapp-'+APP.key;
+ST=APP.stages;S={v:'home',st:0,i:0,done:ST.map(()=>[])};
+try{const d=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(d)&&d.length===ST.length&&d.every(Array.isArray))S.done=d}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S.done))}catch(e){}};
+const hush=()=>{try{speechSynthesis.cancel()}catch(e){}};
+const copy=o=>typeof o==='function'?o():o===undefined?{}:JSON.parse(JSON.stringify(o));
+function start(st,i){S.v='task';S.st=st;S.i=i;const a=Q();X=copy(a.X);
+  D={sel:null,fb:null,solved:false,hint:0,ph:a.guess?'guess':a.goal?'try':'ask',g:null,first:null,gaps:a.gap?Array(a.gap.a.length).fill(null):null,wr:[],val:'',pl:a.cards?a.cards.map(()=>-1):null,cs:null,bad:0};
+  hush();render()}
+
+/* Ansichten */
+function home(){S.v='home';hush();const n=ST.length;app.innerHTML=`<main class="home pad"><h1>${APP.title}</h1><p>${APP.sub}</p><div class="cards ${n===2?'n2':n===4?'n4':''}">${ST.map((s,i)=>{const d=new Set(S.done[i]).size,m=s.a.length;return`<button class="lvl" data-open="${i}">${svg(s.thumb())}<div><b>${s.t}</b><span>${s.s}</span><span>${s.d}</span><span>${d?`${d} von ${m} Aufgaben gelöst`:`${m} Aufgaben`}</span><div class="prog" style="padding:0"><i style="width:${d/m*100}%"></i></div></div></button>`}).join('')}</div>${URHEBER?`<footer class="urh">${URHEBER}</footer>`:''}</main>`}
+const optList=o=>`<div class="list" role="radiogroup">${o.map((q,i)=>D.solved&&i!==D.sel?'':`<button role="radio" aria-checked="${D.sel===i}" class="${D.sel===i?'on':''}" data-opt="${i}"><i class="o">${I.ok}</i><span>${md(q[0])}</span></button>`).join('')}</div>`;
+const slider=s=>`<div class="sl">${s.n?`<p><span>${s.n}</span><span id="v-${s.k}">${s.f?md(s.f(X[s.k],X)):''}</span></p>`:''}<input type="range" id="r-${s.k}" data-k="${s.k}" aria-label="${s.n||s.l}" min="${s.min}" max="${s.max}" step="${s.step||1}" value="${X[s.k]}" style="--p:${(X[s.k]-s.min)/(s.max-s.min)*100}%"><div><span>${s.l||''}</span><span>${s.r||''}</span></div></div>`;
+const stepper=s=>`<div class="stp"><span>${md(s.n)}</span><b>${s.f?md(s.f(X[s.k])):X[s.k]}</b><div><button data-step="${s.k}|-1" aria-label="${plain(s.n)} weniger" ${X[s.k]<=s.min?'disabled':''}>−</button><button data-step="${s.k}|1" aria-label="${plain(s.n)} mehr" ${X[s.k]>=s.max?'disabled':''}>+</button></div></div>`;
+function body(a){let s='';
+  if(D.ph==='guess')return`<p class="q">${md(a.q)}</p>`+optList(a.o)+`<p style="color:var(--ink2)">Noch gibt es kein Richtig oder Falsch. Lege dich fest.</p>`;
+  if(a.sl)s+=a.sl.map(slider).join('');if(a.st)s+=a.st.map(stepper).join('');if(a.bt)s+=`<div class="bts">${a.bt.map(b=>`<button data-tap="${b[0]}">${md(b[1])}</button>`).join('')}</div>`;
+  if(D.ph==='try')return s;
+  if(a.seg)s+=`<div class="seg" role="radiogroup" aria-label="Auswahl">${a.seg.map((q,i)=>`<button role="radio" aria-checked="${D.sel===i}" class="${D.sel===i?'on':''}" data-opt="${i}">${q.n||i+1}</button>`).join('')}</div>`;
+  if(a.o)s+=(a.q?`<p class="q">${md(a.q)}</p>`:'')+optList(a.o);
+  if(a.num)s+=(a.q?`<p class="q">${md(a.q)}</p>`:'')+`<div class="num"><output aria-live="polite"><span>${md(a.num.pre||'')}</span><i>${D.val}</i><span>${md(a.num.unit||'')}</span></output>${D.solved?'':`<div class="keys">${['1','2','3','⌫','4','5','6',a.num.neg?'−':',','7','8','9','0'].map(k=>`<button data-key="${k}" aria-label="${k==='⌫'?'Löschen':k}">${k}</button>`).join('')}</div>`}</div>`;
+  if(a.gap){const g=a.gap;s+=`<div class="satz">${g.s.map((t,j)=>{const m=j?/^\s?[.,;:!?]+/.exec(t):null,p=m?m[0].trim():'';return(m?p+'</span>':j?'</span>':'')+md(m?t.slice(m[0].length):t)+(j<g.a.length?`<span class="nb"><button class="gap ${D.gaps[j]!=null?'f':''} ${D.wr.includes(j)?'x':''}" data-gap="${j}" aria-label="Lücke ${j+1}">${D.gaps[j]!=null?md(g.c[D.gaps[j]]):'…'}</button>`:'')}).join('')}</div>${D.solved?'':`<div class="chips">${g.c.map((c,j)=>`<button data-word="${j}" ${D.gaps.includes(j)||D.solved?'disabled':''}>${md(c)}</button>`).join('')}</div>`}`}
+  return s}
+function board(a){const z=a.zones,card=i=>{const c=a.cards[i],h=c.h?(typeof c.h==='function'?c.h(D):c.h):md(c.t);return`<button class="kc ${D.cs===i?'s':''} ${D.solved?'g':D.wr.includes(i)?'w':''}" data-c="${i}"><span>${h}</span></button>`};
+  const inz=k=>a.cards.map((_,i)=>i).filter(i=>D.pl[i]===k).map(card).join('');
+  return`<div class="board ${a.order?'ord':''} ${a.wide?'wide':''} ${D.cs!=null?'sel':''} ${D.solved&&!a.after?'fin':!D.solved&&D.pl.every(p=>p>=0)?'leer':''}"><div class="zones">${z.map((l,k)=>`<div class="zone" data-z="${k}"><b><span>${md(l)}</span></b><div class="in">${inz(k)}</div></div>`).join('')}</div><div class="pile" data-z="-1">${inz(-1)||(D.solved&&a.after?md(a.after):'')}</div></div>`}
+function draw(){const e=$('#pic');if(e)e.innerHTML=Q().pic(X,D);(Q().sl||[]).forEach(s=>{const v=$('#v-'+s.k);if(v&&s.f)v.innerHTML=md(s.f(X[s.k],X))})}
+function ready(a){if(D.ph==='try')return false;if(D.ph==='guess')return D.sel!=null;if(a.gap)return D.gaps.every(g=>g!=null);if(a.num)return/\d/.test(D.val);if(a.cards)return D.pl.every(p=>p>=0);if(a.check&&!a.o)return a.ready?a.ready(X,D):true;return D.sel!=null}
+function render(){
+  if(S.v==='home')return home();const st=ST[S.st];
+  if(S.v==='end'){app.innerHTML=`<main class="task pad"><div class="end"><div class="big">${I.ok}</div><h1>${new Set(S.done[S.st]).size===st.a.length?'Stufe geschafft':'Ende der Stufe'}</h1><div class="satz"><b>Erkläre es jetzt jemandem.</b> Benutze dabei einen dieser Satzanfänge:<ul>${st.e.map(x=>`<li>${md(x)}</li>`).join('')}</ul></div><div class="row"><button class="sec" data-act="again">Nochmal üben</button><button class="go" data-act="home">Zur Übersicht</button></div></div></main>`;return}
+  const a=Q(),keep=$('.scroll')?.scrollTop||0,tip=D.ph==='guess'?'Erst vermuten':D.solved?'':typeof a.tip==='function'?a.tip(X):a.tip||'';
+  const xt=typeof a.x==='function'?a.x(X,D):a.x;
+  app.innerHTML=`<main class="task"><nav class="pad"><button data-act="home" aria-label="Zur Übersicht">${I.back}<span class="t">Übersicht</span></button><strong>${st.t}</strong><span class="r"><button data-act="say" aria-label="Aufgabe vorlesen">${I.say}<span class="t">Vorlesen</span></button><button data-act="words" aria-label="Wörter nachschlagen">${I.book}<span class="t">Wörter</span></button></span></nav>
+  <div class="dots pad">${st.a.map((_,i)=>`<button data-go="${i}" aria-label="Aufgabe ${i+1}" class="${i===S.i?'c':S.done[S.st].includes(i)?'d':''}"><i></i></button>`).join('')}</div>
+  <div class="split pad${a.cards?' bd':''}"><section class="stage">${a.cards?board(a):`<svg viewBox="${a.vb||'-265 -232 530 464'}" id="pic" role="group" aria-label="Zeichnung zur Aufgabe"></svg><div class="tip">${tip}</div>`}</section>
+  <section class="panel"><div class="scroll"><div><h2>${md(a.t)}</h2><p>${md(xt)}</p></div>${body(a)}${D.hint?`<div class="box hint"><b>Tipp</b>${md(a.h.slice(0,D.hint).join(' '))}</div>`:''}${D.fb?`<div class="box ${D.fb.ok?'good':'bad'}" role="status"><b>${D.fb.ok?'Richtig':'Noch nicht'}</b>${md(D.fb.m)}</div>`:''}</div>
+  <div class="row">${D.solved||D.ph==='guess'?'':`<button class="sec" data-act="hint" ${D.hint>=a.h.length?'disabled':''}>Tipp</button>`}${D.solved?`<button class="go next" data-act="next">Weiter</button>`:`<button class="go" data-act="check" ${ready(a)?'':'disabled'}>${D.ph==='guess'?'Vermutung festhalten':D.ph==='try'?'Erst ausprobieren':'Prüfen'}</button>`}</div></section></div></main>`;
+  if(!a.cards)draw();const sc=$('.scroll');sc.scrollTop=D.fb||D.ph==='ask'&&a.goal?sc.scrollHeight:keep;
+}
+/* Prüfen */
+function solve(m){const a=Q();D.solved=true;let v='';const w=a.cmp?` Benutze das Wort „${a.cmp}“.`:'';
+  if(D.g!=null)v=`<b style="margin-top:8px;color:inherit">Deine Vermutung war: ${a.o[D.g][0]}</b>${D.g===a.r?'Womit kannst du sie jetzt begründen?':'Was hast du gesehen, das dagegen spricht?'}${w}`;
+  else if(D.bad){const f=D.first;v=`<b style="margin-top:8px;color:inherit">Vergleiche mit deinem ersten Versuch${a.o&&f!=null?`: ${a.o[f][0]}`:a.num?`: ${f}`:a.seg?`: ${a.seg[f].n||'Bild '+(f+1)}`:'.'}</b>${a.cards?'Welche Karte hast du umgelegt? Erkläre, warum.':'Was war daran anders?'}${w}`}
+  if(a.gap)v='';D.fb={ok:1,m:(typeof m==='function'?m(X,D):m)+v};if(!S.done[S.st].includes(S.i))S.done[S.st].push(S.i);save();render()}
+function fail(m,f){if(!D.bad)D.first=f??null;D.bad++;D.fb={ok:0,m};render()}
+function check(){const a=Q();
+  if(D.ph==='guess'){D.g=D.sel;D.sel=null;D.ph=a.goal?'try':'ask';return render()}
+  if(a.gap){D.wr=a.gap.a.map((w,i)=>a.gap.c[D.gaps[i]].trim()===w.trim()?-1:i).filter(i=>i>=0);return D.wr.length?fail('Die rot markierten Wörter passen noch nicht. Tippe sie an, um sie zu entfernen.'):solve(a.good)}
+  if(a.num){const v=parseFloat(D.val.replace('−','-').replace(',','.'));return Math.abs(v-a.num.a)<=(a.num.tol||1e-9)?solve(a.good):fail((a.num.err&&a.num.err(v))||a.num.m||'Prüfe deine Rechnung am Bild.',D.val)}
+  if(a.cards){
+    if(a.order){const s=a.zones.map((_,k)=>D.pl.indexOf(k)),j=s.findIndex((c,k)=>k+1<s.length&&a.cards[c].v>a.cards[s[k+1]].v);D.wr=j<0?[]:[s[j],s[j+1]];return j<0?solve(a.good):fail(a.err(a.cards[s[j]],a.cards[s[j+1]]))}
+    D.wr=a.cards.map((c,i)=>c.c===D.pl[i]?-1:i).filter(i=>i>=0);return D.wr.length?fail((D.wr.length>1?`${D.wr.length} Karten liegen noch falsch. `:'')+a.cards[D.wr[0]].m):solve(a.good)}
+  if(a.seg){const q=a.seg[D.sel];return q.ok?solve(a.good):fail(q.m,D.sel)}
+  if(a.o)return D.sel===a.r?solve(a.good):fail(a.o[D.sel][1],D.sel);
+  const r=a.check(X,D);return r===true?solve(a.good):fail(r,a.snap?a.snap(X):null)}
+const pick=i=>{if(!D.solved){D.sel=i;D.fb=null;render()}};
+const met=()=>{const a=Q();if(D.ph==='try'&&a.goal(X)>=1){D.ph='ask';return true}return false};
+const put=(c,z)=>{const a=Q();if(D.solved)return;if(z>=0&&a.order){const o=D.pl.indexOf(z);if(o>=0&&o!==c)D.pl[o]=D.pl[c]}D.pl[c]=z;D.cs=null;D.wr=[];D.fb=null;render()};
+
+app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.c!=null)return;const d=b.dataset,a=S.v==='task'?Q():null;
+  if(d.open!=null){const i=+d.open,f=ST[i].a.findIndex((_,j)=>!S.done[i].includes(j));return start(i,f<0?0:f)}
+  if(d.go!=null)return start(S.st,+d.go);if(d.opt!=null)return pick(+d.opt);
+  if(d.step){const[k,n]=d.step.split('|'),s=a.st.find(s=>s.k===k);X[k]=clamp(X[k]+ +n*(s.by||1),s.min,s.max);a.on?.(X,k);if(!D.solved)D.fb=null;met();return render()}
+  if(d.tap!=null){a.tap(X,d.tap,D);if(!D.solved)D.fb=null;met();return render()}
+  if(d.key){if(D.solved)return;const k=d.key;if(k==='⌫')D.val=D.val.slice(0,-1);else if(k==='−')D.val=D.val[0]==='−'?D.val.slice(1):'−'+D.val;else if(k===','){if(!D.val.includes(','))D.val=(D.val||'0')+','}else if(D.val.length<7)D.val=(D.val==='0'?'':D.val)+k;D.fb=null;return render()}
+  if(d.word!=null){const g=D.gaps.indexOf(null);if(g>=0){D.gaps[g]=+d.word;D.fb=null;render()}return}
+  if(d.gap!=null){if(!D.solved){D.gaps[+d.gap]=null;D.wr=D.wr.filter(i=>i!==+d.gap);D.fb=null;render()}return}
+  switch(d.act){
+   case'home':return home();case'again':S.done[S.st]=[];save();return start(S.st,0);
+   case'hint':D.hint++;D.fb=null;return render();case'check':return check();
+   case'next':if(S.i+1<ST[S.st].a.length)return start(S.st,S.i+1);S.v='end';hush();return render();
+   case'words':over.innerHTML=`<div class="dim"><div class="sheet" role="dialog" aria-label="Wörter"><div class="grab"></div><header><b>Wörter</b><button id="zu">Fertig</button></header><dl>${ST[S.st].w.map(w=>`<dt>${md(w[0])}</dt><dd>${md(w[1])}</dd>`).join('')}</dl></div></div>`;return $('#zu').focus();
+   case'say':try{hush();const u=new SpeechSynthesisUtterance(plain([a.t,typeof a.x==='function'?a.x(X,D):a.x,D.ph!=='try'&&a.q||'',D.hint?a.h.slice(0,D.hint).join(' '):'',D.fb?D.fb.m:''].filter(Boolean).join('. ')));u.lang='de-DE';u.rate=.95;speechSynthesis.speak(u)}catch(e){}
+  }});
+over.addEventListener('click',e=>{if(e.target.id==='zu'||e.target.className==='dim')over.innerHTML=''});
+addEventListener('keydown',e=>{if(e.key==='Escape')over.innerHTML='';if(S.v==='task'&&Q().num&&!D.solved&&D.ph==='ask'&&!e.metaKey&&!e.ctrlKey){const k={Backspace:'⌫','.':',','-':'−'}[e.key]||e.key;const b=[...document.querySelectorAll('[data-key]')].find(b=>b.dataset.key===k);if(b){e.preventDefault();b.click()}}});
+app.addEventListener('input',e=>{const k=e.target.dataset?.k;if(!k)return;const r=e.target;X[k]=+r.value;r.style.setProperty('--p',(r.value-r.min)/(r.max-r.min)*100+'%');Q().on?.(X,k);draw()});
+app.addEventListener('change',e=>{if(e.target.dataset?.k){if(met()||(D.fb&&!D.solved&&!(D.fb=null)))render()}});
+
+/* Finger */
+let P=null;
+const pt=(el,e)=>{const m=el.getScreenCTM();return[(e.clientX-m.e)/m.a,(e.clientY-m.f)/m.d]};
+app.addEventListener('pointerdown',e=>{if(S.v!=='task'||P)return;
+  const c=e.target.closest('.kc');if(c){if(D.solved)return;P={c:+c.dataset.c,el:c,id:e.pointerId,s:[e.clientX,e.clientY],mv:0};try{c.setPointerCapture(e.pointerId)}catch(x){}return}
+  const z=e.target.closest('.zone');if(z&&D.cs!=null)return put(D.cs,+z.dataset.z);
+  const el=e.target.closest('#pic');if(!el||D.ph==='guess')return;e.preventDefault();const t=e.target.closest('[data-pick],[data-t],[data-d]'),q=pt(el,e);
+  P={el,id:e.pointerId,t:t?{...t.dataset}:{},s:q,l:q,mv:0};try{el.setPointerCapture(e.pointerId)}catch(x){}});
+const zoneAt=e=>document.elementsFromPoint(e.clientX,e.clientY).map(x=>x.closest?.('[data-z]')).find(Boolean);
+app.addEventListener('pointermove',e=>{if(!P||e.pointerId!==P.id)return;const a=Q();
+  if(P.c!=null){const x=e.clientX-P.s[0],y=e.clientY-P.s[1];P.mv=Math.max(P.mv,Math.hypot(x,y));if(P.mv<8)return;P.el.classList.add('mv');P.el.style.transform=`translate(${x}px,${y}px) scale(1.05)`;document.querySelectorAll('.zone').forEach(z=>z.classList.toggle('over',z===zoneAt(e)));P.el.closest('.zone')&&(P.el.closest('.zone').style.overflow='visible');return}
+  const q=pt(P.el,e);P.mv=Math.max(P.mv,Math.hypot(q[0]-P.s[0],q[1]-P.s[1]));if(P.mv<5)return;
+  if(a.drag&&(P.t.d!=null||a.any)&&!D.solved){a.drag(X,q,P.t.d,[q[0]-P.l[0],q[1]-P.l[1]]);if(D.fb){D.fb=null;P.dirty=1}draw()}P.l=q});
+const up=e=>{if(!P||e.pointerId!==P.id)return;const p=P;P=null;const a=Q(),tap=e.type==='pointerup';
+  if(p.c!=null){if(p.mv>=8){const z=tap&&zoneAt(e);return put(p.c,z?+z.dataset.z:D.pl[p.c])}
+    if(!tap)return;if(a.order){if(D.pl[p.c]>=0)return put(p.c,-1);const f=a.zones.findIndex((_,k)=>!D.pl.includes(k));return put(p.c,f)}
+    D.cs=D.cs===p.c?null:p.c;return render()}
+  if(p.mv<8&&tap){if(p.t.pick!=null&&(a.seg||a.o)&&D.ph==='ask')return pick(+p.t.pick);
+    if(p.t.t!=null&&a.tap&&!D.solved){a.tap(X,p.t.t,D);D.fb=null;met();return render()}}
+  if(met()||p.dirty||a.drag&&p.mv>=5)render()};
+app.addEventListener('pointerup',up);app.addEventListener('pointercancel',up);
+
+const boot=d=>{if(d&&d.v==='task'&&ST[d.st]?.a[d.i])start(d.st,d.i);else home()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({v:S.v,st:S.st,i:S.i}));hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script>
+</body>
+</html>

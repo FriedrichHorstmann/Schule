@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Körper bauen und füllen</title>
+<meta name="claude:search" content="Lern-App für das iPad im Mathematikunterricht, Klasse 6 und 8 bis 10. Lernende zählen Würfel schichtweise, vergleichen Volumen und Oberfläche und füllen Zylinder mit Kegeln. Aussehen wie eine iOS-App, mit drei Stufen.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Körper bauen und füllen">
+<style>
+:root{color-scheme:light;--bg:#f2f2f7;--card:#fff;--ink:#111114;--ink2:#5f5f68;--line:#d9d9e0;--fill:#e9e9ef;--blue:#0067d6;--blueT:#e3effd;--or:#d65a00;--orT:#ffeddd;--ok:#1b7f3b;--okT:#e2f5e7;--bad:#c4231a;--badT:#fdeae8;--bar:rgba(242,242,247,.86);--fig:#dfe4f3;--figL:#46506e;--on:#fff;--sh:0 1px 2px rgba(0,0,0,.05),0 8px 28px rgba(20,20,50,.07);--h:226;--s:34%;--l0:66%;--l1:26%}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#000;--card:#1c1c1e;--ink:#f5f5f7;--ink2:#a9a9b2;--line:#3a3a3e;--fill:#2c2c30;--blue:#4da3ff;--blueT:#10294a;--or:#ff9f45;--orT:#43270c;--ok:#4cd471;--okT:#12331c;--bad:#ff7a70;--badT:#43191a;--bar:rgba(0,0,0,.8);--fig:#2d3550;--figL:#b4bfe0;--on:#08111d;--sh:none;--sel:#5b5b61;--l0:22%;--l1:22%}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#000;--card:#1c1c1e;--ink:#f5f5f7;--ink2:#a9a9b2;--line:#3a3a3e;--fill:#2c2c30;--blue:#4da3ff;--blueT:#10294a;--or:#ff9f45;--orT:#43270c;--ok:#4cd471;--okT:#12331c;--bad:#ff7a70;--badT:#43191a;--bar:rgba(0,0,0,.8);--fig:#2d3550;--figL:#b4bfe0;--on:#08111d;--sh:none;--sel:#5b5b61;--l0:22%;--l1:22%}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.42 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%;overflow-x:hidden}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button:focus-visible,input:focus-visible,svg:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+h1,h2,p{margin:0}
+#app{height:100%}
+.pad{padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}
+/* Start */
+.home{min-height:100%;padding-top:calc(40px + env(safe-area-inset-top,0px));padding-bottom:40px;max-width:1240px;margin:auto;display:flex;flex-direction:column}
+.home h1{font-size:40px;line-height:1.08;font-weight:700;letter-spacing:-.02em}
+.home>p{font-size:20px;color:var(--ink2);margin:8px 0 28px;max-width:36em}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;flex:1;max-height:600px}
+.lvl{background:var(--card);border-radius:26px;box-shadow:var(--sh);text-align:left;overflow:hidden;display:flex;flex-direction:column;transition:transform .2s}
+.lvl:active{transform:scale(.975)}
+.lvl svg{width:100%;flex:1;min-height:180px;background:var(--fig0,var(--blueT))}
+.lvl:nth-child(2) svg{--fig0:var(--orT)}.lvl:nth-child(3) svg{--fig0:var(--okT)}
+.lvl div{padding:18px 20px 20px;min-height:224px}.lvl .prog{min-height:0}
+.lvl b{display:block;font-size:22px;line-height:1.2;letter-spacing:-.01em}
+.lvl span{color:var(--ink2);display:block;margin-top:4px}
+.prog{height:6px;border-radius:3px;background:var(--fill);margin-top:14px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--ok);border-radius:3px}
+/* Aufgabe */
+.task{height:100%;display:flex;flex-direction:column}
+nav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding-top:calc(6px + env(safe-area-inset-top,0px));padding-bottom:6px;background:var(--bar);flex:none}
+nav button{min-height:44px;color:var(--blue);display:inline-flex;align-items:center;gap:4px;justify-self:start}
+nav .r{justify-self:end;display:flex;gap:18px}
+nav strong{font-weight:600}
+nav svg,.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.dots{display:flex;gap:6px;padding-top:4px;padding-bottom:12px;flex:none}
+.dots button{flex:1;height:28px;display:flex;align-items:center}
+.dots i{display:block;width:100%;height:5px;border-radius:3px;background:var(--fill)}
+.dots .d i{background:var(--ok)}.dots .c i{background:var(--blue)}
+.split{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(330px,1fr);gap:20px;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+.stage{background:var(--card);border-radius:26px;box-shadow:var(--sh);position:relative;overflow:hidden;min-height:0}
+.stage>svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;-webkit-user-select:none;user-select:none}
+.tip{position:absolute;left:18px;bottom:14px;color:var(--ink2);font-size:15px;pointer-events:none}
+.geo{position:absolute;right:14px;top:14px;min-height:44px;border-radius:22px;padding:0 16px;background:var(--fill);font-weight:500;font-size:16px}
+.geo[aria-pressed=true]{background:var(--blue);color:var(--on)}
+.panel{display:flex;flex-direction:column;gap:14px;min-height:0}
+.scroll{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:14px;-webkit-overflow-scrolling:touch}
+.panel h2{font-size:26px;line-height:1.15;font-weight:700;letter-spacing:-.015em;margin-bottom:6px}
+.list{background:var(--card);border-radius:18px;box-shadow:var(--sh);overflow:hidden;flex:none}
+.list button{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:10px 16px;text-align:left}
+.list button+button{border-top:1px solid var(--line)}
+.list button span{flex:1}
+.list .o{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center}
+.list .on .o{background:var(--blue);border-color:var(--blue);color:var(--on)}
+.o svg,.big svg{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}.list .o svg{width:15px;height:15px;stroke-width:3.4;opacity:0}.list .on .o svg{opacity:1}
+.seg{display:flex;background:var(--fill);border-radius:14px;padding:3px;flex:none}
+.seg button{flex:1;min-height:44px;border-radius:11px;font-weight:600}
+.seg .on{background:var(--sel,var(--card));box-shadow:0 1px 5px rgba(0,0,0,.16);color:var(--or)}
+.box{border-radius:18px;padding:14px 16px;flex:none}
+.box b{display:block}
+.good{background:var(--okT)}.good b{color:var(--ok)}
+.bad{background:var(--badT)}.bad b{color:var(--bad)}
+.hint{background:var(--orT)}.hint b{color:var(--or)}
+.go{min-height:52px;border-radius:26px;background:var(--blue);color:var(--on);font-weight:600;font-size:18px;flex:1;transition:transform .15s}
+.go:active{transform:scale(.97)}.go:disabled{background:var(--fill);color:var(--ink2);cursor:default}
+.go.next{background:var(--ok)}
+.sec{min-height:52px;border-radius:26px;padding:0 22px;background:var(--fill);color:var(--blue);font-weight:600}
+.sec:disabled{color:var(--ink2)}
+.row{display:flex;gap:10px;flex:none}
+.sl{background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:14px 18px 10px;flex:none}
+.sl div{display:flex;justify-content:space-between;color:var(--ink2);font-size:15px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:none;margin:0;display:block}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(var(--blue),var(--blue)) 0/var(--p,0%) 100% no-repeat,var(--fill)}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--fill)}
+input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:var(--blue)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-12px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3),0 4px 12px rgba(0,0,0,.16)}
+input[type=range]::-moz-range-thumb{width:30px;height:30px;border:0;border-radius:50%;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.35)}
+.satz{background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:18px;font-size:20px;line-height:2.25;flex:none}
+.gap{display:inline-block;min-width:104px;min-height:44px;line-height:1.3;padding:8px 14px;border-radius:12px;background:var(--fill);color:var(--ink2);font-weight:600;vertical-align:middle;text-align:center}
+.gap.f{background:var(--blueT);color:var(--blue)}.gap.x{background:var(--badT);color:var(--bad)}
+.chips{display:flex;flex-wrap:wrap;gap:10px;flex:none}
+.chips button{min-height:46px;padding:0 18px;border-radius:23px;background:var(--card);box-shadow:var(--sh);font-weight:600}
+.chips button:disabled{opacity:.35;box-shadow:none}
+.end{margin:auto;max-width:620px;text-align:center;padding:24px}
+.end .big{width:84px;height:84px;border-radius:50%;background:var(--ok);color:var(--on);display:grid;place-items:center;margin:0 auto 20px}
+.end .big svg{width:46px;height:46px;stroke-width:3}
+.end h1{font-size:34px;letter-spacing:-.02em;line-height:1.1}
+.end .satz{text-align:left;line-height:1.5;margin:24px 0;font-size:18px}
+.end ul{margin:10px 0 0;padding-left:20px}
+.dim{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;justify-content:center;z-index:9}
+.sheet{background:var(--bg);width:min(620px,100%);max-height:86%;overflow:auto;border-radius:26px 26px 0 0;padding:10px 22px calc(26px + env(safe-area-inset-bottom,0px));animation:up .32s cubic-bezier(.2,.9,.3,1)}
+.sheet .grab{width:38px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 6px}
+.sheet header{display:flex;justify-content:space-between;align-items:center;min-height:48px}
+.sheet header b{font-size:22px}.sheet header button{color:var(--blue);font-weight:600;min-height:44px;padding-left:20px}
+.sheet dl{margin:8px 0 0;background:var(--card);border-radius:18px;padding:4px 18px}
+.sheet dt{font-weight:600;padding-top:12px}.sheet dd{margin:0;padding-bottom:12px;color:var(--ink2)}.sheet dd+dt{border-top:1px solid var(--line)}
+@keyframes up{from{transform:translateY(100%)}}
+@media(max-width:900px){
+ .cards{grid-template-columns:1fr;max-height:none}.lvl{flex-direction:row;min-height:190px;align-items:center}.lvl svg{flex:0 0 42%;align-self:stretch;height:auto}.lvl div{flex:1;min-height:0}.lvl .prog{flex:none}
+ .split{grid-template-columns:1fr;grid-template-rows:minmax(0,1.12fr) minmax(0,1fr)}}
+@media(max-width:560px){body{font-size:16px}.pad{padding-left:16px;padding-right:16px}.home h1{font-size:32px}.lvl{min-height:140px}.lvl svg{min-height:140px;flex-basis:36%}.lvl b{font-size:19px}.task{height:auto;min-height:100%}.split{display:flex;flex-direction:column}.stage{height:44vh;flex:none}.scroll{overflow:visible}nav span.t{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* Zeichnung */
+svg text{font:600 19px -apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",sans-serif;fill:var(--ink);text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:var(--card);stroke-width:5px;stroke-linejoin:round}
+.lvl svg text{display:none}
+.bs{stroke:var(--blue);stroke-width:6;stroke-linecap:round}.ht{stroke:var(--or);stroke-width:5.5;stroke-linecap:round}
+.cd{stroke:var(--ink);stroke-width:4;stroke-linecap:round}
+.ed{stroke:var(--figL);stroke-width:2.6;stroke-linecap:round}.hid{stroke-dasharray:3 8;opacity:.65}
+.ra{fill:none;stroke:var(--or);stroke-width:2.6}
+.ext{stroke:var(--blue);stroke-width:2.6;stroke-dasharray:9 8}
+.hit{stroke:transparent;stroke-width:34;stroke-linecap:round;cursor:pointer}
+text.bl{fill:var(--blue)}text.or{fill:var(--or)}
+.old{stroke:var(--bad);stroke-width:7;stroke-dasharray:12 9}
+.kn{fill:var(--card);stroke:var(--or);stroke-width:4}
+/* Kern: Zusätze */
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.08;margin:0 .14em;font-size:.86em;font-weight:600}
+.fr i{font-style:normal;padding:1px .22em}.fr i:first-child{border-bottom:2px solid currentColor}
+.cards.n2{grid-template-columns:repeat(2,1fr)}.cards.n4{grid-template-columns:repeat(4,1fr)}
+.lvl:nth-child(4) svg{--fig0:var(--badT)}
+.q{font-weight:600}
+.board{position:absolute;inset:0;padding:18px;display:flex;flex-direction:column;gap:14px;touch-action:none}
+.zones{flex:1.7;min-height:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:12px}
+.zone{border-radius:18px;background:var(--bg);padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;border:2px solid transparent;overflow:hidden}
+.zone>b{font-size:16px;line-height:1.2;min-height:2.4em;display:grid;place-items:center}
+.zone.over,.board.sel .zone{border-color:var(--blue)}
+.in{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-content:flex-start;width:100%}
+.pile{flex:1;min-height:96px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-content:center;border-top:1px solid var(--line);padding-top:12px}
+.kc{background:var(--card);border-radius:14px;padding:8px 14px;min-height:54px;min-width:64px;font-size:18px;font-weight:600;line-height:1.25;box-shadow:0 0 0 1.5px var(--line),0 3px 10px rgba(20,20,50,.08);touch-action:none;display:inline-grid;place-items:center;max-width:100%}
+.kc .fr{font-size:1.12em}.kc small{font-weight:400;font-size:15px;color:var(--ink2);display:block}
+.kc.s{box-shadow:0 0 0 3px var(--blue)}.kc.w{background:var(--badT);box-shadow:0 0 0 2px var(--bad)}.kc.g{background:var(--okT);box-shadow:0 0 0 2px var(--ok)}
+.kc.mv{position:relative;z-index:5;pointer-events:none;box-shadow:0 12px 30px rgba(0,0,0,.25)}
+.wide .kc{width:100%;justify-items:start;text-align:left;font-size:16px;font-weight:500;padding:9px 12px;min-height:46px}
+.wide .in{flex-direction:column;flex-wrap:nowrap}.wide .pile{align-content:flex-start;overflow:auto}.wide .pile .kc{width:calc(50% - 6px)}.wide .zones{flex:1.5}
+.ord .zone{justify-content:center;padding:6px 4px}.ord .zones{flex:1;gap:8px;align-items:stretch}.ord .in{align-content:center;flex:1;align-items:center}.ord .zone>b{min-height:0;color:var(--ink2);font-size:14px;font-weight:500}
+.ord .kc{padding:8px 8px;min-width:56px}
+.num{background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:12px;flex:none}
+.num output{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;font-size:28px;font-weight:600;border-radius:12px;background:var(--bg);margin-bottom:10px}
+.num output i{font-style:normal;min-width:2.2em;text-align:center;color:var(--blue)}.num output i:empty::before{content:"?";color:var(--ink2)}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.keys button{min-height:46px;border-radius:12px;background:var(--fill);font-size:21px;font-weight:500}.keys button:active{background:var(--blueT)}
+.stp{background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:8px 12px 8px 18px;display:flex;align-items:center;gap:12px;flex:none}
+.stp span{flex:1}.stp b{min-width:2.4em;text-align:center;font-size:21px}
+.stp div{display:flex;background:var(--fill);border-radius:12px;overflow:hidden}.stp button{width:54px;min-height:46px;font-size:26px;line-height:1;font-weight:500}.stp button+button{border-left:1px solid var(--line)}.stp button:disabled{color:var(--ink2);opacity:.4}
+.sl p{display:flex;justify-content:space-between;font-weight:600}
+@media(max-width:900px){.cards.n2,.cards.n4{grid-template-columns:1fr}.cards.n4 .lvl{min-height:160px}.split.bd{grid-template-rows:minmax(0,1.75fr) minmax(0,1fr)}}
+@media(max-width:560px){.stage{height:56vh}.wide .pile .kc{width:100%}.kc{font-size:15px;padding:6px 9px;min-width:44px}}
+.nb{white-space:nowrap}.fin .pile,.leer .pile{flex:0 0 auto;min-height:0;border:0;padding:0}.kc>span{display:block}
+.bts{display:flex;gap:10px;flex-wrap:wrap}.bts button{flex:1;min-height:48px;padding:10px 14px;border-radius:14px;background:var(--blueT);color:var(--blue);font-weight:600;font-size:17px}.bts button:active{opacity:.6}
+/* Zeichnungen */
+.tl{fill:var(--card);stroke:var(--figL);stroke-width:2.4}.tf{fill:var(--blue);fill-opacity:.78;stroke:var(--figL);stroke-width:2.4}.tr{fill:var(--or);fill-opacity:.3;stroke:var(--figL);stroke-width:2.4}
+.ax{stroke:var(--ink);stroke-width:3;stroke-linecap:round}.gr{stroke:var(--line);stroke-width:1.5}
+text.sm{font-size:16px;font-weight:500}text.big{font-size:30px}text.mut{fill:var(--ink2)}text.gn{fill:var(--ok)}text.rd{fill:var(--bad)}text.l{text-anchor:start}text.r{text-anchor:end}text.nk{stroke:none}
+.urh{font-size:15px;line-height:1.35;color:var(--ink2);text-align:center;padding-top:26px}.home:has(.urh){padding-bottom:calc(26px + env(safe-area-inset-bottom,0px))}
+@media(min-width:901px){.cards.n2{grid-template-rows:minmax(420px,1fr);min-height:420px}.cards.n2 .lvl{min-height:0}.cards.n2 .lvl svg{flex:1 1 0;height:0;min-height:0}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="over"></div>
+<script>
+{
+'use strict';
+/* Zusätzliche Zeichenhilfen. Eine App bekommt sie, wenn in app.js die Zeile „// hilfen“ steht. */
+const gz=n=>String(n).replace('-','−').replace(/^(\D?)(\d{5,})$/,(m,a,b)=>a+b.replace(/\B(?=(\d{3})+(?!\d))/g,'\u00a0'));
+/* merkt sich in X.z, welche Werte schon eingestellt wurden */
+const seen=(k,...v)=>(X,j)=>{if(j===k&&(!v.length||v.includes(X[k])))X.z=[...new Set([...X.z,X[k]])]};
+/* Zahlenstrahl von a bis b, Strich alle st, beschriftet alle g Striche; f = Beschriftung */
+const strahl=(y,a,b,st,o={})=>{const X=v=>-225+(v-a)/(b-a)*450,n=Math.round((b-a)/st),f=o.f||(v=>de(v,4));return{X,s:ln(-242,y,242,y,'ax')+rng(n+1).map(i=>{const v=a+i*st,g=i%(o.g||1)===0;return ln(X(v),y-(g?13:7),X(v),y+(g?13:7),'','stroke="var(--ink)" stroke-width="'+(g?2.5:1.2)+'"')+(g?tx(X(v),y+32,f(Math.round(v*1e6)/1e6),o.c||'sm'):'')}).join('')}};
+/* Sprungbogen auf dem Zahlenstrahl */
+const bogen=(x1,x2,y,t,c='or',h=0)=>{const H=h||Math.min(70,22+Math.abs(x2-x1)*.35),m=(x1+x2)/2,s=Math.sign(x2-x1)||1,g=Math.sign(H);return`<path d="M${n1(x1)},${y}Q${n1(m)},${y-2*H} ${n1(x2)},${y}" fill="none" stroke="var(--${c==='bl'?'blue':c==='gn'?'ok':'or'})" stroke-width="4"/>`+pl([[x2-s*13,y-g*13],[x2,y],[x2+s*2,y-g*17]],'',`stroke="var(--${c==='bl'?'blue':c==='gn'?'ok':'or'})" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"`)+(t?tx(m,y-H-18,t,c):'')};
+const tab=(x,y,w,r1,r2,rows,o={})=>{const h=o.h||44,n=rows.length;let s=rc(x,y,w,h*(n+1),'tl','rx="10"')+ln(x,y+h,x+w,y+h,'ed')+ln(x+w/2,y,x+w/2,y+h*(n+1),'ed')+tx(x+w/4,y+h/2,r1,'sm nk')+tx(x+w*3/4,y+h/2,r2,'sm nk');rows.forEach((r,i)=>s+=tx(x+w/4,y+h*(i+1.5),r[0],(r[2]||'')+' nk')+tx(x+w*3/4,y+h*(i+1.5),r[1],(r[2]||'')+' nk'));return s};
+/* Stellentafel: K = Spaltennamen, zs = Zeilen aus Zeichenlisten; k = Komma nach Spalte k */
+const tafel=(K,zs,o={})=>{const n=K.length,w=o.w||Math.min(92,470/n),x=-n*w/2+(o.x||0),h=o.h||56,y=o.y??-h*(zs.length+1)/2;return rc(x,y,n*w,h*(zs.length+1),'tl','rx="12"')+K.map((k,i)=>tx(x+(i+.5)*w,y+h/2,k,'sm mut nk')+(i?ln(x+i*w,y,x+i*w,y+h*(zs.length+1),o.k===i?'ax':'ed'):'')).join('')+ln(x,y+h,x+n*w,y+h,'ed')+zs.map((z,j)=>[...z].map((c,i)=>tx(x+(i+.5)*w,y+h*(j+1.5),c,'big nk '+(o.c?.[j]||''))).join('')).join('')};
+/* Einsetzprobe: oben der Term, darunter Vorschläge mit ihrem Wert */
+const probe=(X,D,x,t,cs,o={})=>{const v=t[1](x),z=D.ph!=='guess'||o.z,y0=-150,F=o.f||(w=>de(w)),R=(y,l,w,c)=>rc(-235,y,470,58,'',`rx="14" ${c}`)+tx(-215,y+30,l,'l nk')+(z?tx(150,y+30,F(w),'r nk'):'');return tx(0,-200,z?(o.t||`x = ${de(x)} einsetzen`):'','bl')+R(y0,t[0],v,'fill="var(--blue)" fill-opacity=".28"')+cs.map((c,i)=>{const w=c[1](x),g=Math.abs(w-v)<1e-9;return R(y0+92+i*72,c[0],w,`fill="transparent" stroke="var(--${z?g?'ok':'bad':'line'})" stroke-width="${z?3:1.5}"`)+(z?tx(222,y0+122+i*72,g?'gleich':'anders','sm r '+(g?'gn':'rd')):'')}).join('')};
+/* Koordinatensystem mit negativen Werten: a..b waagerecht, c..d senkrecht */
+const ks=(a,b,c,d,o={})=>{const W=o.w||440,H=o.h||390,ox=o.x??-W/2,oy=o.y??H/2-5,sx=o.sx||1,sy=o.sy||1,X=v=>ox+(v-a)/(b-a)*W,Y=v=>oy-(v-c)/(d-c)*H;let s='';for(let v=Math.ceil(a/sx)*sx;v<=b+1e-9;v+=sx)s+=ln(X(v),Y(c),X(v),Y(d),'gr')+(Math.abs(v)>1e-9&&!o.nl?tx(X(v),Y(clamp(0,c,d))+17,de(v),'sm mut'):'');for(let v=Math.ceil(c/sy)*sy;v<=d+1e-9;v+=sy)s+=ln(X(a),Y(v),X(b),Y(v),'gr')+(Math.abs(v)>1e-9&&!o.nl?tx(X(clamp(0,a,b))-9,Y(v),de(v),'sm mut r'):'');const Z=clamp(0,a,b),U=clamp(0,c,d);s+=ln(X(a),Y(U),X(b),Y(U),U?'ed':'ax')+ln(X(Z),Y(c),X(Z),Y(d),Z?'ed':'ax')+(o.xl?tx(X(b),Y(U)-16,o.xl,'sm r'):'')+(o.yl?tx(X(Z)+10,Y(d)+4,o.yl,'sm l'):'');
+  return{s,X,Y,f:(g,k='bs',x='',p=a,q=b)=>{const T=[[]];rng(161).forEach(i=>{const u=p+(q-p)*i/160,v=g(u);if(v>=c-.02*(d-c)&&v<=d+.02*(d-c))T[T.length-1].push([X(u),Y(v)]);else if(T[T.length-1].length)T.push([])});return T.filter(t=>t.length>1).map(t=>pl(t,k,x)).join('')},p:(u,v,k='kn',r=8)=>ci(X(u),Y(v),r,k)}};
+/* Auswahlkarten im Bild: ks = Liste [x,y,w,h,Inhalt] */
+const wahl=(D,L)=>L.map(([x,y,w,h,s,bx,by],i)=>`<g data-pick="${i}" style="cursor:pointer">${rc(x,y,w,h,'',`rx="16" fill="transparent" stroke="var(--${D.sel===i?'or':'line'})" stroke-width="${D.sel===i?4:1.5}"`)}${s}</g>`+bdg(bx??x+22,by??y+22,i+1,D.sel===i,i)).join('');
+const wuerfel=(x,y,a,b,c,s,o={})=>{/* a breit, b hoch, c tief */const t=s*.42;let q='';const f=(p,k,z='')=>`<polygon points="${p.map(p=>n1(p[0])+','+n1(p[1])).join(' ')}" fill="${z||`hsl(var(--h) var(--s) calc(var(--l0) + ${k}*var(--l1)))`}" stroke="var(--figL)" stroke-width="${o.sw||1.8}"/>`,F=(i,j,k)=>o.f?o.f(i,j,k):'';for(let i=0;i<a;i++)for(let j=0;j<b;j++){const u=x+i*s,v=y-j*s;q+=f([[u,v],[u+s,v],[u+s,v-s],[u,v-s]],.75,F(i,j,0))}for(let i=0;i<a;i++)for(let k=0;k<c;k++){const u=x+i*s+k*t,v=y-b*s-k*t;q+=f([[u,v],[u+s,v],[u+s+t,v-t],[u+t,v-t]],1,F(i,b-1,k))}for(let j=0;j<b;j++)for(let k=0;k<c;k++){const u=x+a*s+k*t,v=y-j*s-k*t;q+=f([[u,v],[u+t,v-t],[u+t,v-t-s],[u,v-s]],.35,F(a-1,j,k))}return q};
+const kach=(x,y,n,t,c,w=46)=>rng(n).map(i=>rc(x+i*(w+6),y,w,w,c,'rx="10"')+tx(x+i*(w+6)+w/2,y+w/2+1,t,'nk')).join('');
+const punkte=(x,y,r,n,c,s=30)=>rng(r).map(j=>rng(n).map(i=>ci(x+i*s,y+j*s,s*.36,'',`fill="var(--${typeof c==='function'?c(i,j):c})"`)).join('')).join('');
+const gleis=(L,y,h=52)=>L.map((t,i)=>tx(0,y+i*h,t[0],'big '+(t[1]||''))).join('');
+/* Streifen mit n Teilen, k davon gefärbt */
+const streif=(x,y,w,h,n,k,c='tf')=>rc(x,y,w,h,'tl')+rng(k).map(i=>rc(x+i*w/n,y,w/n,h,c)).join('')+rng(n-1).map(i=>ln(x+(i+1)*w/n,y,x+(i+1)*w/n,y+h,'ed')).join('')+rc(x,y,w,h,'','fill="none" stroke="var(--figL)" stroke-width="2.4"');
+/* antippbare Zeilen, L = Texte oder SVG-Funktionen (y) */
+const zeilen=(L,D,o={})=>{const h=o.h||62,y0=o.y??-150;return L.map((t,i)=>`<g data-pick="${i}" style="cursor:pointer">${rc(-215,y0+i*(h+16),430,h,'',`rx="16" fill="transparent" stroke="var(--${D.sel===i?'or':'line'})" stroke-width="${D.sel===i?4:1.5}"`)}${typeof t==='function'?t(y0+i*(h+16)+h/2):tx(0,y0+i*(h+16)+h/2,t,'big nk')}</g>`).join('')};
+/* Plus- und Minusplättchen */
+const chip=(x,y,s,o='')=>`<g ${o}>${ci(x,y,20,'',`fill="var(--${s>0?'blue':'or'})"`)}${ln(x-9,y,x+9,y,'','stroke="var(--on)" stroke-width="4" stroke-linecap="round"')}${s>0?ln(x,y-9,x,y+9,'','stroke="var(--on)" stroke-width="4" stroke-linecap="round"'):''}</g>`;
+/* kleines Bild für Sortierkarten; f liefert SVG-Inhalt im Feld -60..60 mal -46..46 */
+const bild=(f,t,w=104,h=80)=>({h:()=>`<svg viewBox="-60 -46 120 92" width="${w}" height="${h}" role="img" aria-label="${t}">${typeof f==='function'?f():f}</svg>`,t});
+/* Punkte drehen um (cx,cy), Winkel in Grad gegen den Uhrzeiger */
+const dreh=(P,w,cx=0,cy=0)=>{const a=-w*Math.PI/180;return P.map(([x,y])=>[cx+(x-cx)*Math.cos(a)-(y-cy)*Math.sin(a),cy+(x-cx)*Math.sin(a)+(y-cy)*Math.cos(a)])};
+const pol=(r,w,cx=0,cy=0)=>[cx+r*Math.cos(w*Math.PI/180),cy-r*Math.sin(w*Math.PI/180)];
+/* Winkelfeld: Scheitel, Anfangswinkel a, Weite w, Radius r */
+const sek=(x,y,a,w,r,c='blue',o=.3)=>{const p=pol(r,a,x,y),q=pol(r,a+w,x,y);return`<path d="M${n1(x)},${n1(y)}L${n1(p[0])},${n1(p[1])}A${r},${r} 0 ${w>180?1:0} 0 ${n1(q[0])},${n1(q[1])}Z" fill="var(--${c})" fill-opacity="${o}"/>`};
+const winkel=(x,y,a,w,l1,l2=l1,o={})=>sek(x,y,a,w,o.r||Math.min(l1,l2)*.45,o.c)+ln(x,y,...pol(l1,a,x,y),'','stroke="var(--figL)" stroke-width="4" stroke-linecap="round"')+ln(x,y,...pol(l2,a+w,x,y),'','stroke="var(--figL)" stroke-width="4" stroke-linecap="round"')+ci(x,y,5,'','fill="var(--figL)"');
+/* Zeichen für den rechten Winkel im Punkt b zwischen a und c */
+const rwz=(a,b,c,s=18)=>{const u=(p)=>{const l=Math.hypot(p[0]-b[0],p[1]-b[1]);return[(p[0]-b[0])/l*s,(p[1]-b[1])/l*s]},p=u(a),q=u(c);return pl([[b[0]+p[0],b[1]+p[1]],[b[0]+p[0]+q[0],b[1]+p[1]+q[1]],[b[0]+q[0],b[1]+q[1]]],'ht','style="stroke-width:3"')};
+const abst=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
+// titel: Körper bauen und füllen
+// suche: Lern-App für das iPad im Mathematikunterricht, Klasse 6 und 8 bis 10. Lernende zählen Würfel schichtweise, vergleichen Volumen und Oberfläche und füllen Zylinder mit Kegeln. Aussehen wie eine iOS-App, mit drei Stufen.
+// hilfen
+/* Würfelbau: H[tief][breit] = Höhe, vorne ist der letzte Eintrag; m = nur so viele Schichten */
+const bau=(x,y,H,s,m=99)=>{const t=s*.42,K=H.length;let q='';const F=(p,k)=>`<polygon points="${p.map(p=>n1(p[0])+','+n1(p[1])).join(' ')}" fill="hsl(var(--h) var(--s) calc(var(--l0) + ${k}*var(--l1)))" stroke="var(--figL)" stroke-width="1.8" stroke-linejoin="round"/>`;H.forEach((R,r)=>{const k=K-1-r;for(let j=0;j<m;j++)R.forEach((h,i)=>{if(h>j){const u=x+i*s+k*t,v=y-j*s-k*t;q+=F([[u,v],[u+s,v],[u+s,v-s],[u,v-s]],.75)+F([[u,v-s],[u+s,v-s],[u+s+t,v-s-t],[u+t,v-s-t]],1)+F([[u+s,v],[u+s+t,v-t],[u+s+t,v-s-t],[u+s,v-s]],.35)}})});return q};
+/* Zylinder oder Kegel: Mitte unten (x,y), Radius r, Höhe h, Füllung f 0..1 */
+const zyl=(x,y,r,h,f=0,c='blue',o={})=>{const e=r*.26,E=(Y,z)=>`<ellipse cx="${x}" cy="${n1(Y)}" rx="${n1(r)}" ry="${n1(e)}" ${z}/>`;return(f>0?`<path d="M${x-r},${y}L${x-r},${n1(y-h*f)}L${x+r},${n1(y-h*f)}L${x+r},${y}A${r},${e} 0 0 1 ${x-r},${y}Z" fill="var(--${c})" fill-opacity=".5"/>`+E(y-h*f,`fill="var(--${c})" fill-opacity=".75"`):'')+`<path d="M${x-r},${y}A${r},${e} 0 0 0 ${x+r},${y}" fill="none" stroke="var(--figL)" stroke-width="3"/>`+ln(x-r,y,x-r,y-h,'','stroke="var(--figL)" stroke-width="3"')+ln(x+r,y,x+r,y-h,'','stroke="var(--figL)" stroke-width="3"')+E(y-h,'fill="none" stroke="var(--figL)" stroke-width="3"')};
+const kegel=(x,y,r,h,f,c='or')=>{/* Spitze unten */const e=r*.26,q=Math.cbrt(f);return(f>0?`<path d="M${x},${y}L${n1(x-r*q)},${n1(y-h*q)}A${n1(r*q)},${n1(e*q)} 0 0 0 ${n1(x+r*q)},${n1(y-h*q)}Z" fill="var(--${c})" fill-opacity=".55"/>`:'')+`<path d="M${x-r},${y-h}L${x},${y}L${x+r},${y-h}" fill="none" stroke="var(--figL)" stroke-width="3" stroke-linejoin="round"/><ellipse cx="${x}" cy="${y-h}" rx="${r}" ry="${n1(e)}" fill="none" stroke="var(--figL)" stroke-width="3"/>`};
+const T3=[[3,2,1],[2,1,1],[1,1,1]],netz=(L,x,y,s)=>L.map(([a,b])=>rc(x+a*s,y+b*s,s,s,'tf')).join('');
+const FO=[[12,1,1],[6,2,1],[4,3,1],[3,2,2]],ob=([a,b,c])=>2*(a*b+a*c+b*c);
+
+const APP={key:'24-koerper',title:'Körper bauen und füllen',sub:'Wie viel passt hinein, und wie viel Fläche ist außen?',stages:[
+{t:'Schicht für Schicht',s:'Klasse 6',d:'Zähle auch die Würfel, die du nicht siehst.',
+ thumb:()=>bau(-105,75,T3,58),
+ w:[['Schicht','Eine Lage Würfel auf derselben Höhe.'],['verdeckt','Du siehst es nicht, aber es ist da.'],['Volumen','So viel Raum nimmt ein Körper ein. Du kannst es mit Würfeln messen.'],['Grundfläche','Die Fläche, auf der der Körper steht.']],
+ e:['Verdeckt sind …, denn …','In jeder Schicht liegen …','Das breite Glas fasst mehr, weil …'],
+ a:[
+ {t:'Die Würfeltreppe',x:'Der Bau steht in einer Ecke. Unter jedem Würfel liegt wieder ein Würfel.',X:{n:3},guess:1,q:'Aus wie vielen Würfeln besteht er?',o:[['9','Das sind nur die Würfel, die du siehst. Nimm die Schichten ab und schaue darunter.'],['13'],['27','27 wären es, wenn der Bau überall drei Würfel hoch wäre.']],r:1,sl:[{k:'n',min:1,max:3,n:'Schichten zeigen',f:n=>n===1?'nur die unterste':n===3?'alle':'2',l:'1',r:'3'}],goal:X=>X.n===1?1:X.n===2?.5:0,tip:'Nimm die Schichten von oben ab',
+  pic:(X,D)=>bau(-125,95,T3,68,D.ph==='guess'?3:X.n)+(D.ph==='guess'?'':tx(0,165,['9','9 + 3','9 + 3 + 1'][X.n-1]+(X.n===1?' in der untersten Schicht':X.n===3?' = 13':' in zwei Schichten'),'bl')),good:'9 unten, 3 in der Mitte, 1 oben: 13 Würfel. Vier davon sind verdeckt.',cmp:'verdeckt',h:['Wie viele Würfel liegen in der untersten Schicht?']},
+ {t:'Ein Quader',x:'Der Quader ist 4 Würfel lang, 2 Würfel tief und 3 Würfel hoch.',X:{},pic:(X,D)=>D.hint?bau(-150,60,[[1,1,1,1],[1,1,1,1]],64)+tx(0,120,'eine Schicht','bl'):wuerfel(-150,100,4,3,2,64),q:'Wie viele Würfel sind es?',num:{a:24,err:v=>v===9?'Du hast die Längen addiert.':v===26||v===20?'Du hast wohl sichtbare Quadrate gezählt. Zähle Schicht für Schicht.':v===8?'8 liegen in einer Schicht. Es sind drei Schichten.':v===12?'12 siehst du vorne. Dahinter liegen noch einmal 12.':'Wie viele Würfel liegen in einer Schicht?'},good:'Eine Schicht hat 4 · 2 = 8 Würfel. Drei Schichten: 24.',cmp:'drei Schichten',h:['Im Bild siehst du jetzt eine einzelne Schicht.']},
+ {t:'Zwei Gläser',x:'Glas A ist hoch und schmal, Glas B ist niedrig und breit.',X:{f:0},guess:1,q:'In welches Glas passt mehr?',o:[['A, denn es ist höher','Gieße um. Das volle Glas A füllt B nicht einmal ganz.'],['B'],['in beide gleich viel','Gieße um und schaue, wo noch Platz ist.']],r:1,sl:[{k:'f',min:0,max:100,step:5,n:'von A nach B gießen',f:f=>f+' %',l:'A voll',r:'A leer'}],goal:X=>X.f/100,tip:'Gieße alles von A nach B',
+  pic:(X,D)=>{const f=D.ph==='guess'?0:X.f/100;return zyl(-130,130,45,250,1-f)+zyl(110,130,95,125,.449*f,'blue')+tx(-130,175,'A')+tx(110,175,'B')},good:'Der Inhalt von A füllt B nicht einmal zur Hälfte. Die Höhe allein sagt nichts, die Grundfläche zählt genauso.',cmp:'Grundfläche',h:['Vergleiche nicht nur die Höhe, sondern auch die Breite.']},
+ {t:'Baue mit 24 Würfeln',x:'Stelle Länge, Breite und Höhe so ein, dass der Quader aus genau 24 Würfeln besteht.',X:{a:2,b:2,c:2},st:[{k:'a',min:1,max:6,n:'Länge'},{k:'b',min:1,max:4,n:'Breite'},{k:'c',min:1,max:6,n:'Höhe'}],pic:(X,D)=>{const s=Math.min(64,340/(X.a+.42*X.b),280/(X.c+.42*X.b));return wuerfel(-(X.a+.42*X.b)*s/2,120,X.a,X.c,X.b,s)+tx(0,178,`${X.a} · ${X.b} · ${X.c} = ${X.a*X.b*X.c}`,'big')},check:X=>{const v=X.a*X.b*X.c;return v===24?true:v>24?`Es sind ${v}, also zu viele.`:`Es sind erst ${v}.`},good:X=>`${X.a} · ${X.b} · ${X.c} = 24. Es gibt noch andere Quader mit 24 Würfeln. Sie sehen verschieden aus und haben dasselbe Volumen.`,cmp:'dasselbe Volumen',h:['Welche drei Zahlen ergeben multipliziert 24?']},
+ {t:'Halte die Regel fest',x:'Tippe die passenden Wörter an. Zwei Wörter bleiben übrig.',X:{},pic:()=>wuerfel(-150,100,4,3,2,64),gap:{s:['Ich zähle zuerst die Würfel in einer ','. Dann multipliziere ich mit der Zahl der ','. Würfel, die ich nicht sehe, zähle ich ','.'],a:['Schicht','Schichten','mit'],c:['Schichten','Schicht','nie','mit','Seiten']},good:'Darum gilt für den Quader: Volumen = Länge · Breite · Höhe.',h:['Wie viele Würfel liegen im Bild in der untersten Schicht?']}]},
+{t:'Innen und außen',s:'Klasse 6 und 8',d:'Gleiches Volumen, andere Oberfläche. Wie geht das?',
+ thumb:()=>wuerfel(-200,60,4,1,2,42)+wuerfel(40,75,2,2,2,48),
+ w:[['Oberfläche','Alle Außenflächen zusammen. So viel Papier brauchst du zum Bekleben.'],['Volumen','So viel passt hinein.'],['Netz','Ein aufgeklappter Körper.'],['Prisma','Ein Körper mit zwei gleichen, parallelen Grundflächen.']],
+ e:['Das Volumen bleibt gleich, aber …','Dieses Netz passt nicht, weil … überlappt','Die Grundfläche des Prismas ist …, weil …'],
+ a:[
+ {t:'12 Würfel umbauen',x:'Aus 12 Würfeln lassen sich verschiedene Quader bauen.',X:{n:0,z:[0]},guess:1,q:'Haben alle diese Quader dieselbe Oberfläche?',o:[['Ja, es sind immer 12 Würfel','12 Würfel sind das Volumen. Baue um und vergleiche die Oberfläche.'],['Nein, die Oberfläche ist verschieden'],['Nein, auch das Volumen ist verschieden','Es bleiben immer 12 Würfel.']],r:1,sl:[{k:'n',min:0,max:3,n:'Quader',f:n=>FO[n].join(' × '),l:'lang',r:'kompakt'}],on:X=>{X.z=[...new Set([...X.z,X.n])]},demo:X=>{X.z=[0,1,3];X.n=3},goal:X=>X.z.length/3,tip:'Baue mindestens drei verschiedene Quader',
+  pic:(X,D)=>{const q=FO[D.ph==='guess'?0:X.n],[a,b,c]=q,s=Math.min(80,410/(a+.42*b));return wuerfel(-(a+.42*b)*s/2,60,a,c,b,s)+(D.ph==='guess'?'':tx(-120,135,'Volumen','sm mut')+tx(-120,168,'12 Würfel','bl')+tx(120,135,'Oberfläche','sm mut')+tx(120,168,ob(q)+' Quadrate','or'))},good:'Das Volumen ist immer 12. Die Oberfläche geht von 50 Quadraten (lang) bis 32 (kompakt). Berühren sich mehr Flächen, ist außen weniger.',cmp:'berühren sich',h:['Welche Flächen verschwinden, wenn sich Würfel berühren?']},
+ {t:'Welches Netz passt?',x:'Nur aus einem dieser Netze kannst du einen Würfel falten.',X:{},tip:'Netz antippen',seg:[{n:'A',m:'Hier fehlt eine Fläche. Ein Würfel hat sechs.'},{n:'B',m:'Beim Falten liegen zwei Quadrate übereinander und eine Seite bleibt offen.'},{n:'C',ok:1},{n:'D',m:'Sechs Quadrate in dieser Form schließen sich nicht. Zwei liegen übereinander.'}],pic:(X,D)=>[[[1,0],[0,1],[1,1],[2,1],[1,2]],[[0,0],[1,0],[2,0],[3,0],[0,1],[1,1]],[[0,1],[1,1],[2,1],[3,1],[1,0],[2,2]],[[0,0],[1,0],[2,0],[0,1],[1,1],[2,1]]].map((L,i)=>{const x=i%2?8:-238,y=i<2?-222:4,s=46,w=Math.max(...L.map(p=>p[0]))+1,h=Math.max(...L.map(p=>p[1]))+1;return`<g data-pick="${i}" style="cursor:pointer">${rc(x,y,230,214,'',`rx="18" fill="transparent" stroke="var(--${D.sel===i?'or':'line'})" stroke-width="${D.sel===i?4:1.5}"`)}${netz(L,x+115-w*s/2,y+112-h*s/2,s)}</g>`+bdg(x+24,y+24,'ABCD'[i],D.sel===i,i)}).join(''),good:'Die Viererreihe wird zum Ring. Je ein Quadrat oben und unten schließt den Würfel.',cmp:'der Ring',h:['Suche eine Reihe aus vier Quadraten. Was fehlt dann noch?']},
+ {t:'Die Schachtel bekleben',x:'Eine Schachtel ist 5 cm lang, 4 cm breit und 2 cm hoch.',X:{},pic:(X,D)=>{const s=26;return D.hint||D.solved?rc(-150,-60,5*s,4*s,'tf')+rc(-150+7*s,-60,5*s,4*s,'tf')+rc(-150+5*s,-60,2*s,4*s,'tr')+rc(-150-2*s,-60,2*s,4*s,'tr')+rc(-150,-60-2*s,5*s,2*s,'tl')+rc(-150,-60+4*s,5*s,2*s,'tl')+tx(-85,-8,'20','nk')+tx(-150+9.5*s,-8,'20','nk')+tx(-150+6*s,-8,'8','nk')+tx(-150-s,-8,'8','nk')+tx(-85,-86,'10','nk')+tx(-85,70,'10','nk'):wuerfel(-170,70,5,2,4,48)+tx(-50,102,'5 cm')+tx(-186,22,'2 cm','r')+tx(125,50,'4 cm','l')},q:'Wie groß ist die Oberfläche?',num:{a:76,unit:'cm²',err:v=>v===38?'Du hast jede Fläche nur einmal gezählt. Jede kommt zweimal vor.':v===40?'40 cm³ ist das Volumen. Gesucht sind die Außenflächen.':v===11||v===44?'Du hast Längen addiert. Berechne sechs Flächen.':'Berechne oben, vorne und seitlich. Jede Fläche gibt es zweimal.'},good:'2 · 20 + 2 · 10 + 2 · 8 = 76 cm².',cmp:'jede zweimal',h:['Im Netz siehst du alle sechs Flächen.']},
+ {t:'Volumen oder Oberfläche?',x:'Was brauchst du, um die Frage zu beantworten?',wide:1,zones:['Volumen','Oberfläche'],cards:[{t:'Wie viel Farbe braucht man für die Kiste?',c:1,m:'Farbe kommt außen auf die Flächen.'},{t:'Wie viel Saft passt in die Packung?',c:0,m:'Gefragt ist, was hineinpasst.'},{t:'Wie viel Geschenkpapier braucht man?',c:1,m:'Papier liegt außen.'},{t:'Wie viel Sand passt in den Sandkasten?',c:0,m:'Gefragt ist, was hineinpasst.'},{t:'Wie viel Blech braucht man für die Dose?',c:1,m:'Das Blech ist die Außenhaut.'},{t:'Wie viel Luft ist im Klassenzimmer?',c:0,m:'Luft füllt den Raum.'}],good:'Füllen: Volumen. Einpacken, anmalen: Oberfläche.',cmp:'einpacken',h:['Geht es um innen oder um außen?']},
+ {t:'Das liegende Prisma',x:'Ein Prisma liegt auf einer rechteckigen Seite.',X:{},pic:(X,D)=>{const a=[[-170,90],[-30,90],[-100,-30]],d=[190,-80],b=a.map(p=>[p[0]+d[0],p[1]+d[1]]);return pg([a[1],b[1],b[2],a[2]],'tl')+pg(a,D.hint||D.solved?'tr':'tl')+pl([a[0],b[0],b[1]],'ed','stroke-dasharray="6 6"')+pl([b[0],b[2]],'ed','stroke-dasharray="6 6"')+(D.hint||D.solved?tx(-100,48,'G','nk'):'')},q:'Welche Fläche ist seine Grundfläche?',o:[['das Rechteck unten','Die Grundfläche muss nicht unten liegen. Sie ist die Fläche, die es zweimal parallel gibt.'],['das Dreieck vorne'],['alle Rechtecke zusammen','Die Rechtecke bilden den Mantel.']],r:1,good:'Das Dreieck gibt es vorne und hinten, gleich groß und parallel. Darum ist es die Grundfläche, auch wenn das Prisma liegt.',cmp:'vorne und hinten',h:['Welche Fläche gibt es genau zweimal, gleich und parallel?']},
+ {t:'Halte die Regel fest',x:'Tippe die passenden Wörter an. Zwei Wörter bleiben übrig.',X:{},pic:()=>wuerfel(-215,60,6,1,1,34)+wuerfel(60,70,3,2,1,40),gap:{s:['Das ',' sagt, wie viel hineinpasst. Die ',' sagt, wie viel Fläche außen ist. Zwei Körper mit gleichem Volumen können ',' Oberflächen haben.'],a:['Volumen','Oberfläche','verschiedene'],c:['Oberfläche','keine','verschiedene','Volumen','Höhe']},good:'Beide Körper im Bild bestehen aus 6 Würfeln.',h:['Zähle die Würfel in beiden Körpern.']}]},
+{t:'Zylinder und Kegel',s:'Klasse 9 und 10',d:'Rolle Papier, fülle um und finde den Faktor ⅓.',
+ thumb:()=>zyl(-95,80,55,150,.6)+kegel(95,85,55,150,1),
+ w:[['Radius','Vom Mittelpunkt bis zum Rand, die Hälfte des Durchmessers.'],['Mantel','Die Fläche rundherum, ohne Boden und Deckel.'],['Körperhöhe','Der senkrechte Abstand von der Spitze zur Grundfläche.'],['Mantellinie s','Die schräge Strecke von der Spitze zum Rand.']],
+ e:['Der breite Zylinder fasst mehr, weil der Radius …','In den Zylinder passen genau …','Für das Volumen brauche ich h und nicht s, weil …'],
+ a:[
+ {t:'Ein Blatt, zwei Zylinder',x:'Ein Blatt ist 30 cm lang und 20 cm breit. Du rollst es einmal längs und einmal quer.',X:{n:0,z:[0]},guess:1,q:'Welcher Zylinder hat das größere Volumen?',o:[['beide gleich, es ist dasselbe Blatt','Gleich ist nur die Mantelfläche. Rolle um und vergleiche das Volumen.'],['der hohe, schmale','Er ist höher, aber sein Radius ist kleiner. Der Radius zählt im Quadrat.'],['der niedrige, breite']],r:2,sl:[{k:'n',min:0,max:1,n:'rollen',f:n=>n?'niedrig und breit':'hoch und schmal',l:'hoch',r:'breit'}],on:X=>{X.z=[...new Set([...X.z,X.n])]},demo:X=>{X.z=[0,1];X.n=1},goal:X=>X.z.length/2,tip:'Rolle das Blatt in die andere Richtung',
+  pic:(X,D)=>{const u=7,n=D.ph==='guess'?0:X.n;return rc(D.ph==='guess'?-70:-225,-105+(n?35:0),(n?30:20)*u,(n?20:30)*u,'tr')+(D.ph==='guess'?'':zyl(120,105,(n?4.775:3.183)*u*2,(n?20:30)*u,1)+tx(-10,165,n?'r ≈ 4,8 cm, h = 20 cm':'r ≈ 3,2 cm, h = 30 cm')+tx(-10,200,n?'V ≈ 1432 cm³':'V ≈ 955 cm³','bl'))},good:'V = π · r² · h. Der Radius wird quadriert, darum bringt mehr Breite mehr als mehr Höhe.',cmp:'wird quadriert',h:['Welche Größe kommt in der Formel zweimal als Faktor vor?']},
+ {t:'Umfüllen',x:'Kegel und Zylinder haben denselben Radius und dieselbe Höhe. Du füllst den Zylinder mit dem Kegel.',X:{n:0},guess:1,q:'Wie viele Kegel passen in den Zylinder?',o:[['2, denn der Kegel sieht halb so groß aus','Im Querschnitt sieht er halb so groß aus. Fülle um und zähle.'],['3'],['4','Fülle um und zähle.']],r:1,sl:[{k:'n',min:0,max:3,n:'umgefüllte Kegel',f:n=>n,l:'0',r:'3'}],goal:X=>X.n/3,tip:'Fülle um, bis der Zylinder voll ist',
+  pic:(X,D)=>{const n=D.ph==='guess'?0:X.n;return zyl(-115,120,85,210,n/3,'or')+kegel(125,120,85,210,n===3?0:1)+tx(0,185,n?`${n} von 3`:'','or')},good:'Genau drei Kegel füllen den Zylinder. Der Kegel hat ein Drittel des Volumens.',cmp:'ein Drittel',h:['Wie voll ist der Zylinder nach einem Kegel?']},
+ {t:'Mal 3 oder durch 3?',x:'Ein Zylinder hat ein Volumen von 90 cm³. Ein Kegel hat dieselbe Grundfläche und Höhe.',X:{},pic:(X,D)=>zyl(-115,110,80,190,1)+kegel(125,110,80,190,D.hint||D.solved?1:0)+tx(-115,165,'90 cm³','bl')+tx(125,165,D.solved?'30 cm³':'?','or'),q:'Wie groß ist das Volumen des Kegels?',num:{a:30,unit:'cm³',err:v=>v===270?'Der Kegel ist kleiner als der Zylinder. Teile durch 3.':v===45?'Es ist ein Drittel, nicht die Hälfte.':v===87?'Das Volumen ist ein Drittel davon, nicht 3 weniger.':'Drei Kegel füllen den Zylinder.'},good:'90 : 3 = 30 cm³. Kontrolle: Der Kegel muss kleiner sein als der Zylinder.',cmp:'kleiner',h:['Drei solche Kegel füllen den Zylinder.']},
+ {t:'Doppelter Radius',x:'Bei einem Zylinder wird der Radius verdoppelt. Die Höhe bleibt gleich.',X:{},pic:(X,D)=>zyl(-150,90,45,120,1)+zyl(80,90,90,120,D.hint||D.solved?1:.25)+tx(-150,145,'r')+tx(80,145,'2r')+(D.hint?tx(0,190,'Grundfläche: π · (2r)²','mut'):''),q:'Was passiert mit dem Volumen?',o:[['Es verdoppelt sich','Der Boden wird in beide Richtungen doppelt so groß.'],['Es wird 4-mal so groß'],['Es wird 8-mal so groß','Dafür müsste auch die Höhe verdoppelt werden.']],r:1,good:'(2r)² = 4r². Die Grundfläche und damit das Volumen werden 4-mal so groß.',cmp:'4r²',h:['Setze 2r für r ein und quadriere.']},
+ {t:'Radius oder Durchmesser?',x:'Eine Dose hat einen Durchmesser von 6 cm und ist 10 cm hoch. Rechne mit π ≈ 3,14.',X:{},pic:(X,D)=>zyl(0,100,85,220,1)+ln(-85,-120,85,-120,'ht')+tx(0,-160,'6 cm','or')+tx(110,-10,'10 cm','l')+(D.hint?tx(0,165,'r = 3 cm','bl'):''),q:'Wie groß ist das Volumen ungefähr?',num:{a:282.6,tol:.7,unit:'cm³',err:v=>Math.abs(v-1130.4)<4?'Du hast den Durchmesser quadriert. In der Formel steht der Radius.':Math.abs(v-188.4)<2?'Das ist die Mantelfläche. Für das Volumen brauchst du die Grundfläche mal Höhe.':Math.abs(v-94.2)<1?'Du hast den Radius nicht quadriert.':'Rechne zuerst die Grundfläche aus: 3,14 · 3².'},good:'3,14 · 3² · 10 = 282,6 cm³.',cmp:'die Hälfte des Durchmessers',h:['Wie groß ist der Radius?']},
+ {t:'Welche Höhe?',x:'Ein Kegel hat den Radius 3 cm und die Mantellinie s = 5 cm.',X:{},pic:(X,D)=>{const u=42;return`<path d="M${-3*u},100L0,${100-4*u}L${3*u},100" fill="var(--blue)" fill-opacity=".25" stroke="var(--figL)" stroke-width="3" stroke-linejoin="round"/><ellipse cx="0" cy="100" rx="${3*u}" ry="30" fill="var(--blue)" fill-opacity=".25" stroke="var(--figL)" stroke-width="3"/>`+ln(0,100,3*u,100,'cd')+tx(64,152,'3 cm','sm')+tx(94,10,'s = 5 cm','l or')+(D.hint||D.solved?ln(0,100,0,100-4*u,'ht')+rwz([3*u,100],[0,100],[0,0],18)+tx(-18,30,'h','or'):'')},q:'Mit welcher Höhe berechnest du das Volumen?',o:[['h = 5 cm','5 cm ist die schräge Mantellinie. Die Höhe steht senkrecht auf der Grundfläche.'],['h = 4 cm'],['h = 2 cm','Seiten im rechtwinkligen Dreieck subtrahierst du nicht einfach.']],r:1,good:'Radius, Höhe und Mantellinie bilden ein rechtwinkliges Dreieck: h² = 5² − 3² = 16, also h = 4 cm.',cmp:'senkrecht',h:['Zeichne die Höhe ein. Siehst du das rechtwinklige Dreieck?']},
+ {t:'Halte die Regel fest',x:'Tippe die passenden Wörter an. Zwei Wörter bleiben übrig.',X:{},pic:()=>zyl(-185,60,42,115,1,'or')+tx(-116,10,'=','big')+rng(3).map(i=>kegel(-46+i*96,60,42,115,1)).join(''),gap:{s:['Ein Kegel hat ein ',' des Volumens vom passenden Zylinder. In der Formel steht der ',' und nicht der Durchmesser. Die Höhe steht ',' auf der Grundfläche.'],a:['Drittel','Radius','senkrecht'],c:['schräg','Radius','Drittel','Mantel','senkrecht']},good:'Für Pyramide und Prisma gilt dasselbe Drittel.',h:['Wie viele Kegel füllen den Zylinder?']}]}
+]};
+
+/* Gemeinsamer Kern der Lern-Apps: Startseite, Aufgabenablauf, Rückmeldung, Finger.
+   Eine App liefert APP={key,title,sub,stages:[{t,s,d,thumb,w,e,a:[Aufgaben]}]}.
+   Ablauf einer Aufgabe: vermuten (guess) > ausprobieren (goal) > prüfen > mit dem ersten Versuch vergleichen. */
+const URHEBER='© 2026 Friedrich Horstmann · Erstellt mit KI-Unterstützung';
+const $=s=>document.querySelector(s), app=$('#app'), over=$('#over');
+const I={back:'<svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg>',ok:'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.6 4.6L19 7.5"/></svg>',
+ say:'<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4.200 4.200 0 010 6M18 6.500a8 8 0 010 11"/></svg>',
+ book:'<svg viewBox="0 0 24 24"><path d="M12 6.500C10 5 7 4.500 4 5v13c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500V5c-3-.5-6 0-8 1.500zM12 6.500v13"/></svg>'};
+/* Zeichenhilfen */
+const de=(x,n=2)=>String(+(+x).toFixed(n)).replace('.',',').replace('-','−');
+const fr=(a,b)=>`<span class="fr" role="img" aria-label="${a}/${b}"><i>${a}</i><i>${b}</i></span>`;
+const md=s=>String(s).replace(/(\d) (?=(%|€|°|[cdk]?m[²³]?|kg|t|h|min|Uhr)(?![\wäöüß]))/g,'$1\u00a0').replace(/ · /g,'\u00a0· ').replace(/\{([^{}\/]+)\/([^{}\/]+)\}/g,(_,a,b)=>fr(a,b));
+const plain=s=>String(s).replace(/<[^>]+>/g,' ').replace(/[{}]/g,'').replace(/\s+/g,' ');
+const n1=x=>(+x).toFixed(1);
+const ln=(x1,y1,x2,y2,c='ed',x='')=>`<line x1="${n1(x1)}" y1="${n1(y1)}" x2="${n1(x2)}" y2="${n1(y2)}" class="${c}" ${x}/>`;
+const rc=(x,y,w,h,c='tl',x2='')=>`<rect x="${n1(x)}" y="${n1(y)}" width="${n1(Math.max(0,w))}" height="${n1(Math.max(0,h))}" class="${c}" ${x2}/>`;
+const ci=(x,y,r,c='',x2='')=>`<circle cx="${n1(x)}" cy="${n1(y)}" r="${n1(r)}" class="${c}" ${x2}/>`;
+const tx=(x,y,t,c='',x2='')=>`<text x="${n1(x)}" y="${n1(y)}" class="${c}" ${x2}>${t}</text>`;
+const pg=(ps,c='',x='')=>`<polygon points="${ps.map(p=>n1(p[0])+','+n1(p[1])).join(' ')}" class="${c}" ${x}/>`;
+const pl=(ps,c='',x='')=>`<polyline points="${ps.map(p=>n1(p[0])+','+n1(p[1])).join(' ')}" fill="none" class="${c}" ${x}/>`;
+const frS=(x,y,a,b,c='',s=24)=>`<g>${tx(x,y-s*.62,a,c,`style="font-size:${s}px"`)}<line x1="${x-s*.32*String(b).length-3}" x2="${x+s*.32*String(b).length+3}" y1="${y}" y2="${y}" stroke="${c.includes('or')?'var(--or)':c.includes('bl')?'var(--blue)':'var(--ink)'}" stroke-width="2.500"/>${tx(x,y+s*.68,b,c,`style="font-size:${s}px"`)}</g>`;
+const bdg=(x,y,n,on,d)=>`<g data-pick="${d}" style="cursor:pointer">${ci(x,y,17,'',`fill="var(--${on?'or':'card'})" stroke="var(--${on?'or':'ink'})" stroke-width="2.500"`)}<text x="${n1(x)}" y="${n1(y)}" style="stroke:none;fill:var(--${on?'on':'ink'})">${n}</text></g>`;
+/* Koordinatensystem: G.s = Achsen, G.X/G.Y = Umrechnung, G.f = Funktionsgraph */
+const gr=o=>{const X=v=>o.x+v/o.xm*o.w,Y=v=>o.y-v/o.ym*o.h;let s='';for(let v=o.xs;v<=o.xm+1e-9;v+=o.xs)s+=ln(X(v),o.y,X(v),o.y-o.h,'gr')+(o.nl?'':tx(X(v),o.y+17,de(v),'sm mut'));for(let v=o.ys;v<=o.ym+1e-9;v+=o.ys)s+=ln(o.x,Y(v),o.x+o.w,Y(v),'gr')+(o.nl?'':tx(o.x-9,Y(v),de(v),'sm mut r'));
+  s+=ln(o.x,o.y,o.x+o.w+12,o.y,'ax')+ln(o.x,o.y,o.x,o.y-o.h-12,'ax')+(o.xl?tx(o.x+o.w+12,o.y+(o.nl?20:38),o.xl,'sm r'):'')+(o.yl?tx(o.x-(o.nl?6:30),o.y-o.h-28,o.yl,'sm l'):'');
+  return{s,X,Y,f:(g,c='bs',a=0,b=o.xm,x='')=>pl(rng(81).map(i=>a+(b-a)*i/80).map(v=>[X(v),Y(g(v))]).filter(p=>p[1]>=o.y-o.h-8&&p[1]<=o.y+1),c,x)}};
+const svg=(inner,vb='-260 -200 520 400')=>`<svg viewBox="${vb}" aria-hidden="true">${inner}</svg>`;
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)), rng=n=>Array.from({length:n},(_,i)=>i);
+
+let ST,S,X,D;
+const Q=()=>ST[S.st].a[S.i], KEY='lernapp-'+APP.key;
+ST=APP.stages;S={v:'home',st:0,i:0,done:ST.map(()=>[])};
+try{const d=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(d)&&d.length===ST.length&&d.every(Array.isArray))S.done=d}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S.done))}catch(e){}};
+const hush=()=>{try{speechSynthesis.cancel()}catch(e){}};
+const copy=o=>typeof o==='function'?o():o===undefined?{}:JSON.parse(JSON.stringify(o));
+function start(st,i){S.v='task';S.st=st;S.i=i;const a=Q();X=copy(a.X);
+  D={sel:null,fb:null,solved:false,hint:0,ph:a.guess?'guess':a.goal?'try':'ask',g:null,first:null,gaps:a.gap?Array(a.gap.a.length).fill(null):null,wr:[],val:'',pl:a.cards?a.cards.map(()=>-1):null,cs:null,bad:0};
+  hush();render()}
+
+/* Ansichten */
+function home(){S.v='home';hush();const n=ST.length;app.innerHTML=`<main class="home pad"><h1>${APP.title}</h1><p>${APP.sub}</p><div class="cards ${n===2?'n2':n===4?'n4':''}">${ST.map((s,i)=>{const d=new Set(S.done[i]).size,m=s.a.length;return`<button class="lvl" data-open="${i}">${svg(s.thumb())}<div><b>${s.t}</b><span>${s.s}</span><span>${s.d}</span><span>${d?`${d} von ${m} Aufgaben gelöst`:`${m} Aufgaben`}</span><div class="prog" style="padding:0"><i style="width:${d/m*100}%"></i></div></div></button>`}).join('')}</div>${URHEBER?`<footer class="urh">${URHEBER}</footer>`:''}</main>`}
+const optList=o=>`<div class="list" role="radiogroup">${o.map((q,i)=>D.solved&&i!==D.sel?'':`<button role="radio" aria-checked="${D.sel===i}" class="${D.sel===i?'on':''}" data-opt="${i}"><i class="o">${I.ok}</i><span>${md(q[0])}</span></button>`).join('')}</div>`;
+const slider=s=>`<div class="sl">${s.n?`<p><span>${s.n}</span><span id="v-${s.k}">${s.f?md(s.f(X[s.k],X)):''}</span></p>`:''}<input type="range" id="r-${s.k}" data-k="${s.k}" aria-label="${s.n||s.l}" min="${s.min}" max="${s.max}" step="${s.step||1}" value="${X[s.k]}" style="--p:${(X[s.k]-s.min)/(s.max-s.min)*100}%"><div><span>${s.l||''}</span><span>${s.r||''}</span></div></div>`;
+const stepper=s=>`<div class="stp"><span>${md(s.n)}</span><b>${s.f?md(s.f(X[s.k])):X[s.k]}</b><div><button data-step="${s.k}|-1" aria-label="${plain(s.n)} weniger" ${X[s.k]<=s.min?'disabled':''}>−</button><button data-step="${s.k}|1" aria-label="${plain(s.n)} mehr" ${X[s.k]>=s.max?'disabled':''}>+</button></div></div>`;
+function body(a){let s='';
+  if(D.ph==='guess')return`<p class="q">${md(a.q)}</p>`+optList(a.o)+`<p style="color:var(--ink2)">Noch gibt es kein Richtig oder Falsch. Lege dich fest.</p>`;
+  if(a.sl)s+=a.sl.map(slider).join('');if(a.st)s+=a.st.map(stepper).join('');if(a.bt)s+=`<div class="bts">${a.bt.map(b=>`<button data-tap="${b[0]}">${md(b[1])}</button>`).join('')}</div>`;
+  if(D.ph==='try')return s;
+  if(a.seg)s+=`<div class="seg" role="radiogroup" aria-label="Auswahl">${a.seg.map((q,i)=>`<button role="radio" aria-checked="${D.sel===i}" class="${D.sel===i?'on':''}" data-opt="${i}">${q.n||i+1}</button>`).join('')}</div>`;
+  if(a.o)s+=(a.q?`<p class="q">${md(a.q)}</p>`:'')+optList(a.o);
+  if(a.num)s+=(a.q?`<p class="q">${md(a.q)}</p>`:'')+`<div class="num"><output aria-live="polite"><span>${md(a.num.pre||'')}</span><i>${D.val}</i><span>${md(a.num.unit||'')}</span></output>${D.solved?'':`<div class="keys">${['1','2','3','⌫','4','5','6',a.num.neg?'−':',','7','8','9','0'].map(k=>`<button data-key="${k}" aria-label="${k==='⌫'?'Löschen':k}">${k}</button>`).join('')}</div>`}</div>`;
+  if(a.gap){const g=a.gap;s+=`<div class="satz">${g.s.map((t,j)=>{const m=j?/^\s?[.,;:!?]+/.exec(t):null,p=m?m[0].trim():'';return(m?p+'</span>':j?'</span>':'')+md(m?t.slice(m[0].length):t)+(j<g.a.length?`<span class="nb"><button class="gap ${D.gaps[j]!=null?'f':''} ${D.wr.includes(j)?'x':''}" data-gap="${j}" aria-label="Lücke ${j+1}">${D.gaps[j]!=null?md(g.c[D.gaps[j]]):'…'}</button>`:'')}).join('')}</div>${D.solved?'':`<div class="chips">${g.c.map((c,j)=>`<button data-word="${j}" ${D.gaps.includes(j)||D.solved?'disabled':''}>${md(c)}</button>`).join('')}</div>`}`}
+  return s}
+function board(a){const z=a.zones,card=i=>{const c=a.cards[i],h=c.h?(typeof c.h==='function'?c.h(D):c.h):md(c.t);return`<button class="kc ${D.cs===i?'s':''} ${D.solved?'g':D.wr.includes(i)?'w':''}" data-c="${i}"><span>${h}</span></button>`};
+  const inz=k=>a.cards.map((_,i)=>i).filter(i=>D.pl[i]===k).map(card).join('');
+  return`<div class="board ${a.order?'ord':''} ${a.wide?'wide':''} ${D.cs!=null?'sel':''} ${D.solved&&!a.after?'fin':!D.solved&&D.pl.every(p=>p>=0)?'leer':''}"><div class="zones">${z.map((l,k)=>`<div class="zone" data-z="${k}"><b><span>${md(l)}</span></b><div class="in">${inz(k)}</div></div>`).join('')}</div><div class="pile" data-z="-1">${inz(-1)||(D.solved&&a.after?md(a.after):'')}</div></div>`}
+function draw(){const e=$('#pic');if(e)e.innerHTML=Q().pic(X,D);(Q().sl||[]).forEach(s=>{const v=$('#v-'+s.k);if(v&&s.f)v.innerHTML=md(s.f(X[s.k],X))})}
+function ready(a){if(D.ph==='try')return false;if(D.ph==='guess')return D.sel!=null;if(a.gap)return D.gaps.every(g=>g!=null);if(a.num)return/\d/.test(D.val);if(a.cards)return D.pl.every(p=>p>=0);if(a.check&&!a.o)return a.ready?a.ready(X,D):true;return D.sel!=null}
+function render(){
+  if(S.v==='home')return home();const st=ST[S.st];
+  if(S.v==='end'){app.innerHTML=`<main class="task pad"><div class="end"><div class="big">${I.ok}</div><h1>${new Set(S.done[S.st]).size===st.a.length?'Stufe geschafft':'Ende der Stufe'}</h1><div class="satz"><b>Erkläre es jetzt jemandem.</b> Benutze dabei einen dieser Satzanfänge:<ul>${st.e.map(x=>`<li>${md(x)}</li>`).join('')}</ul></div><div class="row"><button class="sec" data-act="again">Nochmal üben</button><button class="go" data-act="home">Zur Übersicht</button></div></div></main>`;return}
+  const a=Q(),keep=$('.scroll')?.scrollTop||0,tip=D.ph==='guess'?'Erst vermuten':D.solved?'':typeof a.tip==='function'?a.tip(X):a.tip||'';
+  const xt=typeof a.x==='function'?a.x(X,D):a.x;
+  app.innerHTML=`<main class="task"><nav class="pad"><button data-act="home" aria-label="Zur Übersicht">${I.back}<span class="t">Übersicht</span></button><strong>${st.t}</strong><span class="r"><button data-act="say" aria-label="Aufgabe vorlesen">${I.say}<span class="t">Vorlesen</span></button><button data-act="words" aria-label="Wörter nachschlagen">${I.book}<span class="t">Wörter</span></button></span></nav>
+  <div class="dots pad">${st.a.map((_,i)=>`<button data-go="${i}" aria-label="Aufgabe ${i+1}" class="${i===S.i?'c':S.done[S.st].includes(i)?'d':''}"><i></i></button>`).join('')}</div>
+  <div class="split pad${a.cards?' bd':''}"><section class="stage">${a.cards?board(a):`<svg viewBox="${a.vb||'-265 -232 530 464'}" id="pic" role="group" aria-label="Zeichnung zur Aufgabe"></svg><div class="tip">${tip}</div>`}</section>
+  <section class="panel"><div class="scroll"><div><h2>${md(a.t)}</h2><p>${md(xt)}</p></div>${body(a)}${D.hint?`<div class="box hint"><b>Tipp</b>${md(a.h.slice(0,D.hint).join(' '))}</div>`:''}${D.fb?`<div class="box ${D.fb.ok?'good':'bad'}" role="status"><b>${D.fb.ok?'Richtig':'Noch nicht'}</b>${md(D.fb.m)}</div>`:''}</div>
+  <div class="row">${D.solved||D.ph==='guess'?'':`<button class="sec" data-act="hint" ${D.hint>=a.h.length?'disabled':''}>Tipp</button>`}${D.solved?`<button class="go next" data-act="next">Weiter</button>`:`<button class="go" data-act="check" ${ready(a)?'':'disabled'}>${D.ph==='guess'?'Vermutung festhalten':D.ph==='try'?'Erst ausprobieren':'Prüfen'}</button>`}</div></section></div></main>`;
+  if(!a.cards)draw();const sc=$('.scroll');sc.scrollTop=D.fb||D.ph==='ask'&&a.goal?sc.scrollHeight:keep;
+}
+/* Prüfen */
+function solve(m){const a=Q();D.solved=true;let v='';const w=a.cmp?` Benutze das Wort „${a.cmp}“.`:'';
+  if(D.g!=null)v=`<b style="margin-top:8px;color:inherit">Deine Vermutung war: ${a.o[D.g][0]}</b>${D.g===a.r?'Womit kannst du sie jetzt begründen?':'Was hast du gesehen, das dagegen spricht?'}${w}`;
+  else if(D.bad){const f=D.first;v=`<b style="margin-top:8px;color:inherit">Vergleiche mit deinem ersten Versuch${a.o&&f!=null?`: ${a.o[f][0]}`:a.num?`: ${f}`:a.seg?`: ${a.seg[f].n||'Bild '+(f+1)}`:'.'}</b>${a.cards?'Welche Karte hast du umgelegt? Erkläre, warum.':'Was war daran anders?'}${w}`}
+  if(a.gap)v='';D.fb={ok:1,m:(typeof m==='function'?m(X,D):m)+v};if(!S.done[S.st].includes(S.i))S.done[S.st].push(S.i);save();render()}
+function fail(m,f){if(!D.bad)D.first=f??null;D.bad++;D.fb={ok:0,m};render()}
+function check(){const a=Q();
+  if(D.ph==='guess'){D.g=D.sel;D.sel=null;D.ph=a.goal?'try':'ask';return render()}
+  if(a.gap){D.wr=a.gap.a.map((w,i)=>a.gap.c[D.gaps[i]].trim()===w.trim()?-1:i).filter(i=>i>=0);return D.wr.length?fail('Die rot markierten Wörter passen noch nicht. Tippe sie an, um sie zu entfernen.'):solve(a.good)}
+  if(a.num){const v=parseFloat(D.val.replace('−','-').replace(',','.'));return Math.abs(v-a.num.a)<=(a.num.tol||1e-9)?solve(a.good):fail((a.num.err&&a.num.err(v))||a.num.m||'Prüfe deine Rechnung am Bild.',D.val)}
+  if(a.cards){
+    if(a.order){const s=a.zones.map((_,k)=>D.pl.indexOf(k)),j=s.findIndex((c,k)=>k+1<s.length&&a.cards[c].v>a.cards[s[k+1]].v);D.wr=j<0?[]:[s[j],s[j+1]];return j<0?solve(a.good):fail(a.err(a.cards[s[j]],a.cards[s[j+1]]))}
+    D.wr=a.cards.map((c,i)=>c.c===D.pl[i]?-1:i).filter(i=>i>=0);return D.wr.length?fail((D.wr.length>1?`${D.wr.length} Karten liegen noch falsch. `:'')+a.cards[D.wr[0]].m):solve(a.good)}
+  if(a.seg){const q=a.seg[D.sel];return q.ok?solve(a.good):fail(q.m,D.sel)}
+  if(a.o)return D.sel===a.r?solve(a.good):fail(a.o[D.sel][1],D.sel);
+  const r=a.check(X,D);return r===true?solve(a.good):fail(r,a.snap?a.snap(X):null)}
+const pick=i=>{if(!D.solved){D.sel=i;D.fb=null;render()}};
+const met=()=>{const a=Q();if(D.ph==='try'&&a.goal(X)>=1){D.ph='ask';return true}return false};
+const put=(c,z)=>{const a=Q();if(D.solved)return;if(z>=0&&a.order){const o=D.pl.indexOf(z);if(o>=0&&o!==c)D.pl[o]=D.pl[c]}D.pl[c]=z;D.cs=null;D.wr=[];D.fb=null;render()};
+
+app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.c!=null)return;const d=b.dataset,a=S.v==='task'?Q():null;
+  if(d.open!=null){const i=+d.open,f=ST[i].a.findIndex((_,j)=>!S.done[i].includes(j));return start(i,f<0?0:f)}
+  if(d.go!=null)return start(S.st,+d.go);if(d.opt!=null)return pick(+d.opt);
+  if(d.step){const[k,n]=d.step.split('|'),s=a.st.find(s=>s.k===k);X[k]=clamp(X[k]+ +n*(s.by||1),s.min,s.max);a.on?.(X,k);if(!D.solved)D.fb=null;met();return render()}
+  if(d.tap!=null){a.tap(X,d.tap,D);if(!D.solved)D.fb=null;met();return render()}
+  if(d.key){if(D.solved)return;const k=d.key;if(k==='⌫')D.val=D.val.slice(0,-1);else if(k==='−')D.val=D.val[0]==='−'?D.val.slice(1):'−'+D.val;else if(k===','){if(!D.val.includes(','))D.val=(D.val||'0')+','}else if(D.val.length<7)D.val=(D.val==='0'?'':D.val)+k;D.fb=null;return render()}
+  if(d.word!=null){const g=D.gaps.indexOf(null);if(g>=0){D.gaps[g]=+d.word;D.fb=null;render()}return}
+  if(d.gap!=null){if(!D.solved){D.gaps[+d.gap]=null;D.wr=D.wr.filter(i=>i!==+d.gap);D.fb=null;render()}return}
+  switch(d.act){
+   case'home':return home();case'again':S.done[S.st]=[];save();return start(S.st,0);
+   case'hint':D.hint++;D.fb=null;return render();case'check':return check();
+   case'next':if(S.i+1<ST[S.st].a.length)return start(S.st,S.i+1);S.v='end';hush();return render();
+   case'words':over.innerHTML=`<div class="dim"><div class="sheet" role="dialog" aria-label="Wörter"><div class="grab"></div><header><b>Wörter</b><button id="zu">Fertig</button></header><dl>${ST[S.st].w.map(w=>`<dt>${md(w[0])}</dt><dd>${md(w[1])}</dd>`).join('')}</dl></div></div>`;return $('#zu').focus();
+   case'say':try{hush();const u=new SpeechSynthesisUtterance(plain([a.t,typeof a.x==='function'?a.x(X,D):a.x,D.ph!=='try'&&a.q||'',D.hint?a.h.slice(0,D.hint).join(' '):'',D.fb?D.fb.m:''].filter(Boolean).join('. ')));u.lang='de-DE';u.rate=.95;speechSynthesis.speak(u)}catch(e){}
+  }});
+over.addEventListener('click',e=>{if(e.target.id==='zu'||e.target.className==='dim')over.innerHTML=''});
+addEventListener('keydown',e=>{if(e.key==='Escape')over.innerHTML='';if(S.v==='task'&&Q().num&&!D.solved&&D.ph==='ask'&&!e.metaKey&&!e.ctrlKey){const k={Backspace:'⌫','.':',','-':'−'}[e.key]||e.key;const b=[...document.querySelectorAll('[data-key]')].find(b=>b.dataset.key===k);if(b){e.preventDefault();b.click()}}});
+app.addEventListener('input',e=>{const k=e.target.dataset?.k;if(!k)return;const r=e.target;X[k]=+r.value;r.style.setProperty('--p',(r.value-r.min)/(r.max-r.min)*100+'%');Q().on?.(X,k);draw()});
+app.addEventListener('change',e=>{if(e.target.dataset?.k){if(met()||(D.fb&&!D.solved&&!(D.fb=null)))render()}});
+
+/* Finger */
+let P=null;
+const pt=(el,e)=>{const m=el.getScreenCTM();return[(e.clientX-m.e)/m.a,(e.clientY-m.f)/m.d]};
+app.addEventListener('pointerdown',e=>{if(S.v!=='task'||P)return;
+  const c=e.target.closest('.kc');if(c){if(D.solved)return;P={c:+c.dataset.c,el:c,id:e.pointerId,s:[e.clientX,e.clientY],mv:0};try{c.setPointerCapture(e.pointerId)}catch(x){}return}
+  const z=e.target.closest('.zone');if(z&&D.cs!=null)return put(D.cs,+z.dataset.z);
+  const el=e.target.closest('#pic');if(!el||D.ph==='guess')return;e.preventDefault();const t=e.target.closest('[data-pick],[data-t],[data-d]'),q=pt(el,e);
+  P={el,id:e.pointerId,t:t?{...t.dataset}:{},s:q,l:q,mv:0};try{el.setPointerCapture(e.pointerId)}catch(x){}});
+const zoneAt=e=>document.elementsFromPoint(e.clientX,e.clientY).map(x=>x.closest?.('[data-z]')).find(Boolean);
+app.addEventListener('pointermove',e=>{if(!P||e.pointerId!==P.id)return;const a=Q();
+  if(P.c!=null){const x=e.clientX-P.s[0],y=e.clientY-P.s[1];P.mv=Math.max(P.mv,Math.hypot(x,y));if(P.mv<8)return;P.el.classList.add('mv');P.el.style.transform=`translate(${x}px,${y}px) scale(1.05)`;document.querySelectorAll('.zone').forEach(z=>z.classList.toggle('over',z===zoneAt(e)));P.el.closest('.zone')&&(P.el.closest('.zone').style.overflow='visible');return}
+  const q=pt(P.el,e);P.mv=Math.max(P.mv,Math.hypot(q[0]-P.s[0],q[1]-P.s[1]));if(P.mv<5)return;
+  if(a.drag&&(P.t.d!=null||a.any)&&!D.solved){a.drag(X,q,P.t.d,[q[0]-P.l[0],q[1]-P.l[1]]);if(D.fb){D.fb=null;P.dirty=1}draw()}P.l=q});
+const up=e=>{if(!P||e.pointerId!==P.id)return;const p=P;P=null;const a=Q(),tap=e.type==='pointerup';
+  if(p.c!=null){if(p.mv>=8){const z=tap&&zoneAt(e);return put(p.c,z?+z.dataset.z:D.pl[p.c])}
+    if(!tap)return;if(a.order){if(D.pl[p.c]>=0)return put(p.c,-1);const f=a.zones.findIndex((_,k)=>!D.pl.includes(k));return put(p.c,f)}
+    D.cs=D.cs===p.c?null:p.c;return render()}
+  if(p.mv<8&&tap){if(p.t.pick!=null&&(a.seg||a.o)&&D.ph==='ask')return pick(+p.t.pick);
+    if(p.t.t!=null&&a.tap&&!D.solved){a.tap(X,p.t.t,D);D.fb=null;met();return render()}}
+  if(met()||p.dirty||a.drag&&p.mv>=5)render()};
+app.addEventListener('pointerup',up);app.addEventListener('pointercancel',up);
+
+const boot=d=>{if(d&&d.v==='task'&&ST[d.st]?.a[d.i])start(d.st,d.i);else home()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({v:S.v,st:S.st,i:S.i}));hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script>
+</body>
+</html>

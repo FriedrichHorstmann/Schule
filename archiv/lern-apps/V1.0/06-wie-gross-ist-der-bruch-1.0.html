@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Wie groß ist der Bruch?</title>
+<meta name="claude:search" content="Lern-App für das iPad im Mathematikunterricht der Klasse 6. Lernende falten Bruchstreifen, vergleichen Brüche mit einem Halb und einem Ganzen und prüfen am Streifen, ob Brüche gleichwertig sind. Sie vermuten zuerst, probieren dann aus und bekommen passende Rückmeldungen. Aussehen wie eine iOS-App, mit drei Stufen.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Wie groß ist der Bruch?">
+<style>
+:root{color-scheme:light;--bg:#f2f2f7;--card:#fff;--ink:#111114;--ink2:#5f5f68;--line:#d9d9e0;--fill:#e9e9ef;--blue:#0067d6;--blueT:#e3effd;--or:#d65a00;--orT:#ffeddd;--ok:#1b7f3b;--okT:#e2f5e7;--bad:#c4231a;--badT:#fdeae8;--bar:rgba(242,242,247,.86);--fig:#dfe4f3;--figL:#46506e;--on:#fff;--sh:0 1px 2px rgba(0,0,0,.05),0 8px 28px rgba(20,20,50,.07);--h:226;--s:34%;--l0:66%;--l1:26%}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#000;--card:#1c1c1e;--ink:#f5f5f7;--ink2:#a9a9b2;--line:#3a3a3e;--fill:#2c2c30;--blue:#4da3ff;--blueT:#10294a;--or:#ff9f45;--orT:#43270c;--ok:#4cd471;--okT:#12331c;--bad:#ff7a70;--badT:#43191a;--bar:rgba(0,0,0,.8);--fig:#2d3550;--figL:#b4bfe0;--on:#08111d;--sh:none;--sel:#5b5b61;--l0:22%;--l1:22%}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#000;--card:#1c1c1e;--ink:#f5f5f7;--ink2:#a9a9b2;--line:#3a3a3e;--fill:#2c2c30;--blue:#4da3ff;--blueT:#10294a;--or:#ff9f45;--orT:#43270c;--ok:#4cd471;--okT:#12331c;--bad:#ff7a70;--badT:#43191a;--bar:rgba(0,0,0,.8);--fig:#2d3550;--figL:#b4bfe0;--on:#08111d;--sh:none;--sel:#5b5b61;--l0:22%;--l1:22%}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.42 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%;overflow-x:hidden}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button:focus-visible,input:focus-visible,svg:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+h1,h2,p{margin:0}
+#app{height:100%}
+.pad{padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}
+/* Start */
+.home{min-height:100%;padding-top:calc(40px + env(safe-area-inset-top,0px));padding-bottom:40px;max-width:1240px;margin:auto;display:flex;flex-direction:column}
+.home h1{font-size:40px;line-height:1.08;font-weight:700;letter-spacing:-.02em}
+.home>p{font-size:20px;color:var(--ink2);margin:8px 0 28px;max-width:36em}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;flex:1;max-height:600px}
+.lvl{background:var(--card);border-radius:26px;box-shadow:var(--sh);text-align:left;overflow:hidden;display:flex;flex-direction:column;transition:transform .2s}
+.lvl:active{transform:scale(.975)}
+.lvl svg{width:100%;flex:1;min-height:180px;background:var(--fig0,var(--blueT))}
+.lvl:nth-child(2) svg{--fig0:var(--orT)}.lvl:nth-child(3) svg{--fig0:var(--okT)}
+.lvl div{padding:18px 20px 20px;min-height:224px}.lvl .prog{min-height:0}
+.lvl b{display:block;font-size:22px;line-height:1.2;letter-spacing:-.01em}
+.lvl span{color:var(--ink2);display:block;margin-top:4px}
+.prog{height:6px;border-radius:3px;background:var(--fill);margin-top:14px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--ok);border-radius:3px}
+/* Aufgabe */
+.task{height:100%;display:flex;flex-direction:column}
+nav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding-top:calc(6px + env(safe-area-inset-top,0px));padding-bottom:6px;background:var(--bar);flex:none}
+nav button{min-height:44px;color:var(--blue);display:inline-flex;align-items:center;gap:4px;justify-self:start}
+nav .r{justify-self:end;display:flex;gap:18px}
+nav strong{font-weight:600}
+nav svg,.ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.dots{display:flex;gap:6px;padding-top:4px;padding-bottom:12px;flex:none}
+.dots button{flex:1;height:28px;display:flex;align-items:center}
+.dots i{display:block;width:100%;height:5px;border-radius:3px;background:var(--fill)}
+.dots .d i{background:var(--ok)}.dots .c i{background:var(--blue)}
+.split{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(330px,1fr);gap:20px;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+.stage{background:var(--card);border-radius:26px;box-shadow:var(--sh);position:relative;overflow:hidden;min-height:0}
+.stage>svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;-webkit-user-select:none;user-select:none}
+.tip{position:absolute;left:18px;bottom:14px;color:var(--ink2);font-size:15px;pointer-events:none}
+.geo{position:absolute;right:14px;top:14px;min-height:44px;border-radius:22px;padding:0 16px;background:var(--fill);font-weight:500;font-size:16px}
+.geo[aria-pressed=true]{background:var(--blue);color:var(--on)}
+.panel{display:flex;flex-direction:column;gap:14px;min-height:0}
+.scroll{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:14px;-webkit-overflow-scrolling:touch}
+.panel h2{font-size:26px;line-height:1.15;font-weight:700;letter-spacing:-.015em;margin-bottom:6px}
+.list{background:var(--card);border-radius:18px;box-shadow:var(--sh);overflow:hidden;flex:none}
+.list button{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:10px 16px;text-align:left}
+.list button+button{border-top:1px solid var(--line)}
+.list button span{flex:1}
+.list .o{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center}
+.list .on .o{background:var(--blue);border-color:var(--blue);color:var(--on)}
+.o svg,.big svg{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}.list .o svg{width:15px;height:15px;stroke-width:3.4;opacity:0}.list .on .o svg{opacity:1}
+.seg{display:flex;background:var(--fill);border-radius:14px;padding:3px;flex:none}
+.seg button{flex:1;min-height:44px;border-radius:11px;font-weight:600}
+.seg .on{background:var(--sel,var(--card));box-shadow:0 1px 5px rgba(0,0,0,.16);color:var(--or)}
+.box{border-radius:18px;padding:14px 16px;flex:none}
+.box b{display:block}
+.good{background:var(--okT)}.good b{color:var(--ok)}
+.bad{background:var(--badT)}.bad b{color:var(--bad)}
+.hint{background:var(--orT)}.hint b{color:var(--or)}
+.go{min-height:52px;border-radius:26px;background:var(--blue);color:var(--on);font-weight:600;font-size:18px;flex:1;transition:transform .15s}
+.go:active{transform:scale(.97)}.go:disabled{background:var(--fill);color:var(--ink2);cursor:default}
+.go.next{background:var(--ok)}
+.sec{min-height:52px;border-radius:26px;padding:0 22px;background:var(--fill);color:var(--blue);font-weight:600}
+.sec:disabled{color:var(--ink2)}
+.row{display:flex;gap:10px;flex:none}
+.sl{background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:14px 18px 10px;flex:none}
+.sl div{display:flex;justify-content:space-between;color:var(--ink2);font-size:15px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:none;margin:0;display:block}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(var(--blue),var(--blue)) 0/var(--p,0%) 100% no-repeat,var(--fill)}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--fill)}
+input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:var(--blue)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-12px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3),0 4px 12px rgba(0,0,0,.16)}
+input[type=range]::-moz-range-thumb{width:30px;height:30px;border:0;border-radius:50%;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.35)}
+.satz{background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:18px;font-size:20px;line-height:2.25;flex:none}
+.gap{display:inline-block;min-width:104px;min-height:44px;line-height:1.3;padding:8px 14px;border-radius:12px;background:var(--fill);color:var(--ink2);font-weight:600;vertical-align:middle;text-align:center}
+.gap.f{background:var(--blueT);color:var(--blue)}.gap.x{background:var(--badT);color:var(--bad)}
+.chips{display:flex;flex-wrap:wrap;gap:10px;flex:none}
+.chips button{min-height:46px;padding:0 18px;border-radius:23px;background:var(--card);box-shadow:var(--sh);font-weight:600}
+.chips button:disabled{opacity:.35;box-shadow:none}
+.end{margin:auto;max-width:620px;text-align:center;padding:24px}
+.end .big{width:84px;height:84px;border-radius:50%;background:var(--ok);color:var(--on);display:grid;place-items:center;margin:0 auto 20px}
+.end .big svg{width:46px;height:46px;stroke-width:3}
+.end h1{font-size:34px;letter-spacing:-.02em;line-height:1.1}
+.end .satz{text-align:left;line-height:1.5;margin:24px 0;font-size:18px}
+.end ul{margin:10px 0 0;padding-left:20px}
+.dim{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;justify-content:center;z-index:9}
+.sheet{background:var(--bg);width:min(620px,100%);max-height:86%;overflow:auto;border-radius:26px 26px 0 0;padding:10px 22px calc(26px + env(safe-area-inset-bottom,0px));animation:up .32s cubic-bezier(.2,.9,.3,1)}
+.sheet .grab{width:38px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 6px}
+.sheet header{display:flex;justify-content:space-between;align-items:center;min-height:48px}
+.sheet header b{font-size:22px}.sheet header button{color:var(--blue);font-weight:600;min-height:44px;padding-left:20px}
+.sheet dl{margin:8px 0 0;background:var(--card);border-radius:18px;padding:4px 18px}
+.sheet dt{font-weight:600;padding-top:12px}.sheet dd{margin:0;padding-bottom:12px;color:var(--ink2)}.sheet dd+dt{border-top:1px solid var(--line)}
+@keyframes up{from{transform:translateY(100%)}}
+@media(max-width:900px){
+ .cards{grid-template-columns:1fr;max-height:none}.lvl{flex-direction:row;min-height:190px;align-items:center}.lvl svg{flex:0 0 42%;align-self:stretch;height:auto}.lvl div{flex:1;min-height:0}.lvl .prog{flex:none}
+ .split{grid-template-columns:1fr;grid-template-rows:minmax(0,1.12fr) minmax(0,1fr)}}
+@media(max-width:560px){body{font-size:16px}.pad{padding-left:16px;padding-right:16px}.home h1{font-size:32px}.lvl{min-height:140px}.lvl svg{min-height:140px;flex-basis:36%}.lvl b{font-size:19px}.task{height:auto;min-height:100%}.split{display:flex;flex-direction:column}.stage{height:44vh;flex:none}.scroll{overflow:visible}nav span.t{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* Zeichnung */
+svg text{font:600 19px -apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",sans-serif;fill:var(--ink);text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:var(--card);stroke-width:5px;stroke-linejoin:round}
+.lvl svg text{display:none}
+.bs{stroke:var(--blue);stroke-width:6;stroke-linecap:round}.ht{stroke:var(--or);stroke-width:5.5;stroke-linecap:round}
+.cd{stroke:var(--ink);stroke-width:4;stroke-linecap:round}
+.ed{stroke:var(--figL);stroke-width:2.6;stroke-linecap:round}.hid{stroke-dasharray:3 8;opacity:.65}
+.ra{fill:none;stroke:var(--or);stroke-width:2.6}
+.ext{stroke:var(--blue);stroke-width:2.6;stroke-dasharray:9 8}
+.hit{stroke:transparent;stroke-width:34;stroke-linecap:round;cursor:pointer}
+text.bl{fill:var(--blue)}text.or{fill:var(--or)}
+.old{stroke:var(--bad);stroke-width:7;stroke-dasharray:12 9}
+.kn{fill:var(--card);stroke:var(--or);stroke-width:4}
+/* Kern: Zusätze */
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.08;margin:0 .14em;font-size:.86em;font-weight:600}
+.fr i{font-style:normal;padding:1px .22em}.fr i:first-child{border-bottom:2px solid currentColor}
+.cards.n2{grid-template-columns:repeat(2,1fr)}.cards.n4{grid-template-columns:repeat(4,1fr)}
+.lvl:nth-child(4) svg{--fig0:var(--badT)}
+.q{font-weight:600}
+.board{position:absolute;inset:0;padding:18px;display:flex;flex-direction:column;gap:14px;touch-action:none}
+.zones{flex:1.7;min-height:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:12px}
+.zone{border-radius:18px;background:var(--bg);padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;border:2px solid transparent;overflow:hidden}
+.zone>b{font-size:16px;line-height:1.2;min-height:2.4em;display:grid;place-items:center}
+.zone.over,.board.sel .zone{border-color:var(--blue)}
+.in{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-content:flex-start;width:100%}
+.pile{flex:1;min-height:96px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-content:center;border-top:1px solid var(--line);padding-top:12px}
+.kc{background:var(--card);border-radius:14px;padding:8px 14px;min-height:54px;min-width:64px;font-size:18px;font-weight:600;line-height:1.25;box-shadow:0 0 0 1.5px var(--line),0 3px 10px rgba(20,20,50,.08);touch-action:none;display:inline-grid;place-items:center;max-width:100%}
+.kc .fr{font-size:1.12em}.kc small{font-weight:400;font-size:15px;color:var(--ink2);display:block}
+.kc.s{box-shadow:0 0 0 3px var(--blue)}.kc.w{background:var(--badT);box-shadow:0 0 0 2px var(--bad)}.kc.g{background:var(--okT);box-shadow:0 0 0 2px var(--ok)}
+.kc.mv{position:relative;z-index:5;pointer-events:none;box-shadow:0 12px 30px rgba(0,0,0,.25)}
+.wide .kc{width:100%;justify-items:start;text-align:left;font-size:16px;font-weight:500;padding:9px 12px;min-height:46px}
+.wide .in{flex-direction:column;flex-wrap:nowrap}.wide .pile{align-content:flex-start;overflow:auto}.wide .pile .kc{width:calc(50% - 6px)}.wide .zones{flex:1.5}
+.ord .zone{justify-content:center;padding:6px 4px}.ord .zones{flex:1;gap:8px;align-items:stretch}.ord .in{align-content:center;flex:1;align-items:center}.ord .zone>b{min-height:0;color:var(--ink2);font-size:14px;font-weight:500}
+.ord .kc{padding:8px 8px;min-width:56px}
+.num{background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:12px;flex:none}
+.num output{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;font-size:28px;font-weight:600;border-radius:12px;background:var(--bg);margin-bottom:10px}
+.num output i{font-style:normal;min-width:2.2em;text-align:center;color:var(--blue)}.num output i:empty::before{content:"?";color:var(--ink2)}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.keys button{min-height:46px;border-radius:12px;background:var(--fill);font-size:21px;font-weight:500}.keys button:active{background:var(--blueT)}
+.stp{background:var(--card);border-radius:18px;box-shadow:var(--sh);padding:8px 12px 8px 18px;display:flex;align-items:center;gap:12px;flex:none}
+.stp span{flex:1}.stp b{min-width:2.4em;text-align:center;font-size:21px}
+.stp div{display:flex;background:var(--fill);border-radius:12px;overflow:hidden}.stp button{width:54px;min-height:46px;font-size:26px;line-height:1;font-weight:500}.stp button+button{border-left:1px solid var(--line)}.stp button:disabled{color:var(--ink2);opacity:.4}
+.sl p{display:flex;justify-content:space-between;font-weight:600}
+@media(max-width:900px){.cards.n2,.cards.n4{grid-template-columns:1fr}.cards.n4 .lvl{min-height:160px}.split.bd{grid-template-rows:minmax(0,1.75fr) minmax(0,1fr)}}
+@media(max-width:560px){.stage{height:56vh}.wide .pile .kc{width:100%}.kc{font-size:15px;padding:6px 9px;min-width:44px}}
+.nb{white-space:nowrap}.fin .pile,.leer .pile{flex:0 0 auto;min-height:0;border:0;padding:0}.kc>span{display:block}
+.bts{display:flex;gap:10px;flex-wrap:wrap}.bts button{flex:1;min-height:48px;padding:10px 14px;border-radius:14px;background:var(--blueT);color:var(--blue);font-weight:600;font-size:17px}.bts button:active{opacity:.6}
+/* Zeichnungen */
+.tl{fill:var(--card);stroke:var(--figL);stroke-width:2.4}.tf{fill:var(--blue);fill-opacity:.78;stroke:var(--figL);stroke-width:2.4}.tr{fill:var(--or);fill-opacity:.3;stroke:var(--figL);stroke-width:2.4}
+.ax{stroke:var(--ink);stroke-width:3;stroke-linecap:round}.gr{stroke:var(--line);stroke-width:1.5}
+text.sm{font-size:16px;font-weight:500}text.big{font-size:30px}text.mut{fill:var(--ink2)}text.gn{fill:var(--ok)}text.rd{fill:var(--bad)}text.l{text-anchor:start}text.r{text-anchor:end}text.nk{stroke:none}
+.urh{font-size:15px;line-height:1.35;color:var(--ink2);text-align:center;padding-top:26px}.home:has(.urh){padding-bottom:calc(26px + env(safe-area-inset-bottom,0px))}
+@media(min-width:901px){.cards.n2{grid-template-rows:minmax(420px,1fr);min-height:420px}.cards.n2 .lvl{min-height:0}.cards.n2 .lvl svg{flex:1 1 0;height:0;min-height:0}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="over"></div>
+<script>
+{
+'use strict';
+// titel: Wie groß ist der Bruch?
+// suche: Lern-App für das iPad im Mathematikunterricht der Klasse 6. Lernende falten Bruchstreifen, vergleichen Brüche mit einem Halb und einem Ganzen und prüfen am Streifen, ob Brüche gleichwertig sind. Sie vermuten zuerst, probieren dann aus und bekommen passende Rückmeldungen. Aussehen wie eine iOS-App, mit drei Stufen.
+/* Bruchstreifen: n Teile, f = Anzahl oder Liste gefärbter Teile */
+const strip=(x,y,w,h,n,f,o={})=>{let s='';const on=i=>Array.isArray(f)?f.includes(i):i<f;for(let i=0;i<n;i++)s+=rc(x+w*i/n,y,w/n,h,on(i)?(o.c||'tf'):'tl',o.t?`data-t="${i}" style="cursor:pointer"`:'');return s+rc(x,y,w,h,'',`fill="none" stroke="var(--figL)" stroke-width="3.500" rx="3" pointer-events="none"`)};
+const row=(y,a,b,o={})=>strip(-170,y,400,o.h||60,b,o.hide?0:a,o)+frS(-215,y+(o.h||60)/2,a,b,'',23);
+const axis=(y,x0,x1,n=1)=>ln(x0-14,y,x1+14,y,'ax')+rng(n+1).map(i=>ln(x0+(x1-x0)*i/n,y-12,x0+(x1-x0)*i/n,y+12,'ax')+tx(x0+(x1-x0)*i/n,y+34,i)).join('');
+const mini=(a,b)=>`<span style="display:grid;justify-items:center;gap:6px">${fr(a,b)}<svg viewBox="0 0 100 18" style="width:88px;height:16px">${strip(1,1,98,16,b,a)}</svg></span>`;
+const card=(a,b,x={})=>({h:D=>D.hint||D.solved?mini(a,b):fr(a,b),t:`${a}/${b}`,a,b,v:a/b,...x});
+const lang=(a,b)=>`{${a}/${b}}`;
+
+const APP={key:'06-bruch',title:'Wie groß ist der Bruch?',sub:'Vermute, falte und vergleiche. Wähle die Stufe, die zu deinem Thema passt.',stages:[
+{t:'Falten und färben',s:'Klasse 6, Einstieg',d:'Verstehe, was Zähler und Nenner über die Größe eines Bruchs sagen.',
+ thumb:()=>[2,4,8].map((n,i)=>strip(-190,-135+i*95,380,70,n,1)).join(''),
+ w:[['Bruch','Ein Bruch gibt an, wie groß ein Teil von einem Ganzen ist.'],['Nenner','Die Zahl unter dem Bruchstrich. Sie gibt an, in wie viele gleich große Teile das Ganze zerlegt ist.'],['Zähler','Die Zahl über dem Bruchstrich. Sie gibt an, wie viele dieser Teile gemeint sind.'],['Stammbruch','Ein Bruch mit dem Zähler 1, zum Beispiel {1/4}.'],['das Ganze','Das, was zerlegt wird: ein Streifen, eine Pizza oder auch 24 Kinder.']],
+ e:['{1/4} ist größer als {1/8}, weil …','Der Nenner sagt mir, …','Zwei Brüche kann ich nur vergleichen, wenn das Ganze …'],
+ a:[
+ {t:'Ein Viertel oder ein Achtel?',x:'Lege dich zuerst fest. Danach faltest du den Streifen und überprüfst deine Vermutung.',X:{n:2,z:[]},guess:1,q:'Welcher Bruch ist größer?',o:[['{1/8}, weil 8 größer ist als 4','Schau auf den Streifen: Bei 8 Teilen muss sich das Ganze auf mehr Teile verteilen.'],['{1/4}, weil jedes Teil größer ist, wenn es weniger Teile sind'],['Beide sind gleich groß, weil es immer ein Teil ist','Es ist zwar immer ein Teil, aber die Teile sind verschieden groß.']],r:1,
+  sl:[{k:'n',min:1,max:12,n:'Gleich große Teile',f:n=>n,l:'1 Teil',r:'12 Teile'}],on:X=>{if(X.n===4||X.n===8)X.z=[...new Set([...X.z,X.n])]},goal:X=>X.z.length/2,tip:'Falte in 4 Teile und in 8 Teile',
+  pic:(X,D)=>D.ph==='guess'?frS(-90,0,1,4,'',64)+tx(0,0,'oder','mut')+frS(90,0,1,8,'',64):strip(-230,-120,460,80,X.n,1)+(X.n>1?frS(-230+230/X.n,-2,1,X.n,'bl',28):tx(0,0,'1 Ganzes','bl'))+[4,8].map((n,i)=>X.z.includes(n)?strip(-170,70+i*62,400,38,n,1)+frS(-212,89+i*62,1,n,'',19):'').join(''),
+  good:'Je größer der Nenner ist, desto mehr Teile gibt es und desto kleiner ist jedes Teil.',h:['Schiebe den Regler auf 4 und dann auf 8. Vergleiche die Breite des blauen Teils.']},
+ {t:'Welches Bild zeigt {1/4}?',x:'Bei genau einem Bild ist ein Viertel blau. Tippe es an.',X:{},tip:'Bild antippen',seg:[{m:'In Bild 1 ist 1 Teil blau und 4 Teile sind weiß. Zusammen sind es 5 Teile, also ist ein Fünftel blau.'},{m:'In Bild 2 sind es zwar 4 Teile, aber sie sind verschieden groß. Ein Viertel braucht 4 gleich große Teile.'},{ok:1},{m:'In Bild 4 ist einer von 3 Teilen blau. Das ist ein Drittel.'}],
+  pic:(X,D)=>[[-1,-1],[1,-1],[-1,1],[1,1]].map(([sx,sy],i)=>{const x=sx*122-92,y=sy*108-55;const pic=[()=>strip(x,y+20,184,60,5,1),()=>rc(x,y+20,184,60,'tl')+rc(x,y+20,26,60,'tf')+ln(x+80,y+20,x+80,y+80)+ln(x+110,y+20,x+110,y+80),()=>rc(x+37,y-5,110,110,'tl')+rc(x+92,y+50,55,55,'tf')+ln(x+92,y-5,x+92,y+105)+ln(x+37,y+50,x+147,y+50),()=>strip(x,y+20,184,60,3,[1])][i]();return`<g data-pick="${i}" style="cursor:pointer">${rc(x-14,y-24,212,150,'',`fill="transparent" rx="16" stroke="var(--${D.sel===i?'or':'line'})" stroke-width="${D.sel===i?4:1.5}"`)}${pic}</g>`+bdg(x-6,y-16,i+1,D.sel===i,i)}).join(''),
+  good:'Bild 3 zeigt 4 gleich große Teile und einer davon ist blau. Es ist egal, welches Teil blau ist.',cmp:'gleich groß',h:['Zähle alle Teile, auch das blaue.','Prüfe danach, ob alle Teile gleich groß sind.']},
+ {t:'Stelle {3/4} dar',x:'Zerlege den Streifen mit den Tasten. Tippe dann die Teile an, die blau werden sollen.',X:{n:3,f:[]},st:[{k:'n',min:1,max:12,n:'Anzahl der Teile'}],on:X=>{X.f=X.f.filter(i=>i<X.n)},tap:(X,t)=>{t=+t;X.f=X.f.includes(t)?X.f.filter(i=>i!==t):[...X.f,t]},tip:'Teile antippen',
+  pic:X=>frS(0,-140,3,4,'',44)+strip(-230,-40,460,110,X.n,X.f,{t:1})+tx(0,120,`${X.f.length} von ${X.n} Teilen gefärbt`,'mut'),ready:X=>X.f.length>0,
+  check:X=>X.f.length*4===X.n*3?true:X.n===3&&X.f.length===3?'Du hast alle Teile gefärbt. Das ist das Ganze.':X.n===7?'Du hast 3 und 4 zusammengezählt. Der Nenner 4 gibt schon an, wie viele Teile es insgesamt sind.':X.n===4?`Die Zerlegung in 4 Teile stimmt. Gefärbt sind aber ${X.f.length} Teile. Was sagt der Zähler?`:'Schau auf den Nenner. In wie viele gleich große Teile gehört der Streifen?',
+  good:X=>X.n===4?'4 gleich große Teile, 3 davon sind blau. Welche drei es sind, ist egal.':`Das stimmt auch: ${X.f.length} von ${X.n} Teilen sind genauso viel wie 3 von 4 Teilen.`,h:['Der Nenner steht unten. Er gibt die Anzahl aller Teile an.','Der Zähler steht oben. Er gibt an, wie viele Teile blau werden.']},
+ {t:'Ordne die Stammbrüche',x:'Beginne mit dem kleinsten Bruch. Tippe die Karten in der richtigen Reihenfolge an oder ziehe sie.',order:1,zones:['am kleinsten','','','','am größten'],cards:[card(1,3),card(1,10),card(1,2),card(1,8),card(1,5)],
+  err:(a,b)=>`${lang(1,a.b)} liegt vor ${lang(1,b.b)}. Zerlege in Gedanken eine Pizza in ${a.b} Stücke und eine in ${b.b} Stücke. Welche Stücke sind kleiner?`,good:'Bei Stammbrüchen gilt: Je größer der Nenner, desto kleiner der Bruch.',cmp:'Nenner',after:'Mit den Streifen siehst du es auf einen Blick.',h:['Mit diesem Tipp siehst du unter jedem Bruch einen Streifen.']},
+ {t:'Was bedeutet „ein Sechstel von 24“?',x:'Manche Sätze meinen dasselbe, manche nicht. Ziehe jede Karte in das passende Feld.',wide:1,zones:['Das Ergebnis ist 4','Das Ergebnis ist nicht 4'],cards:[{t:'{1/6} von 24',c:0,m:'{1/6} von 24 heißt: 24 in 6 gleiche Teile zerlegen und einen Teil nehmen.'},{t:'6 weniger als 24',c:1,m:'„6 weniger“ heißt 24 − 6 = 18. Das hat nichts mit einem Sechstel zu tun.'},{t:'der sechste Teil von 24',c:0,m:'„Der sechste Teil“ bedeutet dasselbe wie „ein Sechstel“.'},{t:'6 von 24 Kindern',c:1,m:'6 von 24 Kindern sind 6 Kinder, also {1/4} der Kinder.'},{t:'24 geteilt durch 6',c:0,m:'24 : 6 = 4. Genau so findest du ein Sechstel von 24.'},{t:'jedes sechste von 24 Kindern',c:0,m:'Jedes sechste Kind: Das sind bei 24 Kindern 4 Kinder.'}],
+  good:'„Ein Sechstel von“, „der sechste Teil von“ und „jedes Sechste“ meinen dasselbe: durch 6 teilen.',cmp:'zerlegen',h:['Stelle dir 24 Kinder vor, die sich in 6 gleich große Gruppen aufteilen.','In jeder Gruppe sind 4 Kinder.']},
+ {t:'Finde das Ganze',x:'Der blaue Streifen ist {2/3} von einem Ganzen. Ziehe den orangen Griff, bis das Ganze richtig lang ist.',X:{w:210},tip:'Orangen Griff ziehen',drag:(X,q,d)=>{if(d)X.w=clamp(q[0]+230,200,462)},snap:X=>X.w,
+  pic:(X,D)=>{const w=D.solved?300:X.w;return tx(-130,-128,lang(2,3).replace(/[{}]/g,'')+' vom Ganzen','bl')+rc(-230,-100,200,60,'tf')+(D.hint||D.solved?ln(-130,-100,-130,-40):'')+rc(-230,10,w,60,'tl')+(D.solved?[1,2].map(i=>ln(-230+100*i,10,-230+100*i,70)).join('')+rc(-230,10,200,60,'tf'):'')+tx(-230+w/2,104,'das Ganze')+`<g data-d="1" style="cursor:grab">${ci(-230+w,40,40,'','fill="transparent"')}${ci(-230+w,40,14,'kn')}</g>`},
+  check:X=>Math.abs(X.w-300)<=11?true:X.w>370?'Das ist zu lang. Ein Drittel ist nur die Hälfte des blauen Streifens.':X.w<255?'Das ist zu kurz. Es fehlt noch ein ganzes Drittel.':'Fast. Teile den blauen Streifen in Gedanken in 2 gleiche Teile. Jeder Teil ist ein Drittel.',
+  good:'2 Teile sind {2/3}. Also ist 1 Teil {1/3}, und das Ganze hat 3 solche Teile.',cmp:'Drittel',h:['Der blaue Streifen besteht aus 2 Dritteln. Wie lang ist ein Drittel?','Das Ganze besteht aus 3 Dritteln.']},
+ {t:'Wer hat mehr Schokolade?',x:'Tim bekommt {1/2} von seiner Tafel. Lea bekommt {1/3} von ihrer Tafel. Vergleiche die blauen Stücke im Bild.',X:{},
+  pic:()=>tx(-230,-150,'Tim','l')+strip(-230,-130,180,80,2,1)+tx(-230,10,'Lea','l')+strip(-230,30,450,80,3,1),
+  q:'Was stimmt?',o:[['Tim hat mehr, weil {1/2} immer mehr ist als {1/3}','Miss die blauen Stücke mit den Augen. Leas Stück ist länger als Tims Stück.'],['Lea hat mehr, weil ihre Tafel viel größer ist'],['Beide haben gleich viel, weil jeder ein Stück hat','Die beiden Stücke sind verschieden groß.']],r:1,good:'Brüche kannst du nur vergleichen, wenn sie sich auf das gleiche Ganze beziehen. Bei gleich großen Tafeln wäre {1/2} mehr.',cmp:'das Ganze',h:['Vergleiche zuerst die beiden ganzen Tafeln.']},
+ {t:'Halte die Regel fest',x:'Tippe die passenden Wörter an. Zwei Wörter bleiben übrig.',X:{},pic:()=>strip(-230,-90,460,80,4,3)+strip(-230,30,460,80,8,3),
+  gap:{s:['Der Nenner gibt an, in wie viele ',' Teile das Ganze zerlegt ist. Der ',' gibt an, wie viele Teile gemeint sind. Je größer der Nenner, desto ',' ist jedes Teil.'],a:['gleich große','Zähler','kleiner'],c:['Zähler','größer','gleich große','verschiedene','kleiner']},good:'Mit dieser Regel kannst du jeden Bruch als Bild vorstellen.',h:['Vergleiche die Teile im oberen und im unteren Streifen.']}]},
+{t:'Vergleichen ohne Rechnen',s:'Klasse 6, Vertiefung',d:'Vergleiche Brüche mit einem Halb und mit einem Ganzen.',
+ thumb:()=>axis(70,-190,190)+ln(0,58,0,82,'ax')+ci(95,70,13,'kn')+strip(-190,-60,380,70,4,3),
+ w:[['Hälfte als Vergleich','{4/8} ist genau {1/2}. Mit weniger als der Hälfte der Teile ist der Bruch kleiner als {1/2}.'],['Rest bis zum Ganzen','Das Stück, das bis zum Ganzen fehlt. Bei {5/6} fehlt {1/6}.'],['Zahlenstrahl','Jeder Bruch hat darauf einen festen Platz. Weiter rechts heißt größer.'],['gleicher Zähler','Gleich viele Teile. Dann entscheidet, wie groß ein Teil ist.']],
+ e:['{5/9} ist größer als {1/2}, weil …','{7/8} ist größer als {5/6}, weil der Rest …','Einen gemeinsamen Nenner brauche ich nicht, wenn …'],
+ a:[
+ {t:'Wo liegt {3/4}?',x:'Schätze: Ziehe den Punkt an die Stelle, an der {3/4} auf dem Zahlenstrahl liegt.',X:{v:.1},tip:'Punkt ziehen',drag:(X,q,d)=>{if(d)X.v=clamp((q[0]+220)/440*2,0,2)},snap:X=>X.v,
+  pic:(X,D)=>{const p=v=>-220+220*v,v=D.solved?.75:X.v;return axis(40,-220,220,2)+(D.hint||D.solved?[1,2,3].map(i=>ln(p(i/4),30,p(i/4),50,'ax')).join('')+strip(-220,-70,220,50,4,D.solved?3:0):'')+(D.solved&&D.first!=null?`<circle cx="${p(D.first)}" cy="40" r="13" fill="none" stroke="var(--bad)" stroke-width="4" stroke-dasharray="6 5"/>`:'')+`<g data-d="1" style="cursor:grab">${ci(p(v),40,42,'','fill="transparent"')}${ci(p(v),40,15,'kn')}</g>`+frS(p(v),-120,3,4,'or',26)},
+  check:X=>Math.abs(X.v-.75)<=.07?true:Math.abs(X.v-1.5)<.12?'Du hast {3/4} vom ganzen gezeichneten Strahl genommen. Gemeint ist die Zahl {3/4}, sie liegt zwischen 0 und 1.':X.v>1?'{3/4} ist weniger als ein Ganzes. Der Punkt liegt also links von der 1.':X.v<.5?'{3/4} ist mehr als die Hälfte von 0 bis 1.':'Fast. Teile die Strecke von 0 bis 1 in 4 gleiche Teile und gehe 3 Teile weit.',
+  good:'Von 0 bis 1 sind es 4 gleiche Teile. Nach 3 Teilen erreichst du {3/4}.',h:['Liegt {3/4} links oder rechts von der 1?','Jetzt siehst du die Strecke von 0 bis 1 in 4 Teile zerlegt.']},
+ {t:'Mehr oder weniger als die Hälfte?',x:'Sortiere die Brüche. Du brauchst keinen gemeinsamen Nenner.',zones:['kleiner als {1/2}','gleich {1/2}','größer als {1/2}'],cards:[card(3,8,{c:0,m:'Die Hälfte von 8 ist 4. 3 Achtel sind weniger als 4 Achtel.'}),card(4,7,{c:2,m:'Die Hälfte von 7 ist 3,5. 4 Siebtel sind mehr.'}),card(5,10,{c:1,m:'5 ist genau die Hälfte von 10.'}),card(2,5,{c:0,m:'Die Hälfte von 5 ist 2,5. 2 Fünftel sind weniger.'}),card(6,12,{c:1,m:'6 ist genau die Hälfte von 12.'}),card(5,9,{c:2,m:'Die Hälfte von 9 ist 4,5. 5 Neuntel sind mehr.'}),card(7,15,{c:0,m:'Die Hälfte von 15 ist 7,5. 7 Fünfzehntel sind weniger.'})],
+  good:'Vergleiche den Zähler mit der Hälfte des Nenners. Das geht oft schneller als jede Rechnung.',cmp:'Hälfte',h:['Halbiere den Nenner. Ist der Zähler kleiner oder größer? Unter den Brüchen siehst du jetzt Streifen.']},
+ {t:'Wie viel fehlt zum Ganzen?',x:'Vergleiche {5/6} und {7/8}. Tippe nach deiner Vermutung auf beide Streifen, um sie aufzudecken.',X:{z:[]},guess:1,q:'Welcher Bruch ist größer?',o:[['Beide sind gleich groß, weil bei beiden genau ein Teil fehlt','Bei beiden fehlt ein Teil, aber die fehlenden Teile sind verschieden groß.'],['{5/6}, weil Sechstel größer sind als Achtel','Sechstel sind größer als Achtel. Deshalb ist auch das fehlende Stück größer.'],['{7/8}, weil das fehlende Stück kleiner ist']],r:2,
+  tap:(X,t)=>{X.z=[...new Set([...X.z,t])]},goal:X=>X.z.length/2,tip:'Streifen antippen',
+  pic:X=>[[5,6,-110],[7,8,30]].map(([a,b,y],i)=>{const on=X.z.includes(String(i));return`<g data-t="${i}" style="cursor:pointer">${on?strip(-170,y,400,70,b,a)+rc(-170+400*a/b,y,400/b,70,'tr'):rc(-170,y,400,70,'','fill="var(--fill)" rx="10"')+tx(30,y+35,'Antippen','mut nk')}</g>`+frS(-215,y+35,a,b,'',25)+(on?tx(230,y-16,`Rest ${1}/${b}`,'or r'):'')}).join(''),
+  good:'Bei {5/6} fehlt {1/6}, bei {7/8} fehlt nur {1/8}. Je kleiner der Rest, desto größer der Bruch.',cmp:'Rest',h:['Vergleiche die orangen Stücke.']},
+ {t:'Welcher Weg passt?',x:'Überlege bei jedem Paar, wie du am schnellsten siehst, welcher Bruch größer ist.',wide:1,zones:['gleicher Zähler: Wie groß ist ein Teil?','mit {1/2} vergleichen','Rest bis zum Ganzen vergleichen'],cards:[{t:'{3/5} und {3/4}',c:0,m:'Bei {3/5} und {3/4} sind es beide Male 3 Teile. Viertel sind größer als Fünftel.'},{t:'{3/8} und {5/9}',c:1,m:'{3/8} ist kleiner als {1/2}, {5/9} ist größer als {1/2}. Das sieht man sofort.'},{t:'{8/9} und {11/12}',c:2,m:'Bei beiden Brüchen fehlt genau ein Teil bis zum Ganzen. Vergleiche {1/9} und {1/12}.'},{t:'{2/9} und {2/7}',c:0,m:'Beide Brüche haben den Zähler 2. Vergleiche Neuntel und Siebtel.'},{t:'{3/7} und {5/8}',c:1,m:'{3/7} ist weniger als {1/2}, {5/8} ist mehr als {1/2}.'},{t:'{5/6} und {9/10}',c:2,m:'Beiden fehlt genau ein Teil. Vergleiche die Reste {1/6} und {1/10}.'}],
+  good:'Erst schauen, dann den Weg wählen. Oft geht mehr als ein Weg.',h:['Sind die Zähler gleich? Dann entscheidet die Größe der Teile.','Fehlt bei beiden Brüchen nur ein Teil? Dann hilft der Rest.']},
+ {t:'Ordne vier Brüche',x:'Beginne mit dem kleinsten Bruch. Nutze {1/2}, den Rest oder den Zahlenstrahl.',order:1,zones:['am kleinsten','','','am größten'],cards:[card(4,5),card(3,4),card(5,8),card(7,10)],
+  err:(a,b)=>`${lang(a.a,a.b)} liegt vor ${lang(b.a,b.b)}. ${a.b===4?'{3/4} sieht wegen der kleinen Zahlen klein aus. Es fehlt aber nur {1/4} bis zum Ganzen.':a.b===5?'Bei {4/5} fehlt nur {1/5} bis zum Ganzen. Das ist von allen vier Brüchen der kleinste Rest.':'Vergleiche, wie viel jeweils bis zum Ganzen fehlt.'}`,good:'Die Reste sind {3/8}, {3/10}, {1/4} und {1/5}. Sie werden immer kleiner, also werden die Brüche immer größer.',cmp:'Rest',h:['Mit diesem Tipp siehst du unter jedem Bruch einen Streifen.','Vergleiche die weißen Teile der Streifen.']},
+ {t:'Hilf Mia',x:'Mia sagt: „{4/9} ist größer als {2/3}, weil 4 größer als 2 und 9 größer als 3 ist.“ Welche Antwort hilft Mia weiter?',X:{},pic:(X,D)=>row(-100,4,9,{hide:!D.hint&&!D.solved})+row(20,2,3,{hide:!D.hint&&!D.solved}),
+  o:[['„Stimmt, beide Zahlen sind größer.“','Zähler und Nenner sind keine zwei einzelnen Zahlen. Zusammen beschreiben sie eine Größe.'],['„Du musst immer erst den Hauptnenner suchen.“','Das wäre möglich, erklärt Mia aber nicht, was an ihrer Idee falsch ist.'],['„{4/9} ist weniger als die Hälfte, {2/3} ist mehr als die Hälfte.“'],['„Der Bruch mit dem kleineren Nenner ist immer größer.“','Das stimmt nur bei gleichem Zähler. {1/3} hat einen kleineren Nenner als {4/5} und ist trotzdem kleiner.']],r:2,good:'Der Vergleich mit {1/2} zeigt sofort, welcher Bruch größer ist.',cmp:'Hälfte',h:['Färbe die Streifen in Gedanken. Jetzt siehst du sie im Bild.']},
+ {t:'Halte die Regeln fest',x:'Tippe die passenden Wörter an. Zwei Wörter bleiben übrig.',X:{},pic:()=>row(-120,5,6)+row(10,5,8),
+  gap:{s:['Bei gleichem Zähler ist der Bruch mit dem ',' Nenner größer. Ist der Zähler mehr als die ',' des Nenners, dann ist der Bruch größer als {1/2}. Je kleiner der ',' bis zum Ganzen, desto größer der Bruch.'],a:['kleineren','Hälfte','Rest'],c:['Rest','größeren','Hälfte','kleineren','Zähler']},good:'Mit diesen drei Regeln vergleichst du viele Brüche im Kopf.',h:['Vergleiche {5/6} und {5/8} im Bild.']}]},
+{t:'Gleich viel, anders geteilt',s:'Klasse 6, Erweitern und Kürzen',d:'Prüfe am Streifen, wann zwei Brüche gleich groß sind.',
+ thumb:()=>strip(-190,-120,380,80,3,2)+strip(-190,10,380,80,12,8),
+ w:[['gleichwertig','Zwei Brüche sind gleich groß. Sie liegen am selben Punkt auf dem Zahlenstrahl.'],['Erweitern','Jedes Teil wird in gleich viele kleinere Teile zerlegt. Zähler und Nenner werden mit derselben Zahl multipliziert.'],['Kürzen','Gleich viele Teile werden zu einem größeren zusammengefasst. Zähler und Nenner werden durch dieselbe Zahl geteilt.'],['Einteilung','So viele gleich große Teile hat das Ganze.']],
+ e:['Beim Erweitern ändert sich …, aber … bleibt gleich.','{4/7} und {6/9} sind nicht gleich groß, weil …','Einen Bruch kann ich kürzen, wenn …'],
+ a:[
+ {t:'Verfeinere die Einteilung',x:'Zerlege jedes Teil in kleinere Teile. Beobachte den blauen Anteil und den Bruch.',X:{k:1,z:[]},guess:1,q:'Was passiert mit dem blauen Anteil, wenn jedes Teil weiter zerlegt wird?',o:[['Er wird größer, weil es mehr blaue Teile werden','Zähle nicht nur die Teile. Schau, wie viel vom Streifen insgesamt blau ist.'],['Er wird kleiner, weil die Teile kleiner werden','Die Teile werden kleiner, aber es werden auch mehr.'],['Er bleibt gleich']],r:2,sl:[{k:'k',min:1,max:5,n:'Jedes Teil zerlegen in',f:k=>k===1?'1 Teil':k+' Teile',l:'gar nicht',r:'5 Teile'}],on:X=>{X.z=[...new Set([...X.z,X.k])]},goal:X=>X.z.filter(k=>k>1).length/3,tip:'Probiere mindestens drei Einteilungen aus',
+  pic:(X,D)=>strip(-230,-150,460,50,3,2)+(D.ph==='guess'?'':strip(-230,-50,460,90,3*X.k,2*X.k)+rng(4).map(i=>ln(-230+460*i/3,-60,-230+460*i/3,50,'','stroke="var(--ink)" stroke-width="4"')).join('')+frS(-60,120,2,3,'',32)+tx(0,120,'=','big')+frS(60,120,2*X.k,3*X.k,'bl',32)),
+  good:'Es gibt mehr Teile, dafür sind sie kleiner. Die Größe des Bruchs ändert sich nicht. Das heißt Erweitern.',cmp:'Einteilung',h:['Vergleiche den blauen Teil im oberen und im unteren Streifen.']},
+ {t:'Ist {4/7} gleich {6/9}?',x:'Jan rechnet: 4 + 2 = 6 und 7 + 2 = 9. Er sagt: „Ich habe oben und unten dasselbe gemacht, also sind die Brüche gleich.“',X:{z:[]},guess:1,q:'Hat Jan recht?',o:[['Ja, weil er oben und unten 2 addiert hat','Die blauen Enden liegen nicht untereinander. Die Brüche sind also verschieden groß.'],['Nein, {6/9} ist größer als {4/7}'],['Nein, {6/9} ist kleiner als {4/7}','Vergleiche die Länge der blauen Stücke noch einmal.']],r:1,tap:(X,t)=>{X.z=[...new Set([...X.z,t])]},goal:X=>X.z.length/2,tip:'Streifen antippen',
+  pic:X=>[[4,7,-110],[6,9,20]].map(([a,b,y],i)=>`<g data-t="${i}" style="cursor:pointer">${X.z.includes(String(i))?strip(-170,y,400,70,b,a):rc(-170,y,400,70,'','fill="var(--fill)" rx="10"')+tx(30,y+35,'Antippen','mut nk')}</g>`+frS(-215,y+35,a,b,'',25)).join('')+(X.z.length>1?ln(-170+400*4/7,-125,-170+400*4/7,105,'ht','stroke-dasharray="8 8"'):''),
+  good:'Addieren verfeinert die Teile nicht. Beim Erweitern wird jedes Teil zerlegt, deshalb musst du multiplizieren: {4/7} = {8/14}.',cmp:'multiplizieren',h:['Decke beide Streifen auf und vergleiche, wo das Blaue endet.']},
+ {t:'Färbe {3/4} auf dem Zwölfer-Streifen',x:'Tippe so viele Teile an, dass genau {3/4} vom Streifen blau sind.',X:{f:[]},tap:(X,t)=>{t=+t;X.f=X.f.includes(t)?X.f.filter(i=>i!==t):[...X.f,t]},tip:'Teile antippen',
+  pic:(X,D)=>frS(0,-150,3,4,'',42)+(D.hint||D.solved?strip(-230,-80,460,40,4,3):'')+strip(-230,-20,460,90,12,X.f,{t:1})+tx(0,115,`${X.f.length} von 12 Teilen gefärbt`,'mut'),ready:X=>X.f.length>0,snap:X=>X.f.length,
+  check:X=>X.f.length===9?true:X.f.length===3?'3 von 12 Teilen sind nur {1/4}. Ein Viertel besteht hier aus 3 Teilen, du brauchst drei Viertel.':X.f.length===11?'Du hast von 3 zu 11 genauso weit gezählt wie von 4 zu 12. Zerlege stattdessen jedes Viertel in 3 Teile.':'Zerlege den Streifen in 4 gleich große Gruppen. Wie viele Teile hat eine Gruppe?',
+  good:'Jedes Viertel besteht aus 3 Zwölfteln. Drei Viertel sind also 9 Zwölftel: {3/4} = {9/12}.',cmp:'Viertel',h:['Der obere Streifen zeigt {3/4}. Färbe unten bis zur gleichen Stelle.']},
+ {t:'Welche Zahl fehlt?',x:'Erweitere {2/5} auf Zwanzigstel.',X:{},pic:(X,D)=>frS(-70,-130,2,5,'',40)+tx(0,-130,'=','big')+frS(70,-130,D.val||'?',20,'or',40)+strip(-230,-20,460,50,5,2)+(D.hint||D.solved?strip(-230,60,460,50,20,D.solved?8:0):''),
+  num:{a:8,pre:'Zähler:',err:v=>v===17?'Du hast 15 addiert, weil 5 + 15 = 20 ist. Beim Erweitern wird aber jedes Teil zerlegt, also wird multipliziert.':v===2?'Mit dem Zähler 2 wären es nur 2 kleine Zwanzigstel. Das ist viel weniger als {2/5}.':v===4?'4 ist die Zahl, mit der du erweiterst. Multipliziere damit auch den Zähler.':'In wie viele Zwanzigstel zerfällt ein Fünftel?'},good:'Jedes Fünftel zerfällt in 4 Zwanzigstel. 2 · 4 = 8, also {2/5} = {8/20}.',cmp:'multiplizieren',h:['Mit diesem Tipp siehst du die Zwanzigstel im Bild.','5 · 4 = 20. Was musst du dann mit dem Zähler machen?']},
+ {t:'Fasse Teile zusammen',x:'{8/12} sind blau. Finde die gröbste Einteilung, bei der die blaue Grenze noch genau auf einer Linie liegt.',X:{n:12},st:[{k:'n',min:2,max:12,n:'Anzahl der Teile unten'}],
+  pic:(X,D)=>{const m=8/12*X.n,ok=Number.isInteger(m);return strip(-230,-110,460,70,12,8)+strip(-230,20,460,70,X.n,ok?m:0)+ln(-230+460*2/3,-128,-230+460*2/3,108,'ht','stroke-dasharray="8 8"')+(ok?frS(-60,155,8,12,'',28)+tx(0,155,'=','big')+frS(60,155,m,X.n,'bl',28):tx(0,150,'Die Grenze liegt nicht auf einer Linie.','mut'))},
+  check:X=>X.n===3?true:X.n===12?'Verringere die Anzahl der Teile. Welche Einteilungen passen auch?':8*X.n%12===0?`${X.n} Teile passen. Es geht aber noch gröber.`:'Bei dieser Einteilung liegt die blaue Grenze nicht auf einer Linie.',ready:()=>true,good:'Immer 4 Teile werden zu einem zusammengefasst: {8/12} = {2/3}. Das heißt Kürzen mit 4.',cmp:'zusammenfassen',h:['Probiere alle Anzahlen aus und merke dir die passenden.','Welche Zahl teilt 8 und 12?']},
+ {t:'Gleich {2/3} oder nicht?',x:'Sortiere die Brüche.',zones:['gleich {2/3}','nicht gleich {2/3}'],cards:[card(4,6,{c:0,m:'{4/6}: Fasse immer 2 Teile zusammen, dann erhältst du {2/3}.'}),card(3,4,{c:1,m:'Bei {3/4} wurde oben und unten 1 addiert. Das ist kein Erweitern.'}),card(10,15,{c:0,m:'{10/15}: Teile Zähler und Nenner durch 5.'}),card(12,13,{c:1,m:'{12/13} ist fast ein Ganzes. Hier wurde oben und unten 10 addiert.'}),card(6,9,{c:0,m:'{6/9}: Fasse immer 3 Teile zusammen.'}),card(22,33,{c:0,m:'{22/33}: Teile Zähler und Nenner durch 11.'}),card(5,6,{c:1,m:'{5/6} ist {4/6} und noch {1/6} mehr. {2/3} ist aber genau {4/6}.'})],
+  good:'Gleichwertige Brüche entstehen nur durch Multiplizieren oder Teilen von Zähler und Nenner mit derselben Zahl.',cmp:'kürzen',h:['Versuche, jeden Bruch zu kürzen. Unter den Brüchen siehst du jetzt Streifen.']},
+ {t:'Halte die Regel fest',x:'Tippe die passenden Wörter an. Zwei Wörter bleiben übrig.',X:{},pic:()=>row(-120,2,3)+row(10,8,12),
+  gap:{s:['Beim Erweitern wird jedes Teil weiter ','. Zähler und Nenner werden mit derselben Zahl ','. Die Größe des Bruchs ','.'],a:['zerlegt','multipliziert','bleibt gleich'],c:['addiert','bleibt gleich','zerlegt','wird größer','multipliziert']},good:'Gleichwertige Brüche liegen auf dem Zahlenstrahl am selben Punkt.',h:['Vergleiche den blauen Anteil in beiden Streifen.']}]}
+]};
+
+/* Gemeinsamer Kern der Lern-Apps: Startseite, Aufgabenablauf, Rückmeldung, Finger.
+   Eine App liefert APP={key,title,sub,stages:[{t,s,d,thumb,w,e,a:[Aufgaben]}]}.
+   Ablauf einer Aufgabe: vermuten (guess) > ausprobieren (goal) > prüfen > mit dem ersten Versuch vergleichen. */
+const URHEBER='© 2026 Friedrich Horstmann · Erstellt mit KI-Unterstützung';
+const $=s=>document.querySelector(s), app=$('#app'), over=$('#over');
+const I={back:'<svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg>',ok:'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.6 4.6L19 7.5"/></svg>',
+ say:'<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4.200 4.200 0 010 6M18 6.500a8 8 0 010 11"/></svg>',
+ book:'<svg viewBox="0 0 24 24"><path d="M12 6.500C10 5 7 4.500 4 5v13c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500V5c-3-.5-6 0-8 1.500zM12 6.500v13"/></svg>'};
+/* Zeichenhilfen */
+const de=(x,n=2)=>String(+(+x).toFixed(n)).replace('.',',').replace('-','−');
+const fr=(a,b)=>`<span class="fr" role="img" aria-label="${a}/${b}"><i>${a}</i><i>${b}</i></span>`;
+const md=s=>String(s).replace(/(\d) (?=(%|€|°|[cdk]?m[²³]?|kg|t|h|min|Uhr)(?![\wäöüß]))/g,'$1\u00a0').replace(/ · /g,'\u00a0· ').replace(/\{([^{}\/]+)\/([^{}\/]+)\}/g,(_,a,b)=>fr(a,b));
+const plain=s=>String(s).replace(/<[^>]+>/g,' ').replace(/[{}]/g,'').replace(/\s+/g,' ');
+const n1=x=>(+x).toFixed(1);
+const ln=(x1,y1,x2,y2,c='ed',x='')=>`<line x1="${n1(x1)}" y1="${n1(y1)}" x2="${n1(x2)}" y2="${n1(y2)}" class="${c}" ${x}/>`;
+const rc=(x,y,w,h,c='tl',x2='')=>`<rect x="${n1(x)}" y="${n1(y)}" width="${n1(Math.max(0,w))}" height="${n1(Math.max(0,h))}" class="${c}" ${x2}/>`;
+const ci=(x,y,r,c='',x2='')=>`<circle cx="${n1(x)}" cy="${n1(y)}" r="${n1(r)}" class="${c}" ${x2}/>`;
+const tx=(x,y,t,c='',x2='')=>`<text x="${n1(x)}" y="${n1(y)}" class="${c}" ${x2}>${t}</text>`;
+const pg=(ps,c='',x='')=>`<polygon points="${ps.map(p=>n1(p[0])+','+n1(p[1])).join(' ')}" class="${c}" ${x}/>`;
+const pl=(ps,c='',x='')=>`<polyline points="${ps.map(p=>n1(p[0])+','+n1(p[1])).join(' ')}" fill="none" class="${c}" ${x}/>`;
+const frS=(x,y,a,b,c='',s=24)=>`<g>${tx(x,y-s*.62,a,c,`style="font-size:${s}px"`)}<line x1="${x-s*.32*String(b).length-3}" x2="${x+s*.32*String(b).length+3}" y1="${y}" y2="${y}" stroke="${c.includes('or')?'var(--or)':c.includes('bl')?'var(--blue)':'var(--ink)'}" stroke-width="2.500"/>${tx(x,y+s*.68,b,c,`style="font-size:${s}px"`)}</g>`;
+const bdg=(x,y,n,on,d)=>`<g data-pick="${d}" style="cursor:pointer">${ci(x,y,17,'',`fill="var(--${on?'or':'card'})" stroke="var(--${on?'or':'ink'})" stroke-width="2.500"`)}<text x="${n1(x)}" y="${n1(y)}" style="stroke:none;fill:var(--${on?'on':'ink'})">${n}</text></g>`;
+/* Koordinatensystem: G.s = Achsen, G.X/G.Y = Umrechnung, G.f = Funktionsgraph */
+const gr=o=>{const X=v=>o.x+v/o.xm*o.w,Y=v=>o.y-v/o.ym*o.h;let s='';for(let v=o.xs;v<=o.xm+1e-9;v+=o.xs)s+=ln(X(v),o.y,X(v),o.y-o.h,'gr')+(o.nl?'':tx(X(v),o.y+17,de(v),'sm mut'));for(let v=o.ys;v<=o.ym+1e-9;v+=o.ys)s+=ln(o.x,Y(v),o.x+o.w,Y(v),'gr')+(o.nl?'':tx(o.x-9,Y(v),de(v),'sm mut r'));
+  s+=ln(o.x,o.y,o.x+o.w+12,o.y,'ax')+ln(o.x,o.y,o.x,o.y-o.h-12,'ax')+(o.xl?tx(o.x+o.w+12,o.y+(o.nl?20:38),o.xl,'sm r'):'')+(o.yl?tx(o.x-(o.nl?6:30),o.y-o.h-28,o.yl,'sm l'):'');
+  return{s,X,Y,f:(g,c='bs',a=0,b=o.xm,x='')=>pl(rng(81).map(i=>a+(b-a)*i/80).map(v=>[X(v),Y(g(v))]).filter(p=>p[1]>=o.y-o.h-8&&p[1]<=o.y+1),c,x)}};
+const svg=(inner,vb='-260 -200 520 400')=>`<svg viewBox="${vb}" aria-hidden="true">${inner}</svg>`;
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)), rng=n=>Array.from({length:n},(_,i)=>i);
+
+let ST,S,X,D;
+const Q=()=>ST[S.st].a[S.i], KEY='lernapp-'+APP.key;
+ST=APP.stages;S={v:'home',st:0,i:0,done:ST.map(()=>[])};
+try{const d=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(d)&&d.length===ST.length&&d.every(Array.isArray))S.done=d}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S.done))}catch(e){}};
+const hush=()=>{try{speechSynthesis.cancel()}catch(e){}};
+const copy=o=>typeof o==='function'?o():o===undefined?{}:JSON.parse(JSON.stringify(o));
+function start(st,i){S.v='task';S.st=st;S.i=i;const a=Q();X=copy(a.X);
+  D={sel:null,fb:null,solved:false,hint:0,ph:a.guess?'guess':a.goal?'try':'ask',g:null,first:null,gaps:a.gap?Array(a.gap.a.length).fill(null):null,wr:[],val:'',pl:a.cards?a.cards.map(()=>-1):null,cs:null,bad:0};
+  hush();render()}
+
+/* Ansichten */
+function home(){S.v='home';hush();const n=ST.length;app.innerHTML=`<main class="home pad"><h1>${APP.title}</h1><p>${APP.sub}</p><div class="cards ${n===2?'n2':n===4?'n4':''}">${ST.map((s,i)=>{const d=new Set(S.done[i]).size,m=s.a.length;return`<button class="lvl" data-open="${i}">${svg(s.thumb())}<div><b>${s.t}</b><span>${s.s}</span><span>${s.d}</span><span>${d?`${d} von ${m} Aufgaben gelöst`:`${m} Aufgaben`}</span><div class="prog" style="padding:0"><i style="width:${d/m*100}%"></i></div></div></button>`}).join('')}</div>${URHEBER?`<footer class="urh">${URHEBER}</footer>`:''}</main>`}
+const optList=o=>`<div class="list" role="radiogroup">${o.map((q,i)=>D.solved&&i!==D.sel?'':`<button role="radio" aria-checked="${D.sel===i}" class="${D.sel===i?'on':''}" data-opt="${i}"><i class="o">${I.ok}</i><span>${md(q[0])}</span></button>`).join('')}</div>`;
+const slider=s=>`<div class="sl">${s.n?`<p><span>${s.n}</span><span id="v-${s.k}">${s.f?md(s.f(X[s.k],X)):''}</span></p>`:''}<input type="range" id="r-${s.k}" data-k="${s.k}" aria-label="${s.n||s.l}" min="${s.min}" max="${s.max}" step="${s.step||1}" value="${X[s.k]}" style="--p:${(X[s.k]-s.min)/(s.max-s.min)*100}%"><div><span>${s.l||''}</span><span>${s.r||''}</span></div></div>`;
+const stepper=s=>`<div class="stp"><span>${md(s.n)}</span><b>${s.f?md(s.f(X[s.k])):X[s.k]}</b><div><button data-step="${s.k}|-1" aria-label="${plain(s.n)} weniger" ${X[s.k]<=s.min?'disabled':''}>−</button><button data-step="${s.k}|1" aria-label="${plain(s.n)} mehr" ${X[s.k]>=s.max?'disabled':''}>+</button></div></div>`;
+function body(a){let s='';
+  if(D.ph==='guess')return`<p class="q">${md(a.q)}</p>`+optList(a.o)+`<p style="color:var(--ink2)">Noch gibt es kein Richtig oder Falsch. Lege dich fest.</p>`;
+  if(a.sl)s+=a.sl.map(slider).join('');if(a.st)s+=a.st.map(stepper).join('');if(a.bt)s+=`<div class="bts">${a.bt.map(b=>`<button data-tap="${b[0]}">${md(b[1])}</button>`).join('')}</div>`;
+  if(D.ph==='try')return s;
+  if(a.seg)s+=`<div class="seg" role="radiogroup" aria-label="Auswahl">${a.seg.map((q,i)=>`<button role="radio" aria-checked="${D.sel===i}" class="${D.sel===i?'on':''}" data-opt="${i}">${q.n||i+1}</button>`).join('')}</div>`;
+  if(a.o)s+=(a.q?`<p class="q">${md(a.q)}</p>`:'')+optList(a.o);
+  if(a.num)s+=(a.q?`<p class="q">${md(a.q)}</p>`:'')+`<div class="num"><output aria-live="polite"><span>${md(a.num.pre||'')}</span><i>${D.val}</i><span>${md(a.num.unit||'')}</span></output>${D.solved?'':`<div class="keys">${['1','2','3','⌫','4','5','6',a.num.neg?'−':',','7','8','9','0'].map(k=>`<button data-key="${k}" aria-label="${k==='⌫'?'Löschen':k}">${k}</button>`).join('')}</div>`}</div>`;
+  if(a.gap){const g=a.gap;s+=`<div class="satz">${g.s.map((t,j)=>{const m=j?/^\s?[.,;:!?]+/.exec(t):null,p=m?m[0].trim():'';return(m?p+'</span>':j?'</span>':'')+md(m?t.slice(m[0].length):t)+(j<g.a.length?`<span class="nb"><button class="gap ${D.gaps[j]!=null?'f':''} ${D.wr.includes(j)?'x':''}" data-gap="${j}" aria-label="Lücke ${j+1}">${D.gaps[j]!=null?md(g.c[D.gaps[j]]):'…'}</button>`:'')}).join('')}</div>${D.solved?'':`<div class="chips">${g.c.map((c,j)=>`<button data-word="${j}" ${D.gaps.includes(j)||D.solved?'disabled':''}>${md(c)}</button>`).join('')}</div>`}`}
+  return s}
+function board(a){const z=a.zones,card=i=>{const c=a.cards[i],h=c.h?(typeof c.h==='function'?c.h(D):c.h):md(c.t);return`<button class="kc ${D.cs===i?'s':''} ${D.solved?'g':D.wr.includes(i)?'w':''}" data-c="${i}"><span>${h}</span></button>`};
+  const inz=k=>a.cards.map((_,i)=>i).filter(i=>D.pl[i]===k).map(card).join('');
+  return`<div class="board ${a.order?'ord':''} ${a.wide?'wide':''} ${D.cs!=null?'sel':''} ${D.solved&&!a.after?'fin':!D.solved&&D.pl.every(p=>p>=0)?'leer':''}"><div class="zones">${z.map((l,k)=>`<div class="zone" data-z="${k}"><b><span>${md(l)}</span></b><div class="in">${inz(k)}</div></div>`).join('')}</div><div class="pile" data-z="-1">${inz(-1)||(D.solved&&a.after?md(a.after):'')}</div></div>`}
+function draw(){const e=$('#pic');if(e)e.innerHTML=Q().pic(X,D);(Q().sl||[]).forEach(s=>{const v=$('#v-'+s.k);if(v&&s.f)v.innerHTML=md(s.f(X[s.k],X))})}
+function ready(a){if(D.ph==='try')return false;if(D.ph==='guess')return D.sel!=null;if(a.gap)return D.gaps.every(g=>g!=null);if(a.num)return/\d/.test(D.val);if(a.cards)return D.pl.every(p=>p>=0);if(a.check&&!a.o)return a.ready?a.ready(X,D):true;return D.sel!=null}
+function render(){
+  if(S.v==='home')return home();const st=ST[S.st];
+  if(S.v==='end'){app.innerHTML=`<main class="task pad"><div class="end"><div class="big">${I.ok}</div><h1>${new Set(S.done[S.st]).size===st.a.length?'Stufe geschafft':'Ende der Stufe'}</h1><div class="satz"><b>Erkläre es jetzt jemandem.</b> Benutze dabei einen dieser Satzanfänge:<ul>${st.e.map(x=>`<li>${md(x)}</li>`).join('')}</ul></div><div class="row"><button class="sec" data-act="again">Nochmal üben</button><button class="go" data-act="home">Zur Übersicht</button></div></div></main>`;return}
+  const a=Q(),keep=$('.scroll')?.scrollTop||0,tip=D.ph==='guess'?'Erst vermuten':D.solved?'':typeof a.tip==='function'?a.tip(X):a.tip||'';
+  const xt=typeof a.x==='function'?a.x(X,D):a.x;
+  app.innerHTML=`<main class="task"><nav class="pad"><button data-act="home" aria-label="Zur Übersicht">${I.back}<span class="t">Übersicht</span></button><strong>${st.t}</strong><span class="r"><button data-act="say" aria-label="Aufgabe vorlesen">${I.say}<span class="t">Vorlesen</span></button><button data-act="words" aria-label="Wörter nachschlagen">${I.book}<span class="t">Wörter</span></button></span></nav>
+  <div class="dots pad">${st.a.map((_,i)=>`<button data-go="${i}" aria-label="Aufgabe ${i+1}" class="${i===S.i?'c':S.done[S.st].includes(i)?'d':''}"><i></i></button>`).join('')}</div>
+  <div class="split pad${a.cards?' bd':''}"><section class="stage">${a.cards?board(a):`<svg viewBox="${a.vb||'-265 -232 530 464'}" id="pic" role="group" aria-label="Zeichnung zur Aufgabe"></svg><div class="tip">${tip}</div>`}</section>
+  <section class="panel"><div class="scroll"><div><h2>${md(a.t)}</h2><p>${md(xt)}</p></div>${body(a)}${D.hint?`<div class="box hint"><b>Tipp</b>${md(a.h.slice(0,D.hint).join(' '))}</div>`:''}${D.fb?`<div class="box ${D.fb.ok?'good':'bad'}" role="status"><b>${D.fb.ok?'Richtig':'Noch nicht'}</b>${md(D.fb.m)}</div>`:''}</div>
+  <div class="row">${D.solved||D.ph==='guess'?'':`<button class="sec" data-act="hint" ${D.hint>=a.h.length?'disabled':''}>Tipp</button>`}${D.solved?`<button class="go next" data-act="next">Weiter</button>`:`<button class="go" data-act="check" ${ready(a)?'':'disabled'}>${D.ph==='guess'?'Vermutung festhalten':D.ph==='try'?'Erst ausprobieren':'Prüfen'}</button>`}</div></section></div></main>`;
+  if(!a.cards)draw();const sc=$('.scroll');sc.scrollTop=D.fb||D.ph==='ask'&&a.goal?sc.scrollHeight:keep;
+}
+/* Prüfen */
+function solve(m){const a=Q();D.solved=true;let v='';const w=a.cmp?` Benutze das Wort „${a.cmp}“.`:'';
+  if(D.g!=null)v=`<b style="margin-top:8px;color:inherit">Deine Vermutung war: ${a.o[D.g][0]}</b>${D.g===a.r?'Womit kannst du sie jetzt begründen?':'Was hast du gesehen, das dagegen spricht?'}${w}`;
+  else if(D.bad){const f=D.first;v=`<b style="margin-top:8px;color:inherit">Vergleiche mit deinem ersten Versuch${a.o&&f!=null?`: ${a.o[f][0]}`:a.num?`: ${f}`:a.seg?`: ${a.seg[f].n||'Bild '+(f+1)}`:'.'}</b>${a.cards?'Welche Karte hast du umgelegt? Erkläre, warum.':'Was war daran anders?'}${w}`}
+  if(a.gap)v='';D.fb={ok:1,m:(typeof m==='function'?m(X,D):m)+v};if(!S.done[S.st].includes(S.i))S.done[S.st].push(S.i);save();render()}
+function fail(m,f){if(!D.bad)D.first=f??null;D.bad++;D.fb={ok:0,m};render()}
+function check(){const a=Q();
+  if(D.ph==='guess'){D.g=D.sel;D.sel=null;D.ph=a.goal?'try':'ask';return render()}
+  if(a.gap){D.wr=a.gap.a.map((w,i)=>a.gap.c[D.gaps[i]].trim()===w.trim()?-1:i).filter(i=>i>=0);return D.wr.length?fail('Die rot markierten Wörter passen noch nicht. Tippe sie an, um sie zu entfernen.'):solve(a.good)}
+  if(a.num){const v=parseFloat(D.val.replace('−','-').replace(',','.'));return Math.abs(v-a.num.a)<=(a.num.tol||1e-9)?solve(a.good):fail((a.num.err&&a.num.err(v))||a.num.m||'Prüfe deine Rechnung am Bild.',D.val)}
+  if(a.cards){
+    if(a.order){const s=a.zones.map((_,k)=>D.pl.indexOf(k)),j=s.findIndex((c,k)=>k+1<s.length&&a.cards[c].v>a.cards[s[k+1]].v);D.wr=j<0?[]:[s[j],s[j+1]];return j<0?solve(a.good):fail(a.err(a.cards[s[j]],a.cards[s[j+1]]))}
+    D.wr=a.cards.map((c,i)=>c.c===D.pl[i]?-1:i).filter(i=>i>=0);return D.wr.length?fail((D.wr.length>1?`${D.wr.length} Karten liegen noch falsch. `:'')+a.cards[D.wr[0]].m):solve(a.good)}
+  if(a.seg){const q=a.seg[D.sel];return q.ok?solve(a.good):fail(q.m,D.sel)}
+  if(a.o)return D.sel===a.r?solve(a.good):fail(a.o[D.sel][1],D.sel);
+  const r=a.check(X,D);return r===true?solve(a.good):fail(r,a.snap?a.snap(X):null)}
+const pick=i=>{if(!D.solved){D.sel=i;D.fb=null;render()}};
+const met=()=>{const a=Q();if(D.ph==='try'&&a.goal(X)>=1){D.ph='ask';return true}return false};
+const put=(c,z)=>{const a=Q();if(D.solved)return;if(z>=0&&a.order){const o=D.pl.indexOf(z);if(o>=0&&o!==c)D.pl[o]=D.pl[c]}D.pl[c]=z;D.cs=null;D.wr=[];D.fb=null;render()};
+
+app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.c!=null)return;const d=b.dataset,a=S.v==='task'?Q():null;
+  if(d.open!=null){const i=+d.open,f=ST[i].a.findIndex((_,j)=>!S.done[i].includes(j));return start(i,f<0?0:f)}
+  if(d.go!=null)return start(S.st,+d.go);if(d.opt!=null)return pick(+d.opt);
+  if(d.step){const[k,n]=d.step.split('|'),s=a.st.find(s=>s.k===k);X[k]=clamp(X[k]+ +n*(s.by||1),s.min,s.max);a.on?.(X,k);if(!D.solved)D.fb=null;met();return render()}
+  if(d.tap!=null){a.tap(X,d.tap,D);if(!D.solved)D.fb=null;met();return render()}
+  if(d.key){if(D.solved)return;const k=d.key;if(k==='⌫')D.val=D.val.slice(0,-1);else if(k==='−')D.val=D.val[0]==='−'?D.val.slice(1):'−'+D.val;else if(k===','){if(!D.val.includes(','))D.val=(D.val||'0')+','}else if(D.val.length<7)D.val=(D.val==='0'?'':D.val)+k;D.fb=null;return render()}
+  if(d.word!=null){const g=D.gaps.indexOf(null);if(g>=0){D.gaps[g]=+d.word;D.fb=null;render()}return}
+  if(d.gap!=null){if(!D.solved){D.gaps[+d.gap]=null;D.wr=D.wr.filter(i=>i!==+d.gap);D.fb=null;render()}return}
+  switch(d.act){
+   case'home':return home();case'again':S.done[S.st]=[];save();return start(S.st,0);
+   case'hint':D.hint++;D.fb=null;return render();case'check':return check();
+   case'next':if(S.i+1<ST[S.st].a.length)return start(S.st,S.i+1);S.v='end';hush();return render();
+   case'words':over.innerHTML=`<div class="dim"><div class="sheet" role="dialog" aria-label="Wörter"><div class="grab"></div><header><b>Wörter</b><button id="zu">Fertig</button></header><dl>${ST[S.st].w.map(w=>`<dt>${md(w[0])}</dt><dd>${md(w[1])}</dd>`).join('')}</dl></div></div>`;return $('#zu').focus();
+   case'say':try{hush();const u=new SpeechSynthesisUtterance(plain([a.t,typeof a.x==='function'?a.x(X,D):a.x,D.ph!=='try'&&a.q||'',D.hint?a.h.slice(0,D.hint).join(' '):'',D.fb?D.fb.m:''].filter(Boolean).join('. ')));u.lang='de-DE';u.rate=.95;speechSynthesis.speak(u)}catch(e){}
+  }});
+over.addEventListener('click',e=>{if(e.target.id==='zu'||e.target.className==='dim')over.innerHTML=''});
+addEventListener('keydown',e=>{if(e.key==='Escape')over.innerHTML='';if(S.v==='task'&&Q().num&&!D.solved&&D.ph==='ask'&&!e.metaKey&&!e.ctrlKey){const k={Backspace:'⌫','.':',','-':'−'}[e.key]||e.key;const b=[...document.querySelectorAll('[data-key]')].find(b=>b.dataset.key===k);if(b){e.preventDefault();b.click()}}});
+app.addEventListener('input',e=>{const k=e.target.dataset?.k;if(!k)return;const r=e.target;X[k]=+r.value;r.style.setProperty('--p',(r.value-r.min)/(r.max-r.min)*100+'%');Q().on?.(X,k);draw()});
+app.addEventListener('change',e=>{if(e.target.dataset?.k){if(met()||(D.fb&&!D.solved&&!(D.fb=null)))render()}});
+
+/* Finger */
+let P=null;
+const pt=(el,e)=>{const m=el.getScreenCTM();return[(e.clientX-m.e)/m.a,(e.clientY-m.f)/m.d]};
+app.addEventListener('pointerdown',e=>{if(S.v!=='task'||P)return;
+  const c=e.target.closest('.kc');if(c){if(D.solved)return;P={c:+c.dataset.c,el:c,id:e.pointerId,s:[e.clientX,e.clientY],mv:0};try{c.setPointerCapture(e.pointerId)}catch(x){}return}
+  const z=e.target.closest('.zone');if(z&&D.cs!=null)return put(D.cs,+z.dataset.z);
+  const el=e.target.closest('#pic');if(!el||D.ph==='guess')return;e.preventDefault();const t=e.target.closest('[data-pick],[data-t],[data-d]'),q=pt(el,e);
+  P={el,id:e.pointerId,t:t?{...t.dataset}:{},s:q,l:q,mv:0};try{el.setPointerCapture(e.pointerId)}catch(x){}});
+const zoneAt=e=>document.elementsFromPoint(e.clientX,e.clientY).map(x=>x.closest?.('[data-z]')).find(Boolean);
+app.addEventListener('pointermove',e=>{if(!P||e.pointerId!==P.id)return;const a=Q();
+  if(P.c!=null){const x=e.clientX-P.s[0],y=e.clientY-P.s[1];P.mv=Math.max(P.mv,Math.hypot(x,y));if(P.mv<8)return;P.el.classList.add('mv');P.el.style.transform=`translate(${x}px,${y}px) scale(1.05)`;document.querySelectorAll('.zone').forEach(z=>z.classList.toggle('over',z===zoneAt(e)));P.el.closest('.zone')&&(P.el.closest('.zone').style.overflow='visible');return}
+  const q=pt(P.el,e);P.mv=Math.max(P.mv,Math.hypot(q[0]-P.s[0],q[1]-P.s[1]));if(P.mv<5)return;
+  if(a.drag&&(P.t.d!=null||a.any)&&!D.solved){a.drag(X,q,P.t.d,[q[0]-P.l[0],q[1]-P.l[1]]);if(D.fb){D.fb=null;P.dirty=1}draw()}P.l=q});
+const up=e=>{if(!P||e.pointerId!==P.id)return;const p=P;P=null;const a=Q(),tap=e.type==='pointerup';
+  if(p.c!=null){if(p.mv>=8){const z=tap&&zoneAt(e);return put(p.c,z?+z.dataset.z:D.pl[p.c])}
+    if(!tap)return;if(a.order){if(D.pl[p.c]>=0)return put(p.c,-1);const f=a.zones.findIndex((_,k)=>!D.pl.includes(k));return put(p.c,f)}
+    D.cs=D.cs===p.c?null:p.c;return render()}
+  if(p.mv<8&&tap){if(p.t.pick!=null&&(a.seg||a.o)&&D.ph==='ask')return pick(+p.t.pick);
+    if(p.t.t!=null&&a.tap&&!D.solved){a.tap(X,p.t.t,D);D.fb=null;met();return render()}}
+  if(met()||p.dirty||a.drag&&p.mv>=5)render()};
+app.addEventListener('pointerup',up);app.addEventListener('pointercancel',up);
+
+const boot=d=>{if(d&&d.v==='task'&&ST[d.st]?.a[d.i])start(d.st,d.i);else home()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({v:S.v,st:S.st,i:S.i}));hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script>
+</body>
+</html>

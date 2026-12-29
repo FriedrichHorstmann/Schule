@@ -1,0 +1,37 @@
+[
+ {
+  "v": "1.0",
+  "stand": "29.12.2026",
+  "text": "Erste Fassung mit 28 Apps.",
+  "apps": [
+   "01-stellenwert-werkstatt-1.0.html",
+   "02-erst-schauen-dann-rechnen-1.0.html",
+   "03-rechenterme-lesen-und-bauen-1.0.html",
+   "04-einheiten-umrechner-1.0.html",
+   "05-teiler-detektiv-1.0.html",
+   "06-wie-gross-ist-der-bruch-1.0.html",
+   "07-bruchrechnen-mit-ueberschlag-1.0.html",
+   "08-komma-check-1.0.html",
+   "09-unter-null-1.0.html",
+   "10-proportional-oder-nicht-1.0.html",
+   "11-prozentstreifen-1.0.html",
+   "12-addieren-oder-multiplizieren-1.0.html",
+   "13-term-sprache-situation-1.0.html",
+   "14-darf-ich-das-1.0.html",
+   "15-gleichungen-loesen-und-pruefen-1.0.html",
+   "16-quadratische-gleichungen-und-gleichungssysteme-1.0.html",
+   "17-startwert-und-aenderung-1.0.html",
+   "18-parabel-labor-1.0.html",
+   "19-figuren-in-jeder-lage-1.0.html",
+   "20-spiegel-probe-1.0.html",
+   "21-winkel-labor-1.0.html",
+   "22-rand-oder-flaeche-1.0.html",
+   "23-wo-ist-die-hoehe-1.0.html",
+   "24-koerper-bauen-und-fuellen-1.0.html",
+   "25-darf-der-satz-hier-gelten-1.0.html",
+   "26-daten-lesen-und-zusammenfassen-1.0.html",
+   "27-zufall-im-versuch-1.0.html",
+   "28-risiko-in-absoluten-zahlen-1.0.html"
+  ]
+ }
+]
