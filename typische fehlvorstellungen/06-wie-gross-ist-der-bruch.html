@@ -172,7 +172,7 @@ text.sm{font-size:16px;font-weight:500}text.big{font-size:30px}text.mut{fill:var
 const strip=(x,y,w,h,n,f,o={})=>{let s='';const on=i=>Array.isArray(f)?f.includes(i):i<f;for(let i=0;i<n;i++)s+=rc(x+w*i/n,y,w/n,h,on(i)?(o.c||'tf'):'tl',o.t?`data-t="${i}" style="cursor:pointer"`:'');return s+rc(x,y,w,h,'',`fill="none" stroke="var(--figL)" stroke-width="3.500" rx="3" pointer-events="none"`)};
 const row=(y,a,b,o={})=>strip(-170,y,400,o.h||60,b,o.hide?0:a,o)+frS(-215,y+(o.h||60)/2,a,b,'',23);
 const axis=(y,x0,x1,n=1)=>ln(x0-14,y,x1+14,y,'ax')+rng(n+1).map(i=>ln(x0+(x1-x0)*i/n,y-12,x0+(x1-x0)*i/n,y+12,'ax')+tx(x0+(x1-x0)*i/n,y+34,i)).join('');
-const mini=(a,b)=>`<span style="display:grid;justify-items:center;gap:6px">${fr(a,b)}<svg viewBox="0 0 100 18" style="width:88px;height:16px">${strip(1,1,98,16,b,a)}</svg></span>`;
+const mini=(a,b)=>`<span style="display:grid;justify-items:center;gap:6px">${fr(a,b)}<svg viewBox="0 0 100 18" style="width:88px;height:16px">${strip(1,1,98,16,b,a)}</svg></span>`;
 const card=(a,b,x={})=>({h:D=>D.hint||D.solved?mini(a,b):fr(a,b),t:`${a}/${b}`,a,b,v:a/b,...x});
 const lang=(a,b)=>`{${a}/${b}}`;
 
