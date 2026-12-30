@@ -1,8 +1,8 @@
 # Lern-Apps gegen typische Fehlvorstellungen
 
-28 Lern-Apps für das iPad, Mathematik Klasse 5 bis 10, zusammen 550 Aufgaben und 80 ähnliche Aufgaben mit neuen Zahlen. Jede App ist eine einzelne HTML-Datei ohne Anmeldung. Die Übersicht mit allen Apps ist [index.html](index.html): Dort stehen 58 typische Gedanken von Schülerinnen und Schülern, jeder führt zur passenden App.
+28 Lern-Apps für das iPad, Mathematik Klasse 5 bis 10, zusammen 551 Aufgaben und 80 ähnliche Aufgaben mit neuen Zahlen. Jede App ist eine einzelne HTML-Datei ohne Anmeldung. Die Übersicht mit allen Apps ist [index.html](index.html): Dort stehen 58 typische Gedanken von Schülerinnen und Schülern, jeder führt zur passenden App.
 
-V1.1 · Stand 29.12.2026 · © 2026 Friedrich Horstmann. Die Apps ohne den Knopf „Alle Apps“ liegen im Ordner [apps](../apps/), frühere Versionen im [Archiv](../archiv/lern-apps/).
+V1.1 · Stand 30.12.2026 · © 2026 Friedrich Horstmann. Die Apps ohne den Knopf „Startseite“ liegen im Ordner [apps](../apps/), frühere Versionen im [Archiv](../archiv/lern-apps/).
 
 | Nr. | App | Klassen | Typischer Fehler |
 |---|---|---|---|
