@@ -326,11 +326,21 @@ const wahl=(D,L)=>L.map(([x,y,w,h,s,bx,by],i)=>`<g data-pick="${i}" style="curso
 const wuerfel=(x,y,a,b,c,s,o={})=>{/* a breit, b hoch, c tief */const t=s*.42;let q='';const f=(p,k,z='')=>`<polygon points="${p.map(p=>n1(p[0])+','+n1(p[1])).join(' ')}" fill="${z||`hsl(var(--h) var(--s) calc(var(--l0) + ${k}*var(--l1)))`}" stroke="var(--figL)" stroke-width="${o.sw||1.8}"/>`,F=(i,j,k)=>o.f?o.f(i,j,k):'';for(let i=0;i<a;i++)for(let j=0;j<b;j++){const u=x+i*s,v=y-j*s;q+=f([[u,v],[u+s,v],[u+s,v-s],[u,v-s]],.75,F(i,j,0))}for(let i=0;i<a;i++)for(let k=0;k<c;k++){const u=x+i*s+k*t,v=y-b*s-k*t;q+=f([[u,v],[u+s,v],[u+s+t,v-t],[u+t,v-t]],1,F(i,b-1,k))}for(let j=0;j<b;j++)for(let k=0;k<c;k++){const u=x+a*s+k*t,v=y-j*s-k*t;q+=f([[u,v],[u+t,v-t],[u+t,v-t-s],[u,v-s]],.35,F(a-1,j,k))}return q};
 const kach=(x,y,n,t,c,w=46)=>rng(n).map(i=>rc(x+i*(w+6),y,w,w,c,'rx="10"')+tx(x+i*(w+6)+w/2,y+w/2+1,t,'nk')).join('');
 const punkte=(x,y,r,n,c,s=30)=>rng(r).map(j=>rng(n).map(i=>ci(x+i*s,y+j*s,s*.36,'',`fill="var(--${typeof c==='function'?c(i,j):c})"`)).join('')).join('');
-const gleis=(L,y,h=52)=>L.map((t,i)=>tx(0,y+i*h,t[0],'big '+(t[1]||''))).join('');
+/* geschätzte Textbreite, g = Schriftgröße; damit steht der Block mittig */
+const brt=(t,g=30)=>[...t].reduce((s,c)=>s+(' \u00a0'.includes(c)?.35:'0123456789€'.includes(c)?.65:'=+−√≈…'.includes(c)?.69:'()x²³?'.includes(c)?.43:'·:,.'.includes(c)?.24:.55),0)*g;
+/* teilt „links = rechts“ in [links, rechts, Vorspann]; Vorspann ist ein vorangestelltes „x = 4:“ */
+const geteilt=t=>{const v=(t.match(/^[^=]*=[^=:]*[^\s:=]:\s+(?=.*=)/)||[''])[0],r=t.slice(v.length),i=r.indexOf('=');return i<0?null:[r.slice(0,i).trim(),r.slice(i+1).trim(),v.trim()]};
+/* Zeilen untereinander, t = [Text, Farbe, Größe]. Ab zwei Zeilen mit = stehen die Gleichheitszeichen untereinander */
+const gleis=(L,y,h=52,k='big')=>{const P=L.map(t=>geteilt(t[0])),Z=P.filter(p=>p),G=t=>(t[2]??k)?30:19;
+  if(Z.length<2)return L.map((t,i)=>tx(0,y+i*h,t[0],(t[2]??k)+' '+(t[1]||''))).join('');
+  const V=Z.every(p=>p[2]);if(!V)Z.forEach(p=>p[2]&&(p[0]=p[2]+' '+p[0]));
+  const b=f=>Math.max(...L.map((t,i)=>P[i]?brt(f(P[i]),G(t)):0)),v0=p=>p[2].split(/\s*=\s*/),vl=V?b(p=>v0(p)[0]):0,vr=V?b(p=>v0(p)[1]):0,B=V?vl+vr+56:0,l=b(p=>p[0]),r=b(p=>p[1]),x=(B+l-r)/2,
+    teil=(x,v,a,z,c,d)=>(a?tx(x-d,v,a,c+' r'):'')+tx(x,v,'=',c)+tx(x+d,v,z,c+' l');
+  return L.map((t,i)=>{const c=(t[2]??k)+' '+(t[1]||''),v=y+i*h,d=G(t)*.68,p=P[i];return p?(V?teil(x-l-B+vl+4,v,...v0(p),c,d):'')+teil(x,v,p[0],p[1],c,d):tx(0,v,t[0],c)}).join('')};
 /* Streifen mit n Teilen, k davon gefärbt */
 const streif=(x,y,w,h,n,k,c='tf')=>rc(x,y,w,h,'tl')+rng(k).map(i=>rc(x+i*w/n,y,w/n,h,c)).join('')+rng(n-1).map(i=>ln(x+(i+1)*w/n,y,x+(i+1)*w/n,y+h,'ed')).join('')+rc(x,y,w,h,'','fill="none" stroke="var(--figL)" stroke-width="1.8"');
-/* antippbare Zeilen, L = Texte oder SVG-Funktionen (y) */
-const zeilen=(L,D,o={})=>{const h=o.h||62,y0=o.y??-150;return L.map((t,i)=>`<g data-pick="${i}" style="cursor:pointer">${rc(-215,y0+i*(h+16),430,h,'',`rx="16" fill="transparent" stroke="var(--${D.sel===i?'or':'line'})" stroke-width="${D.sel===i?4:1.5}"`)}${typeof t==='function'?t(y0+i*(h+16)+h/2):tx(0,y0+i*(h+16)+h/2,t,'big nk')}</g>`).join('')};
+/* antippbare Zeilen, L = Texte oder SVG-Funktionen (y). Beginnen Texte mit „= “, stehen die Gleichheitszeichen untereinander */
+const zeilen=(L,D,o={})=>{const h=o.h||62,y0=o.y??-150,K=L.some(t=>typeof t==='string'&&t.startsWith('= ')),xg=K?-Math.max(...L.map(t=>brt(t.replace(/^= /,''))))/2-10:0;return L.map((t,i)=>`<g data-pick="${i}" style="cursor:pointer">${rc(-215,y0+i*(h+16),430,h,'',`rx="16" fill="transparent" stroke="var(--${D.sel===i?'or':'line'})" stroke-width="${D.sel===i?4:1.5}"`)}${typeof t==='function'?t(y0+i*(h+16)+h/2):K?(t.startsWith('= ')?tx(xg,y0+i*(h+16)+h/2,'=','big nk'):'')+tx(xg+20,y0+i*(h+16)+h/2,t.replace(/^= /,''),'big nk l'):tx(0,y0+i*(h+16)+h/2,t,'big nk')}</g>`).join('')};
 /* Plus- und Minusplättchen */
 const chip=(x,y,s,o='')=>`<g ${o}>${ci(x,y,20,'',`fill="var(--${s>0?'blue':'or'})"`)}${ln(x-9,y,x+9,y,'','stroke="var(--on)" stroke-width="4" stroke-linecap="round"')}${s>0?ln(x,y-9,x,y+9,'','stroke="var(--on)" stroke-width="4" stroke-linecap="round"'):''}</g>`;
 /* kleines Bild für Sortierkarten; f liefert SVG-Inhalt im Feld -60..60 mal -46..46 */
@@ -416,7 +426,7 @@ const ZU={"0.0":{"w":["9 kann auf viele Arten entstehen, zum Beispiel aus 2 · 4
    ZU (zusatz.js) ergänzt je Aufgabe 'Stufe.Nr': w = drei gleich lange Gründe (der erste stimmt), s = 'Satz mit [Lücke].|falsches Wort|…',
    (w, g und s ploppen als Sprechblase in der Mitte auf, siehe nachfrage)
    g = Gründe beim Sortieren (Grund k gehört zu Feld k, bei Reihenfolgen stimmt der erste); ZU.z[Stufe] = ähnliche Aufgabe mit neuen Zahlen. */
-const URHEBER='© 2026 Friedrich Horstmann · V1.2 · Stand 31.12.2026';
+const URHEBER='© 2026 Friedrich Horstmann · V1.2 · Stand 01.01.2027';
 const $=s=>document.querySelector(s), app=$('#app'), over=$('#over');
 const I={zu:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',back:'<svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg>',ok:'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.6 4.6L19 7.5"/></svg>',
  say:'<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4.200 4.200 0 010 6M18 6.500a8 8 0 010 11"/></svg>',
